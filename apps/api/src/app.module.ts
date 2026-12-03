@@ -14,6 +14,7 @@ import { CategoriesModule } from "./modules/categories/categories.module";
 import { SearchModule } from "./modules/search/search.module";
 import { MenuItemsModule } from "./modules/menu-items/menu-items.module";
 import { AgentModule } from "./modules/agent/agent.module";
+import { McpModule } from "./modules/mcp/mcp.module";
 import { OptionsModule } from "./modules/options/options.module";
 import { WorkspacesModule } from "./modules/workspaces/workspaces.module";
 import { NotificationsModule } from "./modules/notifications/notifications.module";
@@ -72,6 +73,7 @@ import { AppController } from "./app.controller";
     SearchModule,
     MenuItemsModule,
     AgentModule,
+    McpModule,
     OptionsModule,
     WorkspacesModule,
     NotificationsModule,

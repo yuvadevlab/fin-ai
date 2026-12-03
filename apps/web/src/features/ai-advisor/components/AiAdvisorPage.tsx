@@ -16,6 +16,7 @@ import {
   AgentChatLayout,
   AgentChatSlot,
   AgentMessageRole,
+  AgentStreamViewMode,
   type AgentChatMessageItem,
   type AgentThreadAdapter,
 } from "@yuva-devlab/agent-ui";
@@ -28,17 +29,46 @@ import {
 } from "@fin-ai/shared-types";
 import { ReadOnlyWorkspaceBanner } from "@/components";
 import {
+  ADVISOR_CHAT_COPY,
   confirmAgentAction,
   fetchConversationActions,
-  QUICK_ACTIONS,
   rejectAgentAction,
   removeCachedMessages,
+  useStudioStarterPrompts,
   type AiConversation,
 } from "@/features/ai-advisor";
 import { API_BASE_URL, API_ROUTES, apiClient } from "@/lib";
 import { UI_COPY } from "@/lib/ui-copy";
 import { useWorkspace } from "@/providers";
 import { AdvisorMobileContextSheet } from "./AdvisorMobileContextSheet";
+
+const STUDIO_GATEWAY_URL = process.env.NEXT_PUBLIC_STUDIO_GATEWAY_URL?.replace(/\/+$/, "");
+
+const GatewayPath = {
+  STREAM: "/api/v1/gateway/runs/stream",
+  EVENTS: (runId: string, afterSeq: number) =>
+    `/api/v1/gateway/runs/${encodeURIComponent(runId)}/events?afterSeq=${afterSeq}`,
+  PAUSE: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/pause`,
+  RESUME: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/resume`,
+  CANCEL: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/cancel`,
+  REDIRECT: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/redirect`,
+} as const;
+
+const ADVISOR_FEATURES = {
+  streamViewMode: AgentStreamViewMode.COMPACT,
+  showReasoning: true,
+  showTimeline: true,
+  showToolDetails: true,
+  showUsage: true,
+  showLiveTokens: true,
+  showFinalUsage: false,
+  showCost: false,
+  showContextInspector: false,
+  showFollowUps: true,
+  allowParamEdit: true,
+  allowBackgroundRecovery: true,
+  showDiagnostics: false,
+} as const;
 
 function getFinaiAuthHeaders(): Record<string, string> {
   if (typeof window === "undefined") return {};
@@ -60,7 +90,11 @@ export function AiAdvisorPage() {
   const [contextOpen, setContextOpen] = useState(false);
 
   const handleConfirmAction = useCallback(
-    async (actionId: string, approved: boolean) => {
+    async (
+      actionId: string,
+      approved: boolean,
+      _editedParams?: Record<string, string | number | boolean>,
+    ) => {
       if (approved) {
         if (isReadOnly) return;
         await confirmAgentAction(actionId);
@@ -74,14 +108,43 @@ export function AiAdvisorPage() {
 
   const transport = useMemo(
     () => ({
-      streamUrl: `${API_BASE_URL}/${API_ROUTES.AGENT_CHAT}`,
+      streamUrl: STUDIO_GATEWAY_URL
+        ? `${STUDIO_GATEWAY_URL}${GatewayPath.STREAM}`
+        : `${API_BASE_URL}/${API_ROUTES.AGENT_CHAT}`,
+      ...(STUDIO_GATEWAY_URL
+        ? {
+            reconnectUrl: (runId: string, afterSeq: number) =>
+              `${STUDIO_GATEWAY_URL}${GatewayPath.EVENTS(runId, afterSeq)}`,
+            pauseUrl: (runId: string) => `${STUDIO_GATEWAY_URL}${GatewayPath.PAUSE(runId)}`,
+            resumeUrl: (runId: string) => `${STUDIO_GATEWAY_URL}${GatewayPath.RESUME(runId)}`,
+            cancelUrl: (runId: string) => `${STUDIO_GATEWAY_URL}${GatewayPath.CANCEL(runId)}`,
+            redirectUrl: (runId: string) => `${STUDIO_GATEWAY_URL}${GatewayPath.REDIRECT(runId)}`,
+          }
+        : {}),
       appSlug: "fin-ai",
       profileSlug: "finai-advisor",
       headers: getFinaiAuthHeaders,
-      buildBody: ({ prompt, threadId }: { prompt: string; threadId?: string }) => ({
-        question: prompt,
-        conversationId: threadId,
-      }),
+      buildBody: ({
+        prompt,
+        messages,
+        threadId,
+      }: {
+        prompt: string;
+        messages: Array<{ role: string; content: string }>;
+        threadId?: string;
+      }) =>
+        STUDIO_GATEWAY_URL
+          ? {
+              appSlug: "fin-ai",
+              profileSlug: "finai-advisor",
+              prompt,
+              messages: messages.slice(-12),
+              conversationId: threadId,
+            }
+          : {
+              question: prompt,
+              conversationId: threadId,
+            },
       onConfirmAction: handleConfirmAction,
     }),
     [handleConfirmAction],
@@ -130,29 +193,7 @@ export function AiAdvisorPage() {
     [],
   );
 
-  const starterPrompts = useMemo(() => QUICK_ACTIONS.map((q) => q.message), []);
-
-  const copy = useMemo(
-    () => ({
-      defaultTitle: UI_COPY.ADVISOR.HEADER.TITLE,
-      newThread: UI_COPY.ADVISOR.HEADER.NEW_CHAT_BUTTON,
-      searchThreadsPlaceholder: UI_COPY.ADVISOR.DRAWER.TITLE,
-      noThreads: UI_COPY.ADVISOR.DRAWER.EMPTY,
-      untitledThread: UI_COPY.ADVISOR.DRAWER.UNTITLED_CHAT,
-      emptyTitle: UI_COPY.ADVISOR.EMPTY_STATE.TITLE,
-      emptyDescription: UI_COPY.ADVISOR.EMPTY_STATE.SUBTITLE,
-      composerPlaceholder: UI_COPY.ADVISOR.COMPOSER.PLACEHOLDER,
-      thinkingLabel: UI_COPY.ADVISOR.ACTIVITY_TIMELINE.THINKING,
-      thoughtProcessLabel: UI_COPY.ADVISOR.ACTIVITY_TIMELINE.HEADER_TITLE,
-      approveLabel: UI_COPY.ADVISOR.CONFIRMATION_CAROUSEL.CONFIRM_SINGLE,
-      rejectLabel: UI_COPY.ADVISOR.CONFIRMATION_CAROUSEL.CANCEL_SINGLE,
-      approvedLabel: UI_COPY.ADVISOR.CONFIRMATION_STATUS.RECORDED,
-      rejectedLabel: UI_COPY.ADVISOR.CONFIRMATION_STATUS.CANCELLED,
-      scrollToBottomLabel: UI_COPY.ADVISOR.FEED.JUMP_TO_LATEST,
-      streamErrorFallback: UI_COPY.ADVISOR.ERROR_DESCRIPTION,
-    }),
-    [],
-  );
+  const starterPrompts = useStudioStarterPrompts();
 
   return (
     <PageContainer fillViewport>
@@ -167,10 +208,11 @@ export function AiAdvisorPage() {
           transport={transport}
           threadAdapter={threadAdapter}
           layout={AgentChatLayout.EMBEDDED}
+          features={ADVISOR_FEATURES}
           showSidebar
           showTraceInspector
           starterPrompts={starterPrompts}
-          copy={copy}
+          copy={ADVISOR_CHAT_COPY}
           classNames={{ [AgentChatSlot.ROOT]: "fn-agent-chat-root" }}
           renderers={{
             renderHeaderActions: () => (

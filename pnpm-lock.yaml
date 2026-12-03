@@ -376,11 +376,11 @@ importers:
         specifier: ^5.101.1
         version: 5.101.2(react@19.2.7)
       '@yuva-devlab/agent-protocol':
-        specifier: ^0.3.0
-        version: 0.3.0
+        specifier: file:../../../devlab-shared/packages/agent-protocol
+        version: file:../devlab-shared/packages/agent-protocol
       '@yuva-devlab/agent-ui':
         specifier: file:../../../devlab-shared/packages/agent-ui
-        version: file:../devlab-shared/packages/agent-ui(@yuva-devlab/agent-protocol@0.3.0)(@yuva-devlab/ui@5.0.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@2.3.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+        version: file:../devlab-shared/packages/agent-ui(@types/react@19.2.17)(@yuva-devlab/agent-protocol@file:../devlab-shared/packages/agent-protocol)(@yuva-devlab/ui@5.0.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@2.3.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(supports-color@8.1.1)
       '@yuva-devlab/auth-client':
         specifier: ^1.3.2
         version: 1.3.2(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -4668,6 +4668,9 @@ packages:
 
   '@yuva-devlab/agent-protocol@0.3.0':
     resolution: {integrity: sha512-ymIIBcDXSIgmB2tJ8tcm/jBfCvCaYoo2QDEhJgtoysArxdBCjY3rdK3AQmfBhlEEuPwZ6GiVd+yDSzXgMIrhxg==}
+
+  '@yuva-devlab/agent-protocol@file:../devlab-shared/packages/agent-protocol':
+    resolution: {directory: ../devlab-shared/packages/agent-protocol, type: directory}
 
   '@yuva-devlab/agent-ui@file:../devlab-shared/packages/agent-ui':
     resolution: {directory: ../devlab-shared/packages/agent-ui, type: directory}
@@ -13639,13 +13642,20 @@ snapshots:
 
   '@yuva-devlab/agent-protocol@0.3.0': {}
 
-  '@yuva-devlab/agent-ui@file:../devlab-shared/packages/agent-ui(@yuva-devlab/agent-protocol@0.3.0)(@yuva-devlab/ui@5.0.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@2.3.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+  '@yuva-devlab/agent-protocol@file:../devlab-shared/packages/agent-protocol': {}
+
+  '@yuva-devlab/agent-ui@file:../devlab-shared/packages/agent-ui(@types/react@19.2.17)(@yuva-devlab/agent-protocol@file:../devlab-shared/packages/agent-protocol)(@yuva-devlab/ui@5.0.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@2.3.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(supports-color@8.1.1)':
     dependencies:
-      '@yuva-devlab/agent-protocol': 0.3.0
+      '@yuva-devlab/agent-protocol': file:../devlab-shared/packages/agent-protocol
       '@yuva-devlab/ui': 5.0.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@2.3.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))
       lucide-react: 0.575.0(react@19.2.7)
       react: 19.2.7
       react-dom: 19.2.7(react@19.2.7)
+      react-markdown: 10.1.0(@types/react@19.2.17)(react@19.2.7)(supports-color@8.1.1)
+      remark-gfm: 4.0.1(supports-color@8.1.1)
+    transitivePeerDependencies:
+      - '@types/react'
+      - supports-color
 
   '@yuva-devlab/ai-client@0.4.0':
     dependencies:
