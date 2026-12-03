@@ -32,9 +32,12 @@ export class ConversationService {
   async getConversations(userId: string): Promise<(Conversation & { messages: Message[] })[]> {
     this.logger.info(`[getConversations] Listing conversations for user ${userId.slice(0, 8)}`);
 
-    // Fetch conversation summaries with only the first message to minimize payload size
+    // Fetch non-empty conversation summaries with only the first message to minimize payload size
     return this.prisma.client.conversation.findMany({
-      where: { userId },
+      where: {
+        userId,
+        messages: { some: {} },
+      },
       include: {
         messages: { orderBy: { createdAt: "asc" }, take: 1 },
       },

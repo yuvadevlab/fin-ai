@@ -18,6 +18,7 @@ export class McpController {
     @CurrentWorkspace("memberUserIds") memberUserIds: string[] | undefined,
     @CurrentWorkspace("isReadOnly") isReadOnly: boolean | undefined,
     @Headers("x-request-id") requestId: string | undefined,
+    @Headers("x-conversation-id") conversationId: string | undefined,
   ) {
     try {
       const result = await this.mcpService.handleRpc(body, {
@@ -26,6 +27,7 @@ export class McpController {
         memberUserIds,
         isReadOnly,
         requestId,
+        conversationId,
       });
       return {
         jsonrpc: "2.0",

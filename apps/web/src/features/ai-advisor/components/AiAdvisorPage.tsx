@@ -9,39 +9,28 @@
 import { useCallback, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { PanelRight } from "lucide-react";
-import { AgentCardType } from "@yuva-devlab/agent-protocol";
 import {
-  AgentApprovalState,
   AgentChat,
   AgentChatLayout,
   AgentChatSlot,
   AgentFeedbackRating,
-  AgentMessageRole,
   AgentStreamViewMode,
   type AgentChatMessageItem,
-  type AgentThreadAdapter,
 } from "@yuva-devlab/agent-ui";
 import { Button, PageContainer } from "@fin-ai/ui";
-import {
-  AgentConfirmationStatus,
-  API_ENDPOINTS,
-  MessageRole,
-  StorageKey,
-} from "@fin-ai/shared-types";
+import { StorageKey } from "@fin-ai/shared-types";
 import { ReadOnlyWorkspaceBanner } from "@/components";
 import {
   ADVISOR_CHAT_COPY,
   confirmAgentAction,
-  fetchConversationActions,
   rejectAgentAction,
-  removeCachedMessages,
   useStudioStarterPrompts,
-  type AiConversation,
 } from "@/features/ai-advisor";
-import { apiClient } from "@/lib";
 import { UI_COPY } from "@/lib/ui-copy";
 import { useWorkspace } from "@/providers";
 import { AdvisorMobileContextSheet } from "./AdvisorMobileContextSheet";
+import { createAdvisorThreadAdapter, toFinAiConfirmation } from "./advisor-thread-adapter";
+import { RichConfirmationCard } from "./RichConfirmationCard";
 
 const STUDIO_GATEWAY_URL = process.env.NEXT_PUBLIC_STUDIO_GATEWAY_URL?.replace(/\/+$/, "") ?? "";
 
@@ -158,48 +147,7 @@ export function AiAdvisorPage() {
     [],
   );
 
-  const threadAdapter = useMemo<AgentThreadAdapter>(
-    () => ({
-      listThreads: async () => {
-        const list = await apiClient.get<AiConversation[]>(API_ENDPOINTS.AI.CONVERSATIONS);
-        return list.map((c) => ({ id: c.id, title: c.title, updatedAt: c.updatedAt }));
-      },
-      loadThread: async (threadId: string) => {
-        const [convo, actions] = await Promise.all([
-          apiClient.get<AiConversation>(API_ENDPOINTS.AI.CONVERSATION(threadId)),
-          fetchConversationActions(threadId).catch(() => []),
-        ]);
-        const mapped: AgentChatMessageItem[] = (convo.messages ?? []).map((m) => ({
-          id: m.id,
-          role: m.role === MessageRole.USER ? AgentMessageRole.USER : AgentMessageRole.ASSISTANT,
-          content: m.content,
-          createdAt: m.createdAt,
-        }));
-        const lastAssistant = [...mapped]
-          .reverse()
-          .find((m) => m.role === AgentMessageRole.ASSISTANT);
-        if (lastAssistant && actions.length > 0) {
-          lastAssistant.confirmations = actions.map((a) => ({
-            actionId: a.actionId,
-            tool: a.tool,
-            card: { type: AgentCardType.CONFIRMATION, title: a.card.title, rows: a.card.rows },
-            state:
-              a.status === AgentConfirmationStatus.EXECUTED
-                ? AgentApprovalState.ACCEPTED
-                : a.status === AgentConfirmationStatus.REJECTED
-                  ? AgentApprovalState.REJECTED
-                  : AgentApprovalState.REQUESTED,
-          }));
-        }
-        return mapped;
-      },
-      deleteThread: async (threadId: string) => {
-        removeCachedMessages(threadId);
-        await apiClient.delete<{ success: boolean }>(API_ENDPOINTS.AI.CONVERSATION(threadId));
-      },
-    }),
-    [],
-  );
+  const threadAdapter = useMemo(() => createAdvisorThreadAdapter(), []);
 
   const starterPrompts = useStudioStarterPrompts();
 
@@ -224,6 +172,13 @@ export function AiAdvisorPage() {
           onFeedback={handleFeedback}
           classNames={{ [AgentChatSlot.ROOT]: "fn-agent-chat-root" }}
           renderers={{
+            renderConfirmation: (conf, onResolve) => (
+              <RichConfirmationCard
+                confirmation={toFinAiConfirmation(conf)}
+                onConfirm={(actionId) => onResolve(actionId, true)}
+                onReject={(actionId) => onResolve(actionId, false)}
+              />
+            ),
             renderHeaderActions: () => (
               <Button
                 type="button"
