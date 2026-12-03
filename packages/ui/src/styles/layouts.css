@@ -26,6 +26,8 @@
     display: flex;
     flex-direction: column;
     flex: 1;
+    min-width: 0;
+    max-width: 100%;
     min-height: 0;
     overflow-x: hidden;
     overflow-y: auto;
@@ -36,9 +38,14 @@
     padding-right: var(--safe-area-right, 0px);
   }
 
-  .finai-main-content:has(> .finai-page-container--fill),
-  .finai-main-content:has(> .finai-table-page-container) {
+  .finai-main-content:has(> .finai-page-container--fill) {
     overflow-y: hidden;
+  }
+
+  @media (min-width: 768px) {
+    .finai-main-content:has(> .finai-table-page-container) {
+      overflow-y: hidden;
+    }
   }
 
   /* ── TopBar ────────────────────────────────────────────────────────────── */
