@@ -15,6 +15,7 @@ import {
   AgentChat,
   AgentChatLayout,
   AgentChatSlot,
+  AgentFeedbackRating,
   AgentMessageRole,
   AgentStreamViewMode,
   type AgentChatMessageItem,
@@ -37,12 +38,12 @@ import {
   useStudioStarterPrompts,
   type AiConversation,
 } from "@/features/ai-advisor";
-import { API_BASE_URL, API_ROUTES, apiClient } from "@/lib";
+import { apiClient } from "@/lib";
 import { UI_COPY } from "@/lib/ui-copy";
 import { useWorkspace } from "@/providers";
 import { AdvisorMobileContextSheet } from "./AdvisorMobileContextSheet";
 
-const STUDIO_GATEWAY_URL = process.env.NEXT_PUBLIC_STUDIO_GATEWAY_URL?.replace(/\/+$/, "");
+const STUDIO_GATEWAY_URL = process.env.NEXT_PUBLIC_STUDIO_GATEWAY_URL?.replace(/\/+$/, "") ?? "";
 
 const GatewayPath = {
   STREAM: "/api/v1/gateway/runs/stream",
@@ -52,6 +53,7 @@ const GatewayPath = {
   RESUME: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/resume`,
   CANCEL: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/cancel`,
   REDIRECT: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/redirect`,
+  FEEDBACK: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/feedback`,
 } as const;
 
 const ADVISOR_FEATURES = {
@@ -108,19 +110,13 @@ export function AiAdvisorPage() {
 
   const transport = useMemo(
     () => ({
-      streamUrl: STUDIO_GATEWAY_URL
-        ? `${STUDIO_GATEWAY_URL}${GatewayPath.STREAM}`
-        : `${API_BASE_URL}/${API_ROUTES.AGENT_CHAT}`,
-      ...(STUDIO_GATEWAY_URL
-        ? {
-            reconnectUrl: (runId: string, afterSeq: number) =>
-              `${STUDIO_GATEWAY_URL}${GatewayPath.EVENTS(runId, afterSeq)}`,
-            pauseUrl: (runId: string) => `${STUDIO_GATEWAY_URL}${GatewayPath.PAUSE(runId)}`,
-            resumeUrl: (runId: string) => `${STUDIO_GATEWAY_URL}${GatewayPath.RESUME(runId)}`,
-            cancelUrl: (runId: string) => `${STUDIO_GATEWAY_URL}${GatewayPath.CANCEL(runId)}`,
-            redirectUrl: (runId: string) => `${STUDIO_GATEWAY_URL}${GatewayPath.REDIRECT(runId)}`,
-          }
-        : {}),
+      streamUrl: `${STUDIO_GATEWAY_URL}${GatewayPath.STREAM}`,
+      reconnectUrl: (runId: string, afterSeq: number) =>
+        `${STUDIO_GATEWAY_URL}${GatewayPath.EVENTS(runId, afterSeq)}`,
+      pauseUrl: (runId: string) => `${STUDIO_GATEWAY_URL}${GatewayPath.PAUSE(runId)}`,
+      resumeUrl: (runId: string) => `${STUDIO_GATEWAY_URL}${GatewayPath.RESUME(runId)}`,
+      cancelUrl: (runId: string) => `${STUDIO_GATEWAY_URL}${GatewayPath.CANCEL(runId)}`,
+      redirectUrl: (runId: string) => `${STUDIO_GATEWAY_URL}${GatewayPath.REDIRECT(runId)}`,
       appSlug: "fin-ai",
       profileSlug: "finai-advisor",
       headers: getFinaiAuthHeaders,
@@ -132,22 +128,34 @@ export function AiAdvisorPage() {
         prompt: string;
         messages: Array<{ role: string; content: string }>;
         threadId?: string;
-      }) =>
-        STUDIO_GATEWAY_URL
-          ? {
-              appSlug: "fin-ai",
-              profileSlug: "finai-advisor",
-              prompt,
-              messages: messages.slice(-12),
-              conversationId: threadId,
-            }
-          : {
-              question: prompt,
-              conversationId: threadId,
-            },
+      }) => ({
+        appSlug: "fin-ai",
+        profileSlug: "finai-advisor",
+        prompt,
+        messages: messages.filter((m) => m.content.trim().length > 0).slice(-12),
+        conversationId: threadId,
+      }),
       onConfirmAction: handleConfirmAction,
     }),
     [handleConfirmAction],
+  );
+
+  const handleFeedback = useCallback(
+    async (message: AgentChatMessageItem, rating: AgentFeedbackRating) => {
+      if (!STUDIO_GATEWAY_URL || !message.runId) return;
+      await fetch(`${STUDIO_GATEWAY_URL}${GatewayPath.FEEDBACK(message.runId)}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...getFinaiAuthHeaders(),
+        },
+        body: JSON.stringify({
+          appSlug: "fin-ai",
+          rating,
+        }),
+      });
+    },
+    [],
   );
 
   const threadAdapter = useMemo<AgentThreadAdapter>(
@@ -213,6 +221,7 @@ export function AiAdvisorPage() {
           showTraceInspector
           starterPrompts={starterPrompts}
           copy={ADVISOR_CHAT_COPY}
+          onFeedback={handleFeedback}
           classNames={{ [AgentChatSlot.ROOT]: "fn-agent-chat-root" }}
           renderers={{
             renderHeaderActions: () => (

@@ -164,6 +164,7 @@ settings:
 
 overrides:
   react-resizable-panels: 4.12.4
+  '@yuva-devlab/agent-ui': link:apps/web/../../../devlab-shared/packages/agent-ui
 
 importers:
 
@@ -379,8 +380,8 @@ importers:
         specifier: ^0.4.0
         version: 0.4.0
       '@yuva-devlab/agent-ui':
-        specifier: ^1.0.0
-        version: 1.0.0(@types/react@19.2.17)(@yuva-devlab/agent-protocol@0.4.0)(@yuva-devlab/ui@5.0.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@2.3.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(supports-color@8.1.1)
+        specifier: link:../../../devlab-shared/packages/agent-ui
+        version: link:../../../devlab-shared/packages/agent-ui
       '@yuva-devlab/auth-client':
         specifier: ^1.3.2
         version: 1.3.2(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -4671,14 +4672,6 @@ packages:
 
   '@yuva-devlab/agent-protocol@0.4.0':
     resolution: {integrity: sha512-UMYNIVUFjt1M7FXwXUdDZKZeKvpND+ctxDUKYPNCvpBgt2hlU204HjlHX8r62rnpq4JCbN/TsPGuuxtz0Z4sTA==}
-
-  '@yuva-devlab/agent-ui@1.0.0':
-    resolution: {integrity: sha512-YjbtMHuEGjjCtbLaBlo4bMdrag2zy6nPfZS9b25l5jDYYMJScTYbuea20b5lqbnHA17ce57tnFit5Ny3Xn4Urw==}
-    peerDependencies:
-      '@yuva-devlab/agent-protocol': ^0.4.0
-      '@yuva-devlab/ui': ^5.0.0
-      react: ^19.0.0
-      react-dom: ^19.0.0
 
   '@yuva-devlab/ai-client@0.4.0':
     resolution: {integrity: sha512-qkIULwogddErigi8VKDh7xNBGa6xHKiweMdo4LJ8b0r92VOV0OBXzh7LBoZEfhLPmHI+Tl9xoLVB2iuEfJmrHQ==}
@@ -13644,19 +13637,6 @@ snapshots:
   '@yuva-devlab/agent-protocol@0.3.0': {}
 
   '@yuva-devlab/agent-protocol@0.4.0': {}
-
-  '@yuva-devlab/agent-ui@1.0.0(@types/react@19.2.17)(@yuva-devlab/agent-protocol@0.4.0)(@yuva-devlab/ui@5.0.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@2.3.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(supports-color@8.1.1)':
-    dependencies:
-      '@yuva-devlab/agent-protocol': 0.4.0
-      '@yuva-devlab/ui': 5.0.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@2.3.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))
-      lucide-react: 0.575.0(react@19.2.7)
-      react: 19.2.7
-      react-dom: 19.2.7(react@19.2.7)
-      react-markdown: 10.1.0(@types/react@19.2.17)(react@19.2.7)(supports-color@8.1.1)
-      remark-gfm: 4.0.1(supports-color@8.1.1)
-    transitivePeerDependencies:
-      - '@types/react'
-      - supports-color
 
   '@yuva-devlab/ai-client@0.4.0':
     dependencies:

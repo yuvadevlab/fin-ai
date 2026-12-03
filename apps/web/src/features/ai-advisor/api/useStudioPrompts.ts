@@ -8,8 +8,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { QUICK_ACTIONS } from "../constants";
 
-const STUDIO_API_URL =
-  process.env.NEXT_PUBLIC_STUDIO_API_URL?.replace(/\/+$/, "") || "http://localhost:4005";
+const STUDIO_API_URL = process.env.NEXT_PUBLIC_STUDIO_API_URL?.replace(/\/+$/, "");
 
 export interface StudioResolvedStarterPrompt {
   label: string;
@@ -21,7 +20,9 @@ export interface StudioResolvedStarterPrompt {
 export function useStudioStarterPrompts(): string[] {
   const { data: resolvedProfile } = useQuery({
     queryKey: ["studio-profile", "fin-ai", "finai-advisor"],
+    enabled: Boolean(STUDIO_API_URL),
     queryFn: async () => {
+      if (!STUDIO_API_URL) return null;
       try {
         const res = await fetch(
           `${STUDIO_API_URL}/api/v1/apps/fin-ai/profiles/finai-advisor/resolve`,

@@ -3,6 +3,7 @@ packages:
   - "packages/*"
 
 overrides:
+  "@yuva-devlab/agent-ui": link:apps/web/../../../devlab-shared/packages/agent-ui
   # Pin react-resizable-panels — v4.21.0 has a bundling bug where it tries
   # to import 'Activity' from 'react', which does not exist in React 19.
   react-resizable-panels: "4.12.4"
