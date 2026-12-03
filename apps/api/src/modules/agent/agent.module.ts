@@ -58,5 +58,6 @@ import { AgentRequestBuilderService } from "./services/agent-request-builder.ser
     AgentOrchestratorService,
     AgentToolDispatcher,
   ],
+  exports: [ToolRegistry, AgentActionService],
 })
 export class AgentModule {}

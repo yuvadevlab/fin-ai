@@ -1,2 +1,3 @@
-export * from "./advisorGuide";
+export * from "./advisorCopy";
 export * from "./quickActions";
+export * from "./advisorCopy";
