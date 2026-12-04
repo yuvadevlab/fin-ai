@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { JwtModule } from "@nestjs/jwt";
+import { JwtModule, type JwtSignOptions } from "@nestjs/jwt";
 import { PassportModule } from "@nestjs/passport";
 import { config } from "@/config";
 import { AuthController } from "./auth.controller";
@@ -13,7 +13,7 @@ import { JwtStrategy } from "./jwt.strategy";
     PassportModule,
     JwtModule.register({
       secret: config.jwtSecret,
-      signOptions: { expiresIn: config.jwtExpiry },
+      signOptions: { expiresIn: config.jwtExpiry as JwtSignOptions["expiresIn"] },
     }),
   ],
   controllers: [AuthController, UsersController],
