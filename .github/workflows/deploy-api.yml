@@ -81,7 +81,7 @@ jobs:
             DB_URL="${{ secrets.DATABASE_URL_PROD }}"
             WEB_URL="${{ vars.WEB_URL_PROD }}"
             CORS_ALLOWED_ORIGINS="${{ vars.CORS_ALLOWED_ORIGINS_PROD }}"
-            STUDIO_GATEWAY_URL="https://devlab-ai-studio-gateway-3vk6wlo5vq-as.a.run.app"
+            STUDIO_GATEWAY_URL="${{ vars.STUDIO_GATEWAY_URL_PROD }}"
           else
             SERVICE_NAME="finai-api-dev"
             ENV_NAME="development"
@@ -90,7 +90,7 @@ jobs:
             DB_URL="${{ secrets.DATABASE_URL_DEV }}"
             WEB_URL="${{ vars.WEB_URL_DEV }}"
             CORS_ALLOWED_ORIGINS="${{ vars.CORS_ALLOWED_ORIGINS_DEV }}"
-            STUDIO_GATEWAY_URL="https://devlab-ai-studio-gateway-dev-3vk6wlo5vq-as.a.run.app"
+            STUDIO_GATEWAY_URL="${{ vars.STUDIO_GATEWAY_URL_DEV }}"
           fi
 
           echo "SERVICE_NAME=${SERVICE_NAME}" >> "$GITHUB_ENV"
