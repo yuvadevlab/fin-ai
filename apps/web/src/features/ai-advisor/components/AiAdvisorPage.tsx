@@ -16,6 +16,7 @@ import {
   AgentFeedbackRating,
   AgentStreamViewMode,
   type AgentChatMessageItem,
+  type AgentMentionItem,
 } from "@yuva-devlab/agent-ui";
 import { Button, PageContainer } from "@fin-ai/ui";
 import { StorageKey } from "@fin-ai/shared-types";
@@ -44,6 +45,34 @@ const GatewayPath = {
   REDIRECT: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/redirect`,
   FEEDBACK: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/feedback`,
 } as const;
+
+const ADVISOR_MENTIONS: AgentMentionItem[] = [
+  {
+    id: "accounts",
+    label: "accounts",
+    category: "FinAI",
+    description: "Account balances & cash flow",
+  },
+  {
+    id: "budgets",
+    label: "budgets",
+    category: "FinAI",
+    description: "Monthly spending limits & utilization",
+  },
+  { id: "goals", label: "goals", category: "FinAI", description: "Savings goals & milestones" },
+  {
+    id: "transactions",
+    label: "transactions",
+    category: "FinAI",
+    description: "Recent transactions & categories",
+  },
+  {
+    id: "investments",
+    label: "investments",
+    category: "FinAI",
+    description: "Portfolio holdings & returns",
+  },
+];
 
 const ADVISOR_FEATURES = {
   streamViewMode: AgentStreamViewMode.COMPACT,
@@ -168,6 +197,7 @@ export function AiAdvisorPage() {
           showSidebar
           showTraceInspector
           starterPrompts={starterPrompts}
+          mentions={ADVISOR_MENTIONS}
           copy={ADVISOR_CHAT_COPY}
           onFeedback={handleFeedback}
           classNames={{ [AgentChatSlot.ROOT]: "fn-agent-chat-root" }}

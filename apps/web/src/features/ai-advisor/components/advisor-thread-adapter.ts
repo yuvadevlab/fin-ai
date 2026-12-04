@@ -9,8 +9,11 @@ import {
   AgentApprovalState,
   AgentMessageRole,
   type AgentChatMessageItem,
+  type AgentCompactionEvent,
   type AgentConfirmationState,
+  type AgentPersistedMessageMetadata,
   type AgentThreadAdapter,
+  type AgentTurnUsage,
 } from "@yuva-devlab/agent-ui";
 import { AgentConfirmationStatus, API_ENDPOINTS, MessageRole } from "@fin-ai/shared-types";
 import {
@@ -52,12 +55,18 @@ export function createAdvisorThreadAdapter(): AgentThreadAdapter {
         apiClient.get<AiConversation>(API_ENDPOINTS.AI.CONVERSATION(threadId)),
         fetchConversationActions(threadId).catch(() => []),
       ]);
-      const mapped: AgentChatMessageItem[] = (convo.messages ?? []).map((m) => ({
-        id: m.id,
-        role: m.role === MessageRole.USER ? AgentMessageRole.USER : AgentMessageRole.ASSISTANT,
-        content: m.content,
-        createdAt: m.createdAt,
-      }));
+      const mapped: AgentChatMessageItem[] = (convo.messages ?? []).map((m) => {
+        const meta = m.metadata as
+          { usage?: AgentTurnUsage; compactions?: AgentCompactionEvent[] } | null | undefined;
+        return {
+          id: m.id,
+          role: m.role === MessageRole.USER ? AgentMessageRole.USER : AgentMessageRole.ASSISTANT,
+          content: m.content,
+          ...(meta?.usage ? { usage: meta.usage } : {}),
+          ...(meta?.compactions?.length ? { compactions: meta.compactions } : {}),
+          createdAt: m.createdAt,
+        };
+      });
       const assistantTurns = mapped.filter((m) => m.role === AgentMessageRole.ASSISTANT);
       if (actions.length > 0) {
         const lastMsg = mapped[mapped.length - 1];
@@ -117,7 +126,14 @@ export function createAdvisorThreadAdapter(): AgentThreadAdapter {
         updatedAt: created.updatedAt,
       };
     },
-    saveMessage: async (threadId: string, message: { role: AgentMessageRole; content: string }) => {
+    saveMessage: async (
+      threadId: string,
+      message: {
+        role: AgentMessageRole;
+        content: string;
+        metadata?: AgentPersistedMessageMetadata;
+      },
+    ) => {
       await apiClient.post(API_ENDPOINTS.AI.CONVERSATION_MESSAGES(threadId), message);
     },
     deleteThread: async (threadId: string) => {

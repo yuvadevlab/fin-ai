@@ -4,6 +4,7 @@ import {
   Controller,
   Delete,
   Get,
+  Headers,
   NotFoundException,
   Param,
   Post,
@@ -16,15 +17,10 @@ import { type Response } from "express";
 import { Logger } from "@yuva-devlab/logger";
 import { JwtAuthGuard } from "@/common/guards/jwt-auth.guard";
 import { CurrentUser } from "@/common/decorators/current-user.decorator";
-import { AiModelService } from "@/modules/ai/ai-model.service";
 import { ContextBuilderService } from "@/modules/ai/context-builder.service";
 import { ConversationService } from "@/modules/ai/conversation.service";
-import {
-  buildInsightSystemPrompt,
-  buildPageInsightUserPrompt,
-  buildEmojiSuggestionUserPrompt,
-  EMOJI_SUGGESTION_SYSTEM_PROMPT,
-} from "@fin-ai/prompts";
+import { StudioGatewayClientService } from "@/modules/ai/studio-gateway-client.service";
+import { buildPageInsightUserPrompt, buildEmojiSuggestionUserPrompt } from "@fin-ai/prompts";
 /**
  * AI utility controller (conversations, page insights, emoji suggestions).
  *
@@ -43,7 +39,7 @@ export class AiController {
   private readonly logger = new Logger(AiController.name);
 
   constructor(
-    private readonly aiModelService: AiModelService,
+    private readonly studioGateway: StudioGatewayClientService,
     private readonly contextBuilder: ContextBuilderService,
     private readonly conversationService: ConversationService,
   ) {}
@@ -71,7 +67,7 @@ export class AiController {
   @ApiOperation({ summary: "Append a user or assistant message to an existing conversation" })
   async addConversationMessage(
     @Param("id") id: string,
-    @Body() body: { role?: string; content?: string },
+    @Body() body: { role?: string; content?: string; metadata?: Record<string, unknown> },
     @CurrentUser("id") userId: string,
   ): Promise<Record<string, unknown>> {
     const content = body?.content?.trim();
@@ -83,23 +79,27 @@ export class AiController {
       throw new NotFoundException(`Conversation "${id}" not found`);
     }
     const role = body?.role?.toLowerCase() === "assistant" ? "assistant" : "user";
-    return this.conversationService.addMessage(id, role, content) as Promise<
+    return this.conversationService.addMessage(id, role, content, body?.metadata) as Promise<
       Record<string, unknown>
     >;
   }
 
   @Get("suggest-emoji")
   @ApiOperation({ summary: "Suggest a relevant emoji for a category name" })
-  async suggestEmoji(@Query("category") category: string): Promise<{ emoji: string }> {
+  async suggestEmoji(
+    @Query("category") category: string,
+    @Headers("authorization") authorization?: string,
+  ): Promise<{ emoji: string }> {
     if (!category) {
       throw new Error("Category name is required");
     }
     this.logger.info(`[suggestEmoji] Request for category: "${category}"`);
     const prompt = buildEmojiSuggestionUserPrompt(category);
 
-    const response = await this.aiModelService.chat({
-      systemPrompt: EMOJI_SUGGESTION_SYSTEM_PROMPT,
+    const response = await this.studioGateway.streamProfilePrompt({
+      profileSlug: "finai-emoji",
       prompt,
+      authorization,
     });
 
     return { emoji: response.trim() || "📁" };
@@ -137,6 +137,7 @@ export class AiController {
   async insight(
     @CurrentUser("id") userId: string,
     @Query("page") page: string = "dashboard",
+    @Headers("authorization") authorization: string | undefined,
     @Res() res: Response,
   ) {
     this.logger.info(
@@ -148,12 +149,26 @@ export class AiController {
     res.setHeader("X-Accel-Buffering", "no");
     res.flushHeaders();
 
-    const context = await this.contextBuilder.buildFinanceContext(userId);
+    try {
+      const context = await this.contextBuilder.buildFinanceContext(userId);
+      const prompt = `${buildPageInsightUserPrompt(page)}\n\nFinancial Context:\n${JSON.stringify(context)}`;
 
-    const prompt = buildPageInsightUserPrompt(page);
-    const systemPrompt = buildInsightSystemPrompt(context);
-
-    await this.aiModelService.streamChatWithCallback({ prompt, systemPrompt }, res);
+      await this.studioGateway.streamProfilePrompt({
+        profileSlug: "finai-insight",
+        prompt,
+        authorization,
+        onToken: (token) => {
+          res.write(`data: ${JSON.stringify({ token })}\n\n`);
+        },
+      });
+      res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Failed to generate insight";
+      this.logger.warn(`[insight] Studio Gateway error: ${message}`);
+      res.write(`data: ${JSON.stringify({ error: message })}\n\n`);
+    } finally {
+      res.end();
+    }
     this.logger.info(`[insight] Stream finished for user ${userId.slice(0, 8)} (page: "${page}")`);
   }
 }

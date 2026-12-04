@@ -8,7 +8,7 @@
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@yuva-devlab/logger";
 import { PrismaService } from "@/modules/prisma/prisma.service";
-import { MessageRole, Conversation, Message } from "@fin-ai/database";
+import { MessageRole, Conversation, Message, Prisma } from "@fin-ai/database";
 
 /**
  * Service managing AI conversation persistence, thread summaries, and chat history.
@@ -146,6 +146,7 @@ export class ConversationService {
     conversationId: string,
     role: "user" | "assistant",
     content: string,
+    metadata?: Record<string, unknown>,
   ): Promise<Message> {
     const roleMap: Record<string, MessageRole> = {
       user: MessageRole.USER,
@@ -158,12 +159,13 @@ export class ConversationService {
       data: { updatedAt: new Date() },
     });
 
-    // Create the message row with mapped database enum role
+    // Create the message row with mapped database enum role and optional telemetry metadata
     const message = await this.prisma.client.message.create({
       data: {
         conversationId,
         role: roleMap[role] ?? MessageRole.USER,
         content,
+        ...(metadata ? { metadata: metadata as Prisma.InputJsonValue } : {}),
       },
     });
 
