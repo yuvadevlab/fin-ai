@@ -1,8 +1,6 @@
 export { AiAdvisorPage } from "./AiAdvisorPage";
-export { ChatMessages } from "./ChatMessages";
 export { MarkdownMessage } from "./MarkdownMessage";
 export { AIInsightFloatingWidget } from "./AIInsightFloatingWidget";
-export { AgentActivityChip } from "./AgentActivityChip";
 export { AgentRun } from "./AgentRun";
 export { ActivityTimeline } from "./ActivityTimeline";
 export { ActivityStepRow } from "./ActivityStepRow";
@@ -11,9 +9,5 @@ export { FinancialInsight } from "./FinancialInsight";
 export { RichConfirmationCard } from "./RichConfirmationCard";
 export { EmptyState } from "./EmptyState";
 export { QuickActions } from "./QuickActions";
-export { AdvisorComposer } from "./AdvisorComposer";
-export { AdvisorHeader } from "./AdvisorHeader";
 export { ContextPanel } from "./ContextPanel";
 export { FinancialSnapshot } from "./FinancialSnapshot";
-export { HistoryDrawer } from "./HistoryDrawer";
-export { ChatLoadingSkeleton } from "./ChatLoadingSkeleton";

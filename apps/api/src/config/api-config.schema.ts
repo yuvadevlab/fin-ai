@@ -5,97 +5,80 @@
  */
 
 import { z } from "zod";
-import { AiProvider, DEVLAB_CONFIG } from "@fin-ai/shared-types";
+import { DEVLAB_CONFIG } from "@fin-ai/shared-types";
 
 /**
  * Zod schema validating backend runtime configuration.
  * Consolidates all environment variables into a strongly-typed schema.
  */
-export const ApiConfigSchema = z.object({
-  /** HTTP server port */
-  port: z.coerce.number().int().positive().default(DEVLAB_CONFIG.DEFAULT_API_PORT),
+export const ApiConfigSchema = z
+  .object({
+    /** HTTP server port */
+    port: z.coerce.number().int().positive().default(DEVLAB_CONFIG.DEFAULT_API_PORT),
 
-  /**
-   * Single canonical web URL for frontend access and CORS origins.
-   * Can be a single origin or comma-separated origins.
-   */
-  webUrl: z.string().default(DEVLAB_CONFIG.DEFAULT_WEB_URL),
+    /**
+     * Single canonical web URL for frontend access and CORS origins.
+     * Can be a single origin or comma-separated origins.
+     */
+    webUrl: z.string().default(DEVLAB_CONFIG.DEFAULT_WEB_URL),
 
-  /**
-   * DevLab Portal API base URL for OIDC discovery and JWKS public key verification.
-   */
-  portalApiUrl: z.string().default(DEVLAB_CONFIG.DEFAULT_PORTAL_API_URL),
+    /**
+     * DevLab Portal API base URL for OIDC discovery and JWKS public key verification.
+     */
+    portalApiUrl: z.string().default(DEVLAB_CONFIG.DEFAULT_PORTAL_API_URL),
 
-  /**
-   * @deprecated Use portalApiUrl instead.
-   */
-  gatewayUrl: z.string().default(DEVLAB_CONFIG.DEFAULT_PORTAL_API_URL),
+    /**
+     * @deprecated Use portalApiUrl instead.
+     */
+    gatewayUrl: z.string().default(DEVLAB_CONFIG.DEFAULT_PORTAL_API_URL),
 
-  /** Node execution environment mode */
-  nodeEnv: z.enum(["development", "test", "production"]).default("development"),
+    /** Node execution environment mode */
+    nodeEnv: z.enum(["development", "test", "production"]).default("development"),
 
-  /** PostgreSQL database connection string */
-  databaseUrl: z.string().optional(),
+    /** PostgreSQL database connection string */
+    databaseUrl: z.string().optional(),
 
-  /** JWT secret key used for signing and verifying tokens */
-  jwtSecret: z.string().default("SuperSecretProductionJwtKey2026FinAi!"),
+    /** JWT secret key used for signing and verifying tokens */
+    jwtSecret: z.string().default("SuperSecretProductionJwtKey2026FinAi!"),
 
-  /** JWT expiration duration string (e.g., '7d', '24h') */
-  jwtExpiry: z.string().default("7d"),
+    /** JWT expiration duration string (e.g., '7d', '24h') */
+    jwtExpiry: z.string().default("7d"),
 
-  /** Active AI provider */
-  aiProvider: z.nativeEnum(AiProvider).default(AiProvider.OLLAMA),
+    /** DevLab AI Studio Gateway base URL for centralized LLM execution */
+    studioGatewayUrl: z.string().default("http://localhost:8002"),
 
-  /** Optional role-specific AI provider override for tool-calling agent */
-  aiProviderAgent: z.nativeEnum(AiProvider).optional(),
+    /** Master switch for application logging */
+    logEnabled: z.boolean().default(true),
 
-  /** Optional role-specific AI provider override for conversational chat */
-  aiProviderChat: z.nativeEnum(AiProvider).optional(),
+    /** Minimum log level threshold */
+    logLevel: z.enum(["debug", "info", "warn", "error"]).default("info"),
 
-  /** Ollama local AI configuration */
-  ollamaBaseUrl: z.string().default("http://localhost:11434"),
-  ollamaApiPath: z.string().default("/api/chat"),
-  ollamaModel: z.string().default("gemma4:31b-cloud"),
+    /** Whether HTTP request logging is active */
+    logRequests: z.boolean().default(true),
 
-  /** OpenRouter configuration */
-  openrouterBaseUrl: z.string().default("https://openrouter.ai/api"),
-  openrouterApiPath: z.string().default("/v1/chat/completions"),
-  openrouterApiKey: z.string().optional(),
-  openrouterModel: z.string().optional(),
+    /** Whether to persist log entries to a local file */
+    logPersist: z.boolean().default(false),
 
-  /** Groq configuration */
-  groqBaseUrl: z.string().default("https://api.groq.com"),
-  groqApiPath: z.string().default("/openai/v1/chat/completions"),
-  groqApiKey: z.string().optional(),
-  groqModel: z.string().optional(),
-
-  /** Google AI Studio configuration */
-  googleAiStudioBaseUrl: z.string().default("https://generativelanguage.googleapis.com"),
-  googleAiStudioApiPath: z.string().default("/v1beta/openai/chat/completions"),
-  googleAiStudioApiKey: z.string().optional(),
-  googleAiStudioModel: z.string().optional(),
-
-  /** Cline configuration */
-  clineBaseUrl: z.string().default("https://api.cline.bot/api/v1"),
-  clineApiPath: z.string().default("/chat/completions"),
-  clineApiKey: z.string().optional(),
-  clineModel: z.string().optional(),
-
-  /** Master switch for application logging */
-  logEnabled: z.boolean().default(true),
-
-  /** Minimum log level threshold */
-  logLevel: z.enum(["debug", "info", "warn", "error"]).default("info"),
-
-  /** Whether HTTP request logging is active */
-  logRequests: z.boolean().default(true),
-
-  /** Whether to persist log entries to a local file */
-  logPersist: z.boolean().default(false),
-
-  /** Target file path for log persistence */
-  logFile: z.string().optional(),
-});
+    /** Target file path for log persistence */
+    logFile: z.string().optional(),
+  })
+  .superRefine((cfg, ctx) => {
+    if (cfg.nodeEnv !== "production") return;
+    if (!cfg.databaseUrl) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["databaseUrl"],
+        message: "DATABASE_URL is required in production",
+      });
+    }
+    if (!cfg.jwtSecret || cfg.jwtSecret === "SuperSecretProductionJwtKey2026FinAi!") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["jwtSecret"],
+        message: "A non-default JWT_SECRET is required in production",
+      });
+    }
+  });
 
 /**
  * Raw validated configuration inferred directly from the schema.

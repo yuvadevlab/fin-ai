@@ -10,6 +10,8 @@
     display: flex;
     flex-direction: column;
     min-height: 100%;
+    min-width: 0;
+    max-width: 100%;
     padding-inline: var(--page-padding-x);
   }
 
@@ -40,6 +42,8 @@
     display: flex;
     flex: 1;
     flex-direction: column;
+    min-width: 0;
+    max-width: 100%;
     padding-top: 1rem;
     padding-bottom: var(--page-padding-y);
   }
@@ -59,6 +63,9 @@
     box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
     display: flex;
     flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .finai-table-shell--fill {
@@ -67,7 +74,11 @@
   }
 
   .finai-table-scroll-area {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     overflow-x: auto;
+    overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     flex: 1;
     min-height: 0;

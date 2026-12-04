@@ -27,6 +27,7 @@ export const API_ENDPOINTS = {
   AI: {
     CONVERSATIONS: "ai/conversations",
     CONVERSATION: (id: string) => `ai/conversations/${id}`,
+    CONVERSATION_MESSAGES: (id: string) => `ai/conversations/${id}/messages`,
     CHAT: "ai/chat",
     INSIGHT: "ai/insight",
     SUGGEST_EMOJI: "ai/suggest-emoji",

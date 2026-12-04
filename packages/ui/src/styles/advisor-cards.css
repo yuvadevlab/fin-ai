@@ -8,38 +8,43 @@
   /* ── Confirmation Card ── */
   .fn-confirm-card {
     --card-accent: var(--primary);
+    position: relative;
     border-radius: var(--radius-xl, 0.75rem);
     border: 1px solid var(--border);
     background-color: var(--card);
     box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
-    border-inline-start: 4px solid var(--card-accent);
     overflow: hidden;
     transition: all 150ms ease;
   }
 
+  .fn-confirm-card::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 3px;
+    background-color: var(--card-accent);
+    pointer-events: none;
+  }
+
   .fn-confirm-card--income {
     --card-accent: var(--primary);
-    border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
   }
 
   .fn-confirm-card--expense {
     --card-accent: var(--destructive);
-    border-color: color-mix(in srgb, var(--destructive) 30%, var(--border));
   }
 
   .fn-confirm-card--transfer {
     --card-accent: var(--warning);
-    border-color: color-mix(in srgb, var(--warning) 30%, var(--border));
   }
 
   .fn-confirm-card--investment {
     --card-accent: var(--info);
-    border-color: color-mix(in srgb, var(--info) 30%, var(--border));
   }
 
   .fn-confirm-card--goal {
     --card-accent: var(--chart-1, oklch(0.65 0.2 300));
-    border-color: color-mix(in srgb, var(--chart-1, oklch(0.65 0.2 300)) 30%, var(--border));
   }
 
   .fn-confirm-card-header {
