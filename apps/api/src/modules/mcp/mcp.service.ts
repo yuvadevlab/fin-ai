@@ -175,7 +175,6 @@ export class McpService {
         actionId: action.id,
         version: 1,
         summary: card.title,
-        reason: tool.description,
         expectedOutcome: `Executes ${tool.label ?? toolName} in your FinAI workspace`,
         riskLevel: "medium",
         editableParams: buildEditableParams(resolvedInput as Record<string, unknown>),

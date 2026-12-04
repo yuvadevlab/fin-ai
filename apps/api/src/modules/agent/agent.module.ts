@@ -12,21 +12,14 @@ import { NotificationsModule } from "@/modules/notifications/notifications.modul
 import { WorkspacesModule } from "@/modules/workspaces/workspaces.module";
 import { AuthModule } from "@/modules/auth/auth.module";
 import { AgentController } from "./agent.controller";
-import { AgentService } from "./agent.service";
 import { AgentActionService } from "./action.service";
-import { ActionManager } from "./action-manager";
 import { AuditService } from "./audit.service";
 import { ToolRegistry } from "./tool-registry";
 import { EntityMemoryService } from "./entity-memory";
-import { AgentModelFactory, AgentOrchestratorService, AgentTurnRunner } from "./runners";
-import { AgentToolDispatcher } from "./dispatchers";
-import { AgentTitleService } from "./agent-title.service";
-import { AgentRequestBuilderService } from "./services/agent-request-builder.service";
 
 /**
- * AgentModule wires the full agent stack: HTTP transport (controller), the
- * decision loop (AgentService), two-phase writes (AgentActionService + AuditService),
- * the tool catalog (ToolRegistry), entity memory, and the extracted sub-services.
+ * AgentModule wires FinAI's HITL action endpoints (AgentController),
+ * two-phase writes (AgentActionService + AuditService), and the MCP tool catalog (ToolRegistry).
  */
 @Module({
   imports: [
@@ -44,20 +37,7 @@ import { AgentRequestBuilderService } from "./services/agent-request-builder.ser
     AuthModule,
   ],
   controllers: [AgentController],
-  providers: [
-    AgentService,
-    AgentActionService,
-    AgentTitleService,
-    AgentRequestBuilderService,
-    ActionManager,
-    AuditService,
-    ToolRegistry,
-    EntityMemoryService,
-    AgentModelFactory,
-    AgentTurnRunner,
-    AgentOrchestratorService,
-    AgentToolDispatcher,
-  ],
+  providers: [AgentActionService, AuditService, ToolRegistry, EntityMemoryService],
   exports: [ToolRegistry, AgentActionService],
 })
 export class AgentModule {}

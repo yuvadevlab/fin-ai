@@ -7,7 +7,7 @@
 import { UI_COPY } from "@/lib/ui-copy";
 
 export const ADVISOR_CHAT_COPY = {
-  defaultTitle: UI_COPY.ADVISOR.HEADER.TITLE,
+  defaultTitle: UI_COPY.ADVISOR.HEADER.NEW_CHAT_BUTTON,
   newThread: UI_COPY.ADVISOR.HEADER.NEW_CHAT_BUTTON,
   searchThreadsPlaceholder: UI_COPY.ADVISOR.DRAWER.TITLE,
   noThreads: UI_COPY.ADVISOR.DRAWER.EMPTY,
