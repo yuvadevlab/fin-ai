@@ -129,6 +129,7 @@ jobs:
             --max-instances "${{ env.MAX_INSTANCES }}" \
             --cpu-throttling \
             --concurrency 80 \
+            --startup-probe=httpGet.path=/api/v1/health,httpGet.port=4001,initialDelaySeconds=0,periodSeconds=10,timeoutSeconds=5,failureThreshold=3 \
             --set-env-vars "^;;^\
           NODE_ENV=${{ env.ENV_NAME }};;\
           DATABASE_URL=${{ env.DB_URL }};;\
