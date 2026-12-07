@@ -1,8 +1,8 @@
 # FinAI — Cloud Deployment Guide
 
 **Author:** `yuva.devlab@gmail.com`  
-**Scope:** Production Deployment & Containerization  
-**Stack:** Next.js 15 Web, NestJS 10 API, PostgreSQL 16 (pgvector), Multi-Provider LLM Integration
+**Scope:** Production & Dev Deployment (Vercel + Google Cloud Run + Neon)  
+**Stack:** Next.js 15 Web, NestJS 11 API, Neon PostgreSQL 16 (`finai`), DevLab Portal SSO, DevLab AI Studio Gateway
 
 ---
 
@@ -13,16 +13,16 @@ FinAI operates on a modular, decoupled three-tier architecture:
 ```mermaid
 flowchart TD
     Client["User Browser / Client"]
-    Web["Frontend: Web Application<br/>Next.js 15 Standalone<br/>(Vercel / Cloud Run / Container)"]
-    API["Backend: REST API Service<br/>NestJS 10 Application<br/>(Google Cloud Run / Render / Container)"]
-    DB["Database: PostgreSQL 16<br/>pgvector Semantic Storage<br/>(Neon / Supabase / Managed Postgres)"]
-    AI["AI Engine: Configured LLM Provider<br/>(Google AI Studio / OpenRouter / Groq / Ollama)"]
-    Portal["IAM Authority: DevLab Portal<br/>(SSO & JWKS Token Verification)"]
+    Web["Frontend: FinAI Web (Next.js 15)<br/>dev: fin-ai-dev-yuvadevlab.vercel.app<br/>prod: fin-ai-yuvadevlab.vercel.app"]
+    API["Backend: FinAI API (Cloud Run asia-southeast1)<br/>dev: finai-api-dev-3vk6wlo5vq-as.a.run.app<br/>prod: finai-api-3vk6wlo5vq-as.a.run.app"]
+    DB["Database: Neon PostgreSQL (devlab-ecosystem)<br/>dev: development / finai · prod: production / finai"]
+    AI["AI Gateway: DevLab AI Studio Gateway<br/>dev: devlab-ai-studio-gateway-dev · prod: devlab-ai-studio-gateway"]
+    Portal["IAM Authority: DevLab Portal<br/>dev: devlab-portal-api-dev · prod: devlab-portal-api"]
 
     Client -->|HTTPS| Web
     Web -->|REST / CORS| API
-    API -->|TLS Connection| DB
-    API -->|HTTPS / SSE| AI
+    API -->|Pooled TLS| DB
+    Web -->|SSE / Prompts| AI
     API -.->|JWKS / OIDC| Portal
 ```
 
