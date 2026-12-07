@@ -19,7 +19,13 @@ import {
   type AgentMentionItem,
 } from "@yuva-devlab/agent-ui";
 import { Button, PageContainer } from "@fin-ai/ui";
-import { DEVLAB_CONFIG, StorageKey } from "@fin-ai/shared-types";
+import {
+  DEVLAB_CONFIG,
+  STUDIO_ENDPOINTS,
+  StorageKey,
+  StudioProfileSlug,
+} from "@fin-ai/shared-types";
+import { STUDIO_URLS } from "@/lib/constants/studio.constants";
 import { ReadOnlyWorkspaceBanner } from "@/components";
 import {
   ADVISOR_CHAT_COPY,
@@ -29,22 +35,10 @@ import {
 } from "@/features/ai-advisor";
 import { UI_COPY } from "@/lib/ui-copy";
 import { useWorkspace } from "@/providers";
+import { useAccounts } from "@/features/accounts/api/getAccounts";
 import { AdvisorMobileContextSheet } from "./AdvisorMobileContextSheet";
 import { createAdvisorThreadAdapter, toFinAiConfirmation } from "./advisor-thread-adapter";
 import { RichConfirmationCard } from "./RichConfirmationCard";
-
-const STUDIO_GATEWAY_URL = process.env.NEXT_PUBLIC_STUDIO_GATEWAY_URL?.replace(/\/+$/, "") ?? "";
-
-const GatewayPath = {
-  STREAM: "/api/v1/gateway/runs/stream",
-  EVENTS: (runId: string, afterSeq: number) =>
-    `/api/v1/gateway/runs/${encodeURIComponent(runId)}/events?afterSeq=${afterSeq}`,
-  PAUSE: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/pause`,
-  RESUME: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/resume`,
-  CANCEL: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/cancel`,
-  REDIRECT: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/redirect`,
-  FEEDBACK: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/feedback`,
-} as const;
 
 const ADVISOR_MENTIONS: AgentMentionItem[] = [
   {
@@ -108,6 +102,11 @@ export function AiAdvisorPage() {
   const { isReadOnly } = useWorkspace();
   const queryClient = useQueryClient();
   const [contextOpen, setContextOpen] = useState(false);
+  const { data: accounts } = useAccounts();
+  const preferredCurrency = useMemo(() => {
+    const defaultAccount = accounts?.find((a) => a.isDefault) ?? accounts?.[0];
+    return defaultAccount?.currency || "INR";
+  }, [accounts]);
 
   const handleConfirmAction = useCallback(
     async (
@@ -128,15 +127,18 @@ export function AiAdvisorPage() {
 
   const transport = useMemo(
     () => ({
-      streamUrl: `${STUDIO_GATEWAY_URL}${GatewayPath.STREAM}`,
+      streamUrl: `${STUDIO_URLS.GATEWAY}${STUDIO_ENDPOINTS.GATEWAY.STREAM}`,
       reconnectUrl: (runId: string, afterSeq: number) =>
-        `${STUDIO_GATEWAY_URL}${GatewayPath.EVENTS(runId, afterSeq)}`,
-      pauseUrl: (runId: string) => `${STUDIO_GATEWAY_URL}${GatewayPath.PAUSE(runId)}`,
-      resumeUrl: (runId: string) => `${STUDIO_GATEWAY_URL}${GatewayPath.RESUME(runId)}`,
-      cancelUrl: (runId: string) => `${STUDIO_GATEWAY_URL}${GatewayPath.CANCEL(runId)}`,
-      redirectUrl: (runId: string) => `${STUDIO_GATEWAY_URL}${GatewayPath.REDIRECT(runId)}`,
+        `${STUDIO_URLS.GATEWAY}${STUDIO_ENDPOINTS.GATEWAY.EVENTS(runId, afterSeq)}`,
+      pauseUrl: (runId: string) => `${STUDIO_URLS.GATEWAY}${STUDIO_ENDPOINTS.GATEWAY.PAUSE(runId)}`,
+      resumeUrl: (runId: string) =>
+        `${STUDIO_URLS.GATEWAY}${STUDIO_ENDPOINTS.GATEWAY.RESUME(runId)}`,
+      cancelUrl: (runId: string) =>
+        `${STUDIO_URLS.GATEWAY}${STUDIO_ENDPOINTS.GATEWAY.CANCEL(runId)}`,
+      redirectUrl: (runId: string) =>
+        `${STUDIO_URLS.GATEWAY}${STUDIO_ENDPOINTS.GATEWAY.REDIRECT(runId)}`,
       appSlug: DEVLAB_CONFIG.APP_ID,
-      profileSlug: "finai-advisor",
+      profileSlug: StudioProfileSlug.ADVISOR,
       headers: getFinaiAuthHeaders,
       buildBody: ({
         prompt,
@@ -146,22 +148,29 @@ export function AiAdvisorPage() {
         prompt: string;
         messages: Array<{ role: string; content: string }>;
         threadId?: string;
-      }) => ({
-        appSlug: DEVLAB_CONFIG.APP_ID,
-        profileSlug: "finai-advisor",
-        prompt,
-        messages: messages.filter((m) => m.content.trim().length > 0).slice(-12),
-        conversationId: threadId,
-      }),
+      }) => {
+        const filteredMessages = messages.filter((m) => m.content.trim().length > 0).slice(-12);
+        const currencyInstruction = {
+          role: "system",
+          content: `The user's configured currency is ${preferredCurrency}. Always format all monetary amounts in ${preferredCurrency} (for example, use ₹ and Indian numbering for INR; never default to $ or USD unless the user's configured currency is USD).`,
+        };
+        return {
+          appSlug: DEVLAB_CONFIG.APP_ID,
+          profileSlug: StudioProfileSlug.ADVISOR,
+          prompt,
+          messages: [currencyInstruction, ...filteredMessages],
+          conversationId: threadId,
+        };
+      },
       onConfirmAction: handleConfirmAction,
     }),
-    [handleConfirmAction],
+    [handleConfirmAction, preferredCurrency],
   );
 
   const handleFeedback = useCallback(
     async (message: AgentChatMessageItem, rating: AgentFeedbackRating) => {
-      if (!STUDIO_GATEWAY_URL || !message.runId) return;
-      await fetch(`${STUDIO_GATEWAY_URL}${GatewayPath.FEEDBACK(message.runId)}`, {
+      if (!STUDIO_URLS.GATEWAY || !message.runId) return;
+      await fetch(`${STUDIO_URLS.GATEWAY}${STUDIO_ENDPOINTS.GATEWAY.FEEDBACK(message.runId)}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

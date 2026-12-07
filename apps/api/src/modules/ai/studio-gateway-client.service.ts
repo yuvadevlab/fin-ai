@@ -5,11 +5,11 @@
  */
 
 import { Injectable } from "@nestjs/common";
-import { DEVLAB_CONFIG } from "@fin-ai/shared-types";
+import { DEVLAB_CONFIG, STUDIO_ENDPOINTS, StudioProfileSlug } from "@fin-ai/shared-types";
 import { loadApiConfig } from "@/config/api-config";
 
 export interface StreamProfilePromptInput {
-  profileSlug: string;
+  profileSlug: StudioProfileSlug;
   prompt: string;
   authorization?: string;
   onToken?: (token: string) => void;
@@ -23,7 +23,7 @@ export class StudioGatewayClientService {
   private readonly studioGatewayUrl = loadApiConfig().studioGatewayUrl.replace(/\/+$/, "");
 
   async streamProfilePrompt(input: StreamProfilePromptInput): Promise<string> {
-    const res = await fetch(`${this.studioGatewayUrl}/api/v1/gateway/runs/stream`, {
+    const res = await fetch(`${this.studioGatewayUrl}${STUDIO_ENDPOINTS.GATEWAY.STREAM}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

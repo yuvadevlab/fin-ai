@@ -16,6 +16,8 @@ export const QUERY_KEYS = {
     PROPOSED_ACTIONS: (convoId?: string) =>
       ["ai", "agent", "actions", "proposed", convoId ?? "all"] as const,
     ACTION_HISTORY: (convoId: string) => ["ai", "agent", "actions", "history", convoId] as const,
+    STUDIO_PROFILE: (appSlug: string, profileSlug: string) =>
+      ["ai", "studio-profile", appSlug, profileSlug] as const,
   },
   ACCOUNTS: {
     ALL: ["accounts"] as const,

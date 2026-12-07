@@ -114,6 +114,9 @@ export class ContextBuilderService {
       now.getDate(),
     ).padStart(2, "0")}`;
 
+    const defaultAcc = rawAccounts.find((a) => a.id === defaultAccountId) ?? rawAccounts[0];
+    const preferredCurrency = defaultAcc?.currency || "INR";
+
     const snapshot = formatFinanceContextMarkdown({
       todayStr,
       netWorth,
@@ -139,6 +142,6 @@ export class ContextBuilderService {
     this.logger.info(
       `Built finance context for user ${userId.slice(0, 8)}: ${accounts.length} accounts, ${monthTxns.length} monthly txns, ${budgets.length} budgets, ${goals.length} goals, ${investments.length} investments — ${snapshot.length} chars`,
     );
-    return snapshot;
+    return `User Preferred Currency: ${preferredCurrency} (Always format all monetary amounts in ${preferredCurrency}; never default to $ or USD unless the configured currency is USD.)\n\n${snapshot}`;
   }
 }

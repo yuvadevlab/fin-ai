@@ -16,6 +16,7 @@ import { ApiOperation, ApiTags, ApiBearerAuth } from "@nestjs/swagger";
 import { type Response } from "express";
 import { Logger } from "@yuva-devlab/logger";
 import { JwtAuthGuard } from "@/common/guards/jwt-auth.guard";
+import { StudioProfileSlug } from "@fin-ai/shared-types";
 import { CurrentUser } from "@/common/decorators/current-user.decorator";
 import { ContextBuilderService } from "@/modules/ai/context-builder.service";
 import { ConversationService } from "@/modules/ai/conversation.service";
@@ -97,7 +98,7 @@ export class AiController {
     const prompt = buildEmojiSuggestionUserPrompt(category);
 
     const response = await this.studioGateway.streamProfilePrompt({
-      profileSlug: "finai-emoji",
+      profileSlug: StudioProfileSlug.EMOJI,
       prompt,
       authorization,
     });
@@ -154,7 +155,7 @@ export class AiController {
       const prompt = `${buildPageInsightUserPrompt(page)}\n\nFinancial Context:\n${JSON.stringify(context)}`;
 
       await this.studioGateway.streamProfilePrompt({
-        profileSlug: "finai-insight",
+        profileSlug: StudioProfileSlug.INSIGHT,
         prompt,
         authorization,
         onToken: (token) => {
