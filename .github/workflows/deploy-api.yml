@@ -83,6 +83,7 @@ jobs:
             WEB_URL="${{ vars.WEB_URL_PROD }}"
             CORS_ALLOWED_ORIGINS="${{ vars.CORS_ALLOWED_ORIGINS_PROD }}"
             STUDIO_GATEWAY_URL="${{ vars.STUDIO_GATEWAY_URL_PROD }}"
+            DEVLAB_PORTAL_API_URL="${{ vars.DEVLAB_PORTAL_API_URL_PROD }}"
           else
             SERVICE_NAME="finai-api-dev"
             ENV_NAME="development"
@@ -92,6 +93,7 @@ jobs:
             WEB_URL="${{ vars.WEB_URL_DEV }}"
             CORS_ALLOWED_ORIGINS="${{ vars.CORS_ALLOWED_ORIGINS_DEV }}"
             STUDIO_GATEWAY_URL="${{ vars.STUDIO_GATEWAY_URL_DEV }}"
+            DEVLAB_PORTAL_API_URL="${{ vars.DEVLAB_PORTAL_API_URL_DEV }}"
           fi
 
           echo "SERVICE_NAME=${SERVICE_NAME}" >> "$GITHUB_ENV"
@@ -102,6 +104,7 @@ jobs:
           echo "WEB_URL=${WEB_URL}" >> "$GITHUB_ENV"
           echo "CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS}" >> "$GITHUB_ENV"
           echo "STUDIO_GATEWAY_URL=${STUDIO_GATEWAY_URL}" >> "$GITHUB_ENV"
+          echo "DEVLAB_PORTAL_API_URL=${DEVLAB_PORTAL_API_URL}" >> "$GITHUB_ENV"
           echo "IMAGE_TAG=asia-southeast1-docker.pkg.dev/project-cbe181a6-46e7-4c7c-8e8/cloud-run-source-deploy/${SERVICE_NAME}:${{ github.sha }}" >> "$GITHUB_ENV"
 
       - name: Build and Push Container with Buildx
@@ -135,7 +138,7 @@ jobs:
             --set-env-vars "^;;^\
           NODE_ENV=${{ env.ENV_NAME }};;\
           DATABASE_URL=${{ env.DB_URL }};;\
-          DEVLAB_PORTAL_API_URL=${{ secrets.DEVLAB_PORTAL_API_URL }};;\
+          DEVLAB_PORTAL_API_URL=${{ env.DEVLAB_PORTAL_API_URL }};;\
           STUDIO_GATEWAY_URL=${{ env.STUDIO_GATEWAY_URL }};;\
           WEB_URL=${{ env.WEB_URL }};;\
           CORS_ALLOWED_ORIGINS=${{ env.CORS_ALLOWED_ORIGINS }}" \
