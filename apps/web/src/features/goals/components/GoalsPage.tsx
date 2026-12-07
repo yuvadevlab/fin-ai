@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { Show } from "@yuva-devlab/ui";
 import { Plus, Target, Landmark, Pencil, Trash2, MoreVertical } from "lucide-react";
 import {
   PageContainer,
@@ -19,7 +20,7 @@ import { usePrivacyMode } from "@/hooks";
 import { UI_COPY } from "@/lib/ui-copy";
 
 import { useWorkspace } from "@/providers";
-import { ReadOnlyWorkspaceBanner } from "@/components";
+import { ReadOnlyWorkspaceBanner, EntityEmptyState } from "@/components";
 import { useGoals, useDeleteGoal, type Goal } from "../api";
 import { GoalDialog } from "./GoalDialog";
 import { ContributeDialog } from "./ContributeDialog";
@@ -78,22 +79,23 @@ export function GoalsPage() {
         }
       />
 
-      {isReadOnly && <ReadOnlyWorkspaceBanner />}
+      <Show when={isReadOnly}>
+        <ReadOnlyWorkspaceBanner />
+      </Show>
 
-      {goals.length === 0 ? (
-        <div className="fn-entity-empty">
-          <div className="fn-entity-empty-icon">
-            <Target className="fn-entity-empty-icon-svg" />
-          </div>
-          <h3 className="fn-entity-empty-title">{UI_COPY.GOALS.EMPTY_TITLE}</h3>
-          <p className="fn-entity-empty-desc">{UI_COPY.GOALS.EMPTY_DESCRIPTION}</p>
-          {!isReadOnly && (
-            <Button size="sm" onClick={handleOpenCreateGoal} className="fn-entity-empty-btn">
-              <Plus className="fn-icon-md" /> {UI_COPY.GOALS.CREATE_FIRST}
-            </Button>
-          )}
-        </div>
-      ) : (
+      <Show
+        when={goals.length > 0}
+        fallback={
+          <EntityEmptyState
+            icon={<Target className="fn-entity-empty-icon-svg" />}
+            title={UI_COPY.GOALS.EMPTY_TITLE}
+            description={UI_COPY.GOALS.EMPTY_DESCRIPTION}
+            actionLabel={UI_COPY.GOALS.CREATE_FIRST}
+            onAction={handleOpenCreateGoal}
+            isReadOnly={isReadOnly}
+          />
+        }
+      >
         <section className="fn-entity-grid">
           {goals.map((g) => {
             const target = g.targetAmount ?? 0;
@@ -179,7 +181,7 @@ export function GoalsPage() {
             );
           })}
         </section>
-      )}
+      </Show>
 
       {/* Add / Edit Goal Dialog */}
       <GoalDialog open={formOpen} onOpenChange={setFormOpen} goal={selectedGoal ?? undefined} />

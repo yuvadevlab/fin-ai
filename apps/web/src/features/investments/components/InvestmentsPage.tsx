@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
+import { Show } from "@yuva-devlab/ui";
 import { Plus, Pencil } from "lucide-react";
 import {
   PageContainer,
@@ -159,7 +160,9 @@ export function InvestmentsPage() {
         }
       />
 
-      {isReadOnly && <ReadOnlyWorkspaceBanner />}
+      <Show when={isReadOnly}>
+        <ReadOnlyWorkspaceBanner />
+      </Show>
 
       <section className="fn-investments-stats-grid">
         <StatCard

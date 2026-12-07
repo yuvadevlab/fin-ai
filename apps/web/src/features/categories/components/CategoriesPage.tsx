@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { Show } from "@yuva-devlab/ui";
 import { Plus, Pencil, Trash2, Loader2, MoreVertical } from "lucide-react";
 import {
   PageContainer,
@@ -103,13 +104,18 @@ export function CategoriesPage() {
         }
       />
 
-      {isReadOnly && <ReadOnlyWorkspaceBanner />}
+      <Show when={isReadOnly}>
+        <ReadOnlyWorkspaceBanner />
+      </Show>
 
-      {isLoading ? (
-        <div className="fn-loading-center">
-          <Loader2 className="fn-loading-spinner" />
-        </div>
-      ) : (
+      <Show
+        when={!isLoading}
+        fallback={
+          <div className="fn-loading-center">
+            <Loader2 className="fn-loading-spinner" />
+          </div>
+        }
+      >
         <div className="fn-categories-stack">
           {Object.entries(groupedCategories).map(([groupName, cats]) => {
             if (cats.length === 0) return null;
@@ -133,7 +139,7 @@ export function CategoriesPage() {
                         </div>
                       </div>
 
-                      {!isReadOnly && (
+                      <Show when={!isReadOnly}>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button
@@ -161,7 +167,7 @@ export function CategoriesPage() {
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
-                      )}
+                      </Show>
                     </div>
                   ))}
                 </div>
@@ -169,7 +175,7 @@ export function CategoriesPage() {
             );
           })}
         </div>
-      )}
+      </Show>
 
       {/* Add / Edit Category Dialog */}
       <CategoryDialog

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { Show } from "@yuva-devlab/ui";
 import { Plus, Pencil, Trash2, PiggyBank, MoreVertical } from "lucide-react";
 import {
   PageContainer,
@@ -26,7 +27,7 @@ import { usePrivacyMode } from "@/hooks";
 import { useWorkspace } from "@/providers";
 import { useBudgets, useDeleteBudget, type Budget } from "../api";
 import { BudgetDialog } from "./BudgetDialog";
-import { ReadOnlyWorkspaceBanner } from "@/components";
+import { ReadOnlyWorkspaceBanner, EntityEmptyState } from "@/components";
 import { UI_COPY } from "@/lib/ui-copy";
 
 export function BudgetsPage() {
@@ -83,22 +84,23 @@ export function BudgetsPage() {
         }
       />
 
-      {isReadOnly && <ReadOnlyWorkspaceBanner />}
+      <Show when={isReadOnly}>
+        <ReadOnlyWorkspaceBanner />
+      </Show>
 
-      {budgets.length === 0 ? (
-        <div className="fn-entity-empty">
-          <div className="fn-entity-empty-icon">
-            <PiggyBank className="fn-entity-empty-icon-svg" />
-          </div>
-          <h3 className="fn-entity-empty-title">{UI_COPY.BUDGETS.EMPTY_TITLE}</h3>
-          <p className="fn-entity-empty-desc">{UI_COPY.BUDGETS.EMPTY_DESCRIPTION}</p>
-          {!isReadOnly && (
-            <Button size="sm" onClick={handleOpenCreateBudget} className="fn-entity-empty-btn">
-              <Plus className="fn-icon-md" /> {UI_COPY.BUDGETS.CREATE_FIRST}
-            </Button>
-          )}
-        </div>
-      ) : (
+      <Show
+        when={budgets.length > 0}
+        fallback={
+          <EntityEmptyState
+            icon={<PiggyBank className="fn-entity-empty-icon-svg" />}
+            title={UI_COPY.BUDGETS.EMPTY_TITLE}
+            description={UI_COPY.BUDGETS.EMPTY_DESCRIPTION}
+            actionLabel={UI_COPY.BUDGETS.CREATE_FIRST}
+            onAction={handleOpenCreateBudget}
+            isReadOnly={isReadOnly}
+          />
+        }
+      >
         <section className="fn-entity-grid">
           {budgets.map((b) => {
             const spent = b.spent ?? 0;
@@ -168,7 +170,7 @@ export function BudgetsPage() {
             );
           })}
         </section>
-      )}
+      </Show>
 
       {/* Add / Edit Budget Dialog */}
       <BudgetDialog
