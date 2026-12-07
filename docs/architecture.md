@@ -128,13 +128,11 @@ sequenceDiagram
 
 ### 3.1 Inter-Repository Integration Matrix
 
-| Ecosystem Member    | Direction | Protocol & Transport | Exact Payload Contract & Endpoint                                 | Purpose & Operational Behavior                                                                                             |
-| :------------------ | :-------: | :------------------- | :---------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------- |
-| **`devlab-portal`** |  Inbound  | HTTP & OIDC JWKS     | `GET http://localhost:4000/.well-known/jwks.json` (Prod: `:4010`) | Validates user session tokens and verifies OIDC cryptographic keypair; redirects unauthenticated users to `:3000`/`:3010`. |
-| **`devlab-logs`**   | Outbound  | HTTP POST            | `POST http://localhost:4003/logs` (Prod: `:4013`)                 | Streams structured audit logs, user advisory session events, and backend latency metrics for centralized telemetry.        |
-| **`incidentai`**    | Outbound  | HTTP POST Webhook    | `POST http://localhost:8001/api/v1/incidents/webhook`             | Alerts IncidentAI on unhandled banking sync exceptions, ledger imbalance errors, or advisory timeout anomalies.            |
-| **`devlab-guard`**  |  Inbound  | CLI Git Pre-commit   | `uv run devlab-guard scan --path .`                               | Enforces the 250-line rule, verifies that all enums are strictly used, and guarantees zero inline regexes.                 |
-| **`devlab-shared`** |  Static   | npm Package Imports  | Direct package import                                             | Imports `@yuva-devlab/ui`, `@yuva-devlab/tokens`, `@yuva-devlab/resilience`, and `@yuva-devlab/logger`.                    |
+| Ecosystem Member       | Direction | Protocol & Transport | Exact Contract & Endpoint                                                | Purpose & Operational Behavior                                                                                                                 |
+| :--------------------- | :-------: | :------------------- | :----------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`devlab-portal`**    |  Inbound  | HTTP & OIDC JWKS     | `GET /.well-known/jwks.json` (`:4000` locally)                           | Validates user session tokens (`apps` includes `fin-ai`) and verifies OIDC keypair; redirects unauthenticated users to Portal Web (`:3000`).   |
+| **`devlab-ai-studio`** | Outbound  | HTTP SSE & REST      | `POST :8002/api/v1/chat/stream`, `GET :4002/api/v1/apps/fin-ai/profiles` | Streams AI Financial Advisor chat completions and loads versioned starter prompts/profiles.                                                    |
+| **`devlab-shared`**    |  Static   | npm Package Imports  | `@yuva-devlab/*`                                                         | Imports `@yuva-devlab/auth-client`, `@yuva-devlab/auth-server`, `@yuva-devlab/agent-ui`, `@yuva-devlab/agent-protocol`, `@yuva-devlab/tokens`. |
 
 ---
 
@@ -169,8 +167,8 @@ sequenceDiagram
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/yuvadevlab/finai.git
-cd finai
+git clone https://github.com/yuvadevlab/fin-ai.git
+cd fin-ai
 
 # 2. Install monorepo dependencies
 pnpm install
@@ -188,15 +186,15 @@ pnpm typecheck
 
 ### 5.3 Complete Environment Variables Reference
 
-| Variable                            |  Type  |         Default          | Required | Description                                                                           |
-| :---------------------------------- | :----: | :----------------------: | :------: | :------------------------------------------------------------------------------------ |
-| `PORT`                              | Number |          `4001`          |   Yes    | NestJS API listening port (dev: `4001`, prod: `4011`).                                |
-| `DATABASE_URL`                      | String |            —             |   Yes    | PostgreSQL connection string (`postgresql://postgres:postgres@localhost:5432/finai`). |
-| `REDIS_URL`                         | String | `redis://localhost:6379` |   Yes    | Redis URL for caching and rate limiting.                                              |
-| `DEVLAB_PORTAL_API_URL`             | String | `http://localhost:4000`  |   Yes    | DevLab Portal API URL for OIDC and JWKS verification (prod: `:4010`).                 |
-| `NEXT_PUBLIC_DEVLAB_PORTAL_WEB_URL` | String | `http://localhost:3000`  |   Yes    | DevLab Portal Web UI URL for browser SSO login and redirects (prod: `:3010`).         |
-| `DEVLAB_LOGS_URL`                   | String | `http://localhost:4003`  |   Yes    | DevLab Logs ingestion endpoint (prod: `:4013`).                                       |
-| `INCIDENTAI_WEBHOOK_URL`            | String | `http://localhost:8001`  |    No    | Webhook URL for dispatching incident alerts.                                          |
+| Variable                            |  Type  |     Default / Local     | Required | Description                                                         |
+| :---------------------------------- | :----: | :---------------------: | :------: | :------------------------------------------------------------------ |
+| `PORT`                              | Number |         `4001`          |   Yes    | NestJS API listening port (`4001` locally, Cloud Run `8080`).       |
+| `DATABASE_URL`                      | String |            —            |   Yes    | PostgreSQL connection string (`finai` database on Neon).            |
+| `DEVLAB_PORTAL_API_URL`             | String | `http://localhost:4000` |   Yes    | DevLab Portal API URL for OIDC and JWKS verification.               |
+| `NEXT_PUBLIC_DEVLAB_PORTAL_WEB_URL` | String | `http://localhost:3000` |   Yes    | DevLab Portal Web UI URL for browser SSO login and redirects.       |
+| `NEXT_PUBLIC_DEVLAB_PORTAL_API_URL` | String | `http://localhost:4000` |   Yes    | DevLab Portal API URL for app status checks.                        |
+| `NEXT_PUBLIC_STUDIO_GATEWAY_URL`    | String | `http://localhost:8002` |   Yes    | DevLab AI Studio Gateway URL for advisor streaming.                 |
+| `NEXT_PUBLIC_APP_URL`               | String | `http://localhost:3001` |   Yes    | Canonical FinAI Web origin used for SSR redirects and SEO metadata. |
 
 ### 5.4 Testing Financial Math in the Pure Engine
 

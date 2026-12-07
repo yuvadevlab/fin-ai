@@ -49,7 +49,7 @@ FinAI does not host isolated credentials, password hashes, or independent authen
 1. **Anonymous Browsing Invariant**: Anonymous visitors and search engine crawlers (Googlebot, Bingbot) browsing public marketing pages (`/`, `/features`, `/blog`, etc.) are never intercepted or redirected to the login page.
 2. **Action-Driven Sign In**: Clicking **"Sign In"** or **"Get Started Free"** in the public header/footer routes the user to DevLab Portal with standard query parameters:
    ```
-   https://devlab-portal-yuvadevlab.vercel.app/login?app=finai&redirect=https%3A%2F%2Ffin-ai-yuvadevlab.vercel.app%2Fdashboard
+   https://portal-yuvadevlab.vercel.app/login?app=fin-ai&redirect=https%3A%2F%2Ffin-ai-yuvadevlab.vercel.app%2Fdashboard
    ```
 3. **Post-Authentication Landing**: Upon successful authentication in DevLab Portal, the user is redirected to FinAI's authenticated workspace `/dashboard`.
 4. **Guarded API Interceptor**: `api-client.ts` verifies route context so unauthenticated API 401s on public marketing pages do not trigger aggressive page reloads or unintended redirects.

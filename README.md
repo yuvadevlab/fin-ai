@@ -23,25 +23,28 @@ graph TD
     end
 
     subgraph Service & API Layer
-        API["FinAI API (NestJS 10 :4001)"]
-        AuthService["Auth & Session Guards (RS256)"]
+        API["FinAI API (NestJS 11 :4001)"]
+        AuthService["Auth & Session Guards (RS256 JWKS)"]
     end
 
     subgraph AI & Domain Compute
-        LLM["Ollama / Cloud LLM Engine (:11434)"]
+        Gateway["DevLab AI Studio Gateway (:8002)"]
+        StudioAPI["DevLab AI Studio API (:4002)"]
         FinanceEngine["@fin-ai/finance-engine (Pure Math)"]
         AIEngine["@fin-ai/ai-engine (ReAct Agent Loop)"]
     end
 
     subgraph Persistence Layer
-        DB[("PostgreSQL 16 Database")]
+        DB[("Neon PostgreSQL (finai)")]
         Prisma[("Prisma ORM Layer")]
     end
 
     Client -->|HTTPS| Web
     Client -->|SSO Handoff| Portal
-    Portal -.->|Cross-Domain Token| Web
+    Portal -.->|Cross-Domain RS256 Token| Web
     Web -->|Authenticated REST / SSE| API
+    Web -->|Advisor Streaming / Prompts| Gateway
+    Web -->|Starter Prompts| StudioAPI
     API --> AuthService
     API --> FinanceEngine
     API --> AIEngine
@@ -55,8 +58,9 @@ graph TD
 ## 📜 Governance & Architecture Documentation
 
 - 📄 **[MIT License](LICENSE)**: Open-source legal licensing and terms.
-- 🛡️ **[Security Policy (`SECURITY.md`)](SECURITY.md)**: Vulnerability disclosure, patch response SLAs, and security controls.
-- 🤝 **[Contributing Guidelines (`CONTRIBUTING.md`)](CONTRIBUTING.md)**: Monorepo setup, conventional commits, and pre-commit quality gates.
+- 📘 **[System Architecture (`docs/architecture.md`)](docs/architecture.md)** · **[Cloud Deployment (`docs/deployment.md`)](docs/deployment.md)**
+- 🧭 **Guides (`docs/guides/`):** [`sso-and-seo.md`](docs/guides/sso-and-seo.md) · [`design-system.md`](docs/guides/design-system.md) · [`testing-standards.md`](docs/guides/testing-standards.md)
+- 🛡️ **[Security Policy (`SECURITY.md`)](SECURITY.md)** · **[Contributing Guidelines (`CONTRIBUTING.md`)](CONTRIBUTING.md)** · **[Agent Guidelines (`AGENTS.md`)](AGENTS.md)**
 - 📬 **Maintainer & Support**: Yuva DevLab ([yuva.devlab@gmail.com](mailto:yuva.devlab@gmail.com))
 - 📐 **[Architecture Decision Records (`docs/adr/`)](docs/adr/)**:
   - [ADR 0001: Pure Platform CSS Architecture with W3C Cascade Layers](docs/adr/0001-platform-css-cascade-layers.md)
@@ -87,11 +91,26 @@ This monorepo follows a strict modular architecture governed by topic-specific r
 - 🤖 **[`03-ai-advisor.md`](.agents/rules/03-ai-advisor.md)**: ReAct agent loop, tool manifests, financial personas, and 2-phase write confirmations.
 - 🧪 **[`04-testing-standards.md`](.agents/rules/04-testing-standards.md)**: Vitest unit testing, Playwright E2E, mock contracts, and zero test side-effects.
 
+### Specialized Domain Agents (`.agents/agents/`)
+
+- 🏦 **[`banking-transaction-sync.agent.md`](.agents/agents/banking-transaction-sync.agent.md)**: Transaction ingestion, account balancing, and ledger integrity.
+- 💡 **[`financial-advisor.agent.md`](.agents/agents/financial-advisor.agent.md)**: ReAct advisor streaming, prompt policies, and 2-phase write confirmations.
+- 📊 **[`portfolio-risk-analyst.agent.md`](.agents/agents/portfolio-risk-analyst.agent.md)**: Asset allocation, runway math, and goal projection analytics.
+
 ---
 
 ## Workspace Documentation Directory
 
-Click any link below to navigate to the standalone documentation for that application or package:
+Click any link below to navigate to the standalone documentation for that application, feature, or package:
+
+- **Maintainer & Contact:** Yuva DevLab ([yuva.devlab@gmail.com](mailto:yuva.devlab@gmail.com))
+
+### Architecture, Guides & Dual-Lens Feature Specs (`docs/`)
+
+- 🗺️ **[`docs/features/README.md`](docs/features/README.md)**: **Dual-Lens Features & Screens Catalog** — 100% coverage of every UI screen, marketing page, and 20 API controllers from both User (UX) and Technical perspectives.
+- 🏛️ **[`docs/architecture.md`](docs/architecture.md)**: System design, Portal OIDC SSO, AI Studio Gateway routing, and database schema.
+- 🚀 **[`docs/deployment.md`](docs/deployment.md)**: Vercel, Google Cloud Run, Neon Postgres, and CI/CD deployment runbook.
+- 📘 **Guides:** [`sso-and-seo.md`](docs/guides/sso-and-seo.md) · [`design-system.md`](docs/guides/design-system.md) · [`testing-standards.md`](docs/guides/testing-standards.md)
 
 ### Applications (`apps/`)
 
