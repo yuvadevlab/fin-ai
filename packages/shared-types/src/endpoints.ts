@@ -4,6 +4,8 @@
  * @module @fin-ai/shared-types/endpoints
  */
 
+import rootPkg from "../../../package.json";
+
 /**
  * REST API route paths consumed by HTTP clients and routing declarations.
  */
@@ -27,6 +29,7 @@ export const API_ENDPOINTS = {
   AI: {
     CONVERSATIONS: "ai/conversations",
     CONVERSATION: (id: string) => `ai/conversations/${id}`,
+    CONVERSATION_MESSAGES: (id: string) => `ai/conversations/${id}/messages`,
     CHAT: "ai/chat",
     INSIGHT: "ai/insight",
     SUGGEST_EMOJI: "ai/suggest-emoji",
@@ -111,7 +114,7 @@ export type ApiEndpointsCatalog = typeof API_ENDPOINTS;
  * Single source of truth for SSO query parameters, default service URLs, and auth redirection routes.
  */
 export const DEVLAB_CONFIG = {
-  APP_ID: "finai",
+  APP_ID: rootPkg.name,
   DEFAULT_WEB_PORT: 3001,
   DEFAULT_API_PORT: 4001,
   DEFAULT_PORTAL_WEB_PORT: 3000,
@@ -130,3 +133,34 @@ export const DEVLAB_CONFIG = {
 } as const;
 
 export type DevLabConfigCatalog = typeof DEVLAB_CONFIG;
+
+/**
+ * Canonical DevLab AI Studio profile slugs consumed by FinAI frontend and backend.
+ */
+export enum StudioProfileSlug {
+  ADVISOR = "finai-advisor",
+  INSIGHT = "finai-insight",
+  EMOJI = "finai-emoji",
+}
+
+/**
+ * DevLab AI Studio Gateway and Control-Plane API route paths.
+ */
+export const STUDIO_ENDPOINTS = {
+  GATEWAY: {
+    STREAM: "/api/v1/gateway/runs/stream",
+    EVENTS: (runId: string, afterSeq: number) =>
+      `/api/v1/gateway/runs/${encodeURIComponent(runId)}/events?afterSeq=${afterSeq}`,
+    PAUSE: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/pause`,
+    RESUME: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/resume`,
+    CANCEL: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/cancel`,
+    REDIRECT: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/redirect`,
+    FEEDBACK: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/feedback`,
+  },
+  APPS: {
+    STARTER_PROMPTS: (appSlug: string, profileSlug: string) =>
+      `/api/v1/apps/${encodeURIComponent(appSlug)}/profiles/${encodeURIComponent(profileSlug)}/starter-prompts`,
+  },
+} as const;
+
+export type StudioEndpointsCatalog = typeof STUDIO_ENDPOINTS;

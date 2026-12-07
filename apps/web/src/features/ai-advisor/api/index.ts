@@ -8,3 +8,5 @@ export * from "./agentEventHandlers";
 export * from "./chatStorage";
 export * from "./agentChatStreamer";
 export * from "./conversationHydration";
+export * from "./useStudioPrompts";
+export * from "./useStudioPrompts";

@@ -8,7 +8,7 @@
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@yuva-devlab/logger";
 import { PrismaService } from "@/modules/prisma/prisma.service";
-import { MessageRole, Conversation, Message } from "@fin-ai/database";
+import { MessageRole, Conversation, Message, Prisma } from "@fin-ai/database";
 
 /**
  * Service managing AI conversation persistence, thread summaries, and chat history.
@@ -32,9 +32,12 @@ export class ConversationService {
   async getConversations(userId: string): Promise<(Conversation & { messages: Message[] })[]> {
     this.logger.info(`[getConversations] Listing conversations for user ${userId.slice(0, 8)}`);
 
-    // Fetch conversation summaries with only the first message to minimize payload size
+    // Fetch non-empty conversation summaries with only the first message to minimize payload size
     return this.prisma.client.conversation.findMany({
-      where: { userId },
+      where: {
+        userId,
+        messages: { some: {} },
+      },
       include: {
         messages: { orderBy: { createdAt: "asc" }, take: 1 },
       },
@@ -143,6 +146,7 @@ export class ConversationService {
     conversationId: string,
     role: "user" | "assistant",
     content: string,
+    metadata?: Record<string, unknown>,
   ): Promise<Message> {
     const roleMap: Record<string, MessageRole> = {
       user: MessageRole.USER,
@@ -155,12 +159,13 @@ export class ConversationService {
       data: { updatedAt: new Date() },
     });
 
-    // Create the message row with mapped database enum role
+    // Create the message row with mapped database enum role and optional telemetry metadata
     const message = await this.prisma.client.message.create({
       data: {
         conversationId,
         role: roleMap[role] ?? MessageRole.USER,
         content,
+        ...(metadata ? { metadata: metadata as Prisma.InputJsonValue } : {}),
       },
     });
 

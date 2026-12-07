@@ -12,8 +12,7 @@ export const SITE_CONFIG = {
       ? "http://localhost:3001"
       : "https://fin-ai-yuvadevlab.vercel.app"),
   AUTHOR_NAME: "Yuva DevLab",
-  AUTHOR_URL:
-    process.env.NEXT_PUBLIC_DEVLAB_PORTAL_URL || "https://devlab-portal-yuvadevlab.vercel.app",
+  AUTHOR_URL: process.env.NEXT_PUBLIC_DEVLAB_PORTAL_URL || "https://portal-yuvadevlab.vercel.app",
   TWITTER_CREATOR: "@yuvadevlab",
   LOCALE: "en_US",
   DEFAULT_OG_IMAGE: "/opengraph-image",
