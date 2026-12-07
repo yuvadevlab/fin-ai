@@ -4,6 +4,8 @@
  * @module @fin-ai/shared-types/endpoints
  */
 
+import rootPkg from "../../../package.json";
+
 /**
  * REST API route paths consumed by HTTP clients and routing declarations.
  */
@@ -112,7 +114,7 @@ export type ApiEndpointsCatalog = typeof API_ENDPOINTS;
  * Single source of truth for SSO query parameters, default service URLs, and auth redirection routes.
  */
 export const DEVLAB_CONFIG = {
-  APP_ID: "finai",
+  APP_ID: rootPkg.name,
   DEFAULT_WEB_PORT: 3001,
   DEFAULT_API_PORT: 4001,
   DEFAULT_PORTAL_WEB_PORT: 3000,
