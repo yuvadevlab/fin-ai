@@ -24,6 +24,8 @@ export interface JwtPayload {
   sub: string;
   /** User verified email address */
   email: string;
+  /** Whether the identity provider verified this email address */
+  email_verified?: boolean;
   /** Optional display name passed by SSO portal */
   name?: string;
   /** Optional avatar URL passed by SSO portal */
@@ -115,8 +117,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       select: { id: true, email: true, name: true, avatarUrl: true },
     });
 
-    // 2. If not found by ID, look up by normalized email
-    if (!user && payload.email) {
+    // 2. If not found by ID, look up by normalized email only when email_verified is not false
+    if (!user && payload.email && payload.email_verified !== false) {
       const normalizedEmail = payload.email.toLowerCase().trim();
       user = await this.prisma.client.user.findUnique({
         where: { email: normalizedEmail },
@@ -124,8 +126,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       });
     }
 
-    // 3. If user still does not exist, provision JIT from DevLab SSO token
-    if (!user && payload.email) {
+    // 3. If user still does not exist, provision JIT from DevLab SSO token (require verified email)
+    if (!user && payload.email && payload.email_verified !== false) {
       const normalizedEmail = payload.email.toLowerCase().trim();
       const userName = payload.name?.trim() || normalizedEmail.split("@")[0] || "FinAI User";
 

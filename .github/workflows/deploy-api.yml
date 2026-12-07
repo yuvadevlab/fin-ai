@@ -1,4 +1,5 @@
-name: Deploy FinAI API to Google Cloud Run
+name: 🚢 Deploy FinAI API to Google Cloud Run
+run-name: "🚢 Deploy FinAI API [${{ github.ref_name == 'main' && 'PROD' || 'DEV' }}] — ${{ github.ref_name }}"
 
 on:
   push:

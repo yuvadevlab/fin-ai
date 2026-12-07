@@ -5,6 +5,7 @@
  */
 
 import { Injectable } from "@nestjs/common";
+import { DEVLAB_CONFIG } from "@fin-ai/shared-types";
 import { loadApiConfig } from "@/config/api-config";
 
 export interface StreamProfilePromptInput {
@@ -14,7 +15,7 @@ export interface StreamProfilePromptInput {
   onToken?: (token: string) => void;
 }
 
-const STUDIO_APP_SLUG = "fin-ai";
+const STUDIO_APP_SLUG = DEVLAB_CONFIG.APP_ID;
 const STUDIO_STREAM_TIMEOUT_MS = 30_000;
 
 @Injectable()
