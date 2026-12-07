@@ -43,6 +43,7 @@ jobs:
   deploy:
     name: 🚢 Deploy to Cloud Run
     needs: [validate]
+    environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'development' }}
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (!contains(github.event.head_commit.message, 'sync/main-to-dev') &&
@@ -79,35 +80,17 @@ jobs:
             ENV_NAME="production"
             MIN_INSTANCES="1"
             MAX_INSTANCES="5"
-            DB_URL="${{ secrets.DATABASE_URL_PROD }}"
-            JWT_SECRET="${{ secrets.JWT_SECRET_PROD }}"
-            WEB_URL="${{ vars.WEB_URL_PROD }}"
-            CORS_ALLOWED_ORIGINS="${{ vars.CORS_ALLOWED_ORIGINS_PROD }}"
-            STUDIO_GATEWAY_URL="${{ vars.STUDIO_GATEWAY_URL_PROD }}"
-            DEVLAB_PORTAL_API_URL="${{ vars.DEVLAB_PORTAL_API_URL_PROD }}"
           else
             SERVICE_NAME="finai-api-dev"
             ENV_NAME="development"
             MIN_INSTANCES="0"
             MAX_INSTANCES="2"
-            DB_URL="${{ secrets.DATABASE_URL_DEV }}"
-            JWT_SECRET="${{ secrets.JWT_SECRET_DEV }}"
-            WEB_URL="${{ vars.WEB_URL_DEV }}"
-            CORS_ALLOWED_ORIGINS="${{ vars.CORS_ALLOWED_ORIGINS_DEV }}"
-            STUDIO_GATEWAY_URL="${{ vars.STUDIO_GATEWAY_URL_DEV }}"
-            DEVLAB_PORTAL_API_URL="${{ vars.DEVLAB_PORTAL_API_URL_DEV }}"
           fi
 
           echo "SERVICE_NAME=${SERVICE_NAME}" >> "$GITHUB_ENV"
           echo "ENV_NAME=${ENV_NAME}" >> "$GITHUB_ENV"
           echo "MIN_INSTANCES=${MIN_INSTANCES}" >> "$GITHUB_ENV"
           echo "MAX_INSTANCES=${MAX_INSTANCES}" >> "$GITHUB_ENV"
-          echo "DB_URL=${DB_URL}" >> "$GITHUB_ENV"
-          echo "JWT_SECRET=${JWT_SECRET}" >> "$GITHUB_ENV"
-          echo "WEB_URL=${WEB_URL}" >> "$GITHUB_ENV"
-          echo "CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS}" >> "$GITHUB_ENV"
-          echo "STUDIO_GATEWAY_URL=${STUDIO_GATEWAY_URL}" >> "$GITHUB_ENV"
-          echo "DEVLAB_PORTAL_API_URL=${DEVLAB_PORTAL_API_URL}" >> "$GITHUB_ENV"
           echo "IMAGE_TAG=asia-southeast1-docker.pkg.dev/project-cbe181a6-46e7-4c7c-8e8/cloud-run-source-deploy/${SERVICE_NAME}:${{ github.sha }}" >> "$GITHUB_ENV"
 
       - name: Build and Push Container with Buildx
@@ -140,10 +123,10 @@ jobs:
             --liveness-probe=httpGet.path=/api/v1/health,httpGet.port=4001,initialDelaySeconds=0,periodSeconds=30,timeoutSeconds=5,failureThreshold=3 \
             --set-env-vars "^;;^\
           NODE_ENV=${{ env.ENV_NAME }};;\
-          DATABASE_URL=${{ env.DB_URL }};;\
-          JWT_SECRET=${{ env.JWT_SECRET }};;\
-          DEVLAB_PORTAL_API_URL=${{ env.DEVLAB_PORTAL_API_URL }};;\
-          STUDIO_GATEWAY_URL=${{ env.STUDIO_GATEWAY_URL }};;\
-          WEB_URL=${{ env.WEB_URL }};;\
-          CORS_ALLOWED_ORIGINS=${{ env.CORS_ALLOWED_ORIGINS }}" \
+          DATABASE_URL=${{ secrets.DATABASE_URL }};;\
+          JWT_SECRET=${{ secrets.JWT_SECRET }};;\
+          DEVLAB_PORTAL_API_URL=${{ vars.DEVLAB_PORTAL_API_URL }};;\
+          STUDIO_GATEWAY_URL=${{ vars.STUDIO_GATEWAY_URL }};;\
+          WEB_URL=${{ vars.WEB_URL }};;\
+          CORS_ALLOWED_ORIGINS=${{ vars.CORS_ALLOWED_ORIGINS }}" \
             --quiet
