@@ -19,7 +19,7 @@ import {
   type AgentMentionItem,
 } from "@yuva-devlab/agent-ui";
 import { Button, PageContainer } from "@fin-ai/ui";
-import { StorageKey } from "@fin-ai/shared-types";
+import { DEVLAB_CONFIG, StorageKey } from "@fin-ai/shared-types";
 import { ReadOnlyWorkspaceBanner } from "@/components";
 import {
   ADVISOR_CHAT_COPY,
@@ -135,7 +135,7 @@ export function AiAdvisorPage() {
       resumeUrl: (runId: string) => `${STUDIO_GATEWAY_URL}${GatewayPath.RESUME(runId)}`,
       cancelUrl: (runId: string) => `${STUDIO_GATEWAY_URL}${GatewayPath.CANCEL(runId)}`,
       redirectUrl: (runId: string) => `${STUDIO_GATEWAY_URL}${GatewayPath.REDIRECT(runId)}`,
-      appSlug: "fin-ai",
+      appSlug: DEVLAB_CONFIG.APP_ID,
       profileSlug: "finai-advisor",
       headers: getFinaiAuthHeaders,
       buildBody: ({
@@ -147,7 +147,7 @@ export function AiAdvisorPage() {
         messages: Array<{ role: string; content: string }>;
         threadId?: string;
       }) => ({
-        appSlug: "fin-ai",
+        appSlug: DEVLAB_CONFIG.APP_ID,
         profileSlug: "finai-advisor",
         prompt,
         messages: messages.filter((m) => m.content.trim().length > 0).slice(-12),
@@ -168,7 +168,7 @@ export function AiAdvisorPage() {
           ...getFinaiAuthHeaders(),
         },
         body: JSON.stringify({
-          appSlug: "fin-ai",
+          appSlug: DEVLAB_CONFIG.APP_ID,
           rating,
         }),
       });

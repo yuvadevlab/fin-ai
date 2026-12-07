@@ -6,7 +6,7 @@
 
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { StorageKey } from "@fin-ai/shared-types";
+import { DEVLAB_CONFIG, StorageKey } from "@fin-ai/shared-types";
 import { QUICK_ACTIONS } from "../constants";
 
 const STUDIO_API_URL = process.env.NEXT_PUBLIC_STUDIO_API_URL?.replace(/\/+$/, "");
@@ -20,7 +20,7 @@ export interface StudioResolvedStarterPrompt {
 /** Hook resolving dynamic conversation starter prompts from Studio control plane. */
 export function useStudioStarterPrompts(): string[] {
   const { data: resolvedProfile } = useQuery({
-    queryKey: ["studio-profile", "fin-ai", "finai-advisor"],
+    queryKey: ["studio-profile", DEVLAB_CONFIG.APP_ID, "finai-advisor"],
     enabled: Boolean(STUDIO_API_URL),
     queryFn: async () => {
       if (!STUDIO_API_URL) return null;
@@ -28,7 +28,7 @@ export function useStudioStarterPrompts(): string[] {
       if (!token) return null;
       try {
         const res = await fetch(
-          `${STUDIO_API_URL}/api/v1/apps/fin-ai/profiles/finai-advisor/starter-prompts`,
+          `${STUDIO_API_URL}/api/v1/apps/${DEVLAB_CONFIG.APP_ID}/profiles/finai-advisor/starter-prompts`,
           { headers: { Authorization: `Bearer ${token}` } },
         );
         if (!res.ok) return null;
