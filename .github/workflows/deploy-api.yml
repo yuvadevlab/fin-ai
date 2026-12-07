@@ -91,7 +91,7 @@ jobs:
             MIN_INSTANCES="0"
             MAX_INSTANCES="2"
             DB_URL="${{ secrets.DATABASE_URL_DEV }}"
-            JWT_SECRET="${{ secrets.JWT_SECRET_DEV || 'finai-dev-jwt-secret' }}"
+            JWT_SECRET="${{ secrets.JWT_SECRET_DEV }}"
             WEB_URL="${{ vars.WEB_URL_DEV }}"
             CORS_ALLOWED_ORIGINS="${{ vars.CORS_ALLOWED_ORIGINS_DEV }}"
             STUDIO_GATEWAY_URL="${{ vars.STUDIO_GATEWAY_URL_DEV }}"
