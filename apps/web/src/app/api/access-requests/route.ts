@@ -9,6 +9,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { APP_ID } from "@/lib/app-constants";
 
 const AccessRequestSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
@@ -71,7 +72,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       email: email.toLowerCase(),
       primaryGoal,
       notes: notes || null,
-      app: "finai",
+      app: APP_ID,
       status: "PENDING",
       createdAt: new Date().toISOString(),
       sourceIp: ip,
