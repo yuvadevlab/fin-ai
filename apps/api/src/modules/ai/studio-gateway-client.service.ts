@@ -23,7 +23,7 @@ export class StudioGatewayClientService {
   private readonly studioGatewayUrl = loadApiConfig().studioGatewayUrl.replace(/\/+$/, "");
 
   async streamProfilePrompt(input: StreamProfilePromptInput): Promise<string> {
-    const res = await fetch(`${this.studioGatewayUrl}/api/v1/gateway/stream`, {
+    const res = await fetch(`${this.studioGatewayUrl}/api/v1/gateway/runs/stream`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -33,7 +33,6 @@ export class StudioGatewayClientService {
         appSlug: STUDIO_APP_SLUG,
         profileSlug: input.profileSlug,
         prompt: input.prompt,
-        messages: [],
       }),
       signal: AbortSignal.timeout(STUDIO_STREAM_TIMEOUT_MS),
     });
