@@ -60,9 +60,14 @@ export class StudioGatewayClientService {
         const raw = line.slice(5).trim();
         if (!raw || raw === "[DONE]") continue;
 
-        let parsed: { type?: string; delta?: string; error?: string };
+        let parsed: { type?: string; content?: string; delta?: string; error?: string };
         try {
-          parsed = JSON.parse(raw) as { type?: string; delta?: string; error?: string };
+          parsed = JSON.parse(raw) as {
+            type?: string;
+            content?: string;
+            delta?: string;
+            error?: string;
+          };
         } catch {
           continue;
         }
@@ -70,9 +75,15 @@ export class StudioGatewayClientService {
         if (parsed.type === "error" || parsed.error) {
           throw new Error(parsed.error || "Studio Gateway stream error");
         }
-        if (parsed.type === "text_delta" && parsed.delta) {
-          fullText += parsed.delta;
-          input.onToken?.(parsed.delta);
+        const chunk =
+          parsed.type === "token"
+            ? parsed.content
+            : parsed.type === "text_delta"
+              ? parsed.delta
+              : undefined;
+        if (chunk) {
+          fullText += chunk;
+          input.onToken?.(chunk);
         }
       }
     }
