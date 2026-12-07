@@ -91,7 +91,7 @@ GOOGLE_AI_STUDIO_MODEL=gemini-2.5-flash
 
 #### Option A: Container Deployment (Google Cloud Run / Docker)
 
-Build and deploy the backend container using [Dockerfile.api](file:///Users/yuvarajpattabi/Yuva/yuva-devlab/repos/finai/Dockerfile.api):
+Build and deploy the backend container using [Dockerfile.api](../Dockerfile.api):
 
 ```bash
 # Build container image
@@ -118,7 +118,7 @@ GOOGLE_AI_STUDIO_MODEL=gemini-2.5-flash"
 
 #### Option B: Deploy via Render Blueprint
 
-Deploy directly using the [render.yaml](file:///Users/yuvarajpattabi/Yuva/yuva-devlab/repos/finai/render.yaml) specification in the repository root.
+Deploy directly using the [render.yaml](../render.yaml) specification in the repository root.
 
 ---
 
@@ -127,7 +127,7 @@ Deploy directly using the [render.yaml](file:///Users/yuvarajpattabi/Yuva/yuva-d
 #### Option A: Vercel Monorepo Deployment
 
 1. Import the repository into Vercel.
-2. The project automatically uses [apps/web/vercel.json](file:///Users/yuvarajpattabi/Yuva/yuva-devlab/repos/finai/apps/web/vercel.json):
+2. The project automatically uses [apps/web/vercel.json](../apps/web/vercel.json):
    - **Framework Preset**: `Next.js`
    - **Build Command**: `pnpm --filter @fin-ai/web... build`
    - **Install Command**: `pnpm install`
@@ -139,7 +139,7 @@ Deploy directly using the [render.yaml](file:///Users/yuvarajpattabi/Yuva/yuva-d
 
 #### Option B: Standalone Container Deployment
 
-Build and run using [Dockerfile.web](file:///Users/yuvarajpattabi/Yuva/yuva-devlab/repos/finai/Dockerfile.web):
+Build and run using [Dockerfile.web](../Dockerfile.web):
 
 ```bash
 docker build -t finai-web -f Dockerfile.web .
