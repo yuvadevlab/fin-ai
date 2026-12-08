@@ -8,3 +8,4 @@ export {
   ReadOnlyWorkspaceBanner,
   type ReadOnlyWorkspaceBannerProps,
 } from "./ReadOnlyWorkspaceBanner";
+export { EntityEmptyState, type EntityEmptyStateProps } from "./EntityEmptyState";
