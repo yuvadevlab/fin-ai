@@ -1,5 +1,7 @@
 import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { AgentActionStatus, Prisma } from "@fin-ai/database";
+import { AgentToolName } from "@fin-ai/shared-types";
+import { FINAI_ERROR_MESSAGES } from "@/common/constants/error-messages.constants";
 import type { PrismaService } from "@/modules/prisma/prisma.service";
 import type { ToolRegistry } from "./tool-registry";
 import type { AuditService } from "./audit.service";
@@ -20,7 +22,7 @@ export async function executeActionConfirm(
     where: { id: actionId, userId },
   });
   if (!action) {
-    throw new NotFoundException("Agent action not found");
+    throw new NotFoundException(FINAI_ERROR_MESSAGES.AGENT_ACTION_NOT_FOUND);
   }
 
   // Idempotency: re-confirming an executed action returns the original result.
@@ -41,7 +43,7 @@ export async function executeActionConfirm(
     throw new BadRequestException("Action confirmation expired");
   }
 
-  if (action.tool === "transactions.bulkCreate") {
+  if (action.tool === AgentToolName.TRANSACTIONS_BULK_CREATE) {
     return executeBulkConfirm(prisma, registry, auditService, action, userId, options?.itemIndex);
   }
 

@@ -45,3 +45,29 @@ export async function resolveWorkspaceMemberIds(
 export function resolveUserScope(userId: string, memberUserIds?: string[]) {
   return memberUserIds && memberUserIds.length > 0 ? { in: memberUserIds } : userId;
 }
+
+/**
+ * Builds a strict Prisma scope filter for workspace-owned entities.
+ *
+ * - Shared workspaces (`memberUserIds.length > 1`): strictly `{ workspaceId }`
+ *   so members' private/personal-workspace records are never leaked.
+ * - Personal workspace (`workspaceId` set, single member): `{ OR: [{ workspaceId }, { userId }] }`
+ *   to include legacy rows created before `workspaceId` was required.
+ * - No workspace context: `{ userId }`.
+ */
+export function buildWorkspaceScope(
+  userId: string,
+  workspaceId?: string,
+  memberUserIds?: string[],
+):
+  | { workspaceId: string }
+  | { OR: [{ workspaceId: string }, { userId: string }] }
+  | { userId: string } {
+  if (!workspaceId) {
+    return { userId };
+  }
+  if (memberUserIds && memberUserIds.length > 1) {
+    return { workspaceId };
+  }
+  return { OR: [{ workspaceId }, { userId }] };
+}

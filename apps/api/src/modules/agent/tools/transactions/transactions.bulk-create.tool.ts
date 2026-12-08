@@ -89,16 +89,20 @@ export function createTransactionBulkCreateTool(
           { autoCreateCategory: true },
         );
         created.push(
-          await transactionsService.create(ctx.userId, {
-            ...refs,
-            amount: item.amount,
-            date: resolveAgentTransactionDate({
-              date: item.date,
-              dateExpression: item.dateExpression,
-            }),
-            notes: item.notes ?? null,
-            type: item.type,
-          }),
+          await transactionsService.create(
+            ctx.userId,
+            {
+              ...refs,
+              amount: item.amount,
+              date: resolveAgentTransactionDate({
+                date: item.date,
+                dateExpression: item.dateExpression,
+              }),
+              notes: item.notes ?? null,
+              type: item.type,
+            },
+            ctx.workspaceId,
+          ),
         );
       }
       return created;

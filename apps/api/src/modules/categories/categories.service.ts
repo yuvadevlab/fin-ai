@@ -10,6 +10,7 @@ import { Prisma } from "@fin-ai/database";
 import { type CreateCategoryInput, type UpdateCategoryInput } from "@fin-ai/validation";
 import { CategorySeedService } from "./category-seed.service";
 import { resolveWorkspaceMemberIds } from "@/common/utils/workspace.util";
+import { FINAI_ERROR_MESSAGES } from "@/common/constants/error-messages.constants";
 
 /**
  * Category management service.
@@ -92,13 +93,13 @@ export class CategoriesService {
       `[createCategory] Creating category "${input.name}" for user ${userId.slice(0, 8)}`,
     );
     const existing = await this.prisma.client.category.findFirst({
-      where: { name: { equals: input.name, mode: "insensitive" }, userId },
+      where: { name: { equals: input.name, mode: Prisma.QueryMode.insensitive }, userId },
     });
     if (existing) {
       this.logger.warn(
         `[createCategory] Duplicate category name "${input.name}" for user ${userId.slice(0, 8)}`,
       );
-      throw new ConflictException("Category with this name already exists");
+      throw new ConflictException(FINAI_ERROR_MESSAGES.CATEGORY_ALREADY_EXISTS);
     }
 
     const groupName = input.groupId
@@ -135,13 +136,17 @@ export class CategoriesService {
 
     if (input.name) {
       const existing = await this.prisma.client.category.findFirst({
-        where: { name: { equals: input.name, mode: "insensitive" }, userId, NOT: { id } },
+        where: {
+          name: { equals: input.name, mode: Prisma.QueryMode.insensitive },
+          userId,
+          NOT: { id },
+        },
       });
       if (existing) {
         this.logger.warn(
           `[updateCategory] Duplicate category name "${input.name}" for user ${userId.slice(0, 8)}`,
         );
-        throw new ConflictException("Category with this name already exists");
+        throw new ConflictException(FINAI_ERROR_MESSAGES.CATEGORY_ALREADY_EXISTS);
       }
     }
 

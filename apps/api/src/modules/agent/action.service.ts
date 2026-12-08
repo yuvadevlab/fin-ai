@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { Logger } from "@yuva-devlab/logger";
 import { randomUUID } from "crypto";
 import { Prisma } from "@fin-ai/database";
+import { FINAI_TIMINGS } from "@fin-ai/shared-types";
 import { PrismaService } from "@/modules/prisma/prisma.service";
 import { ToolRegistry } from "./tool-registry";
 import { buildConfirmationCard as generateConfirmationCard } from "./dispatchers/agent-proposal-builder";
@@ -22,7 +23,7 @@ import type { AgentCard } from "@fin-ai/ai-engine";
  * is a compromise between convenience and staleness. Expired proposals are
  * flipped to EXPIRED lazily on confirm rather than via a cron job.
  */
-const ACTION_TTL_MINUTES = 15;
+const ACTION_TTL_MINUTES = FINAI_TIMINGS.AGENT_ACTION_TTL_MINUTES;
 
 export interface ProposeActionInput {
   /** Owning user — proposals are always scoped to one user. */

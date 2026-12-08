@@ -74,16 +74,20 @@ export function createTransactionCreateTool(
         input,
         { autoCreateCategory: true },
       );
-      return transactionsService.create(ctx.userId, {
-        ...refs,
-        amount: input.amount,
-        date: resolveAgentTransactionDate({
-          date: input.date,
-          dateExpression: input.dateExpression,
-        }),
-        notes: input.notes ?? null,
-        type: input.type,
-      });
+      return transactionsService.create(
+        ctx.userId,
+        {
+          ...refs,
+          amount: input.amount,
+          date: resolveAgentTransactionDate({
+            date: input.date,
+            dateExpression: input.dateExpression,
+          }),
+          notes: input.notes ?? null,
+          type: input.type,
+        },
+        ctx.workspaceId,
+      );
     },
     serialize: (output) => {
       const tx = output as {

@@ -5,7 +5,15 @@
  */
 
 import { Injectable } from "@nestjs/common";
-import { DEVLAB_CONFIG, STUDIO_ENDPOINTS, StudioProfileSlug } from "@fin-ai/shared-types";
+import {
+  ContentType,
+  DEVLAB_CONFIG,
+  FINAI_TIMINGS,
+  HttpHeader,
+  HttpMethod,
+  STUDIO_ENDPOINTS,
+  StudioProfileSlug,
+} from "@fin-ai/shared-types";
 import { loadApiConfig } from "@/config/api-config";
 
 export interface StreamProfilePromptInput {
@@ -16,7 +24,6 @@ export interface StreamProfilePromptInput {
 }
 
 const STUDIO_APP_SLUG = DEVLAB_CONFIG.APP_ID;
-const STUDIO_STREAM_TIMEOUT_MS = 30_000;
 
 @Injectable()
 export class StudioGatewayClientService {
@@ -24,17 +31,17 @@ export class StudioGatewayClientService {
 
   async streamProfilePrompt(input: StreamProfilePromptInput): Promise<string> {
     const res = await fetch(`${this.studioGatewayUrl}${STUDIO_ENDPOINTS.GATEWAY.STREAM}`, {
-      method: "POST",
+      method: HttpMethod.POST,
       headers: {
-        "Content-Type": "application/json",
-        ...(input.authorization ? { Authorization: input.authorization } : {}),
+        [HttpHeader.CONTENT_TYPE]: ContentType.JSON,
+        ...(input.authorization ? { [HttpHeader.AUTHORIZATION]: input.authorization } : {}),
       },
       body: JSON.stringify({
         appSlug: STUDIO_APP_SLUG,
         profileSlug: input.profileSlug,
         prompt: input.prompt,
       }),
-      signal: AbortSignal.timeout(STUDIO_STREAM_TIMEOUT_MS),
+      signal: AbortSignal.timeout(FINAI_TIMINGS.AI_GATEWAY_STREAM_TIMEOUT_MS),
     });
 
     if (!res.ok || !res.body) {

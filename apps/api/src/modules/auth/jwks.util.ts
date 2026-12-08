@@ -7,6 +7,7 @@
 import crypto from "node:crypto";
 import { Logger } from "@yuva-devlab/logger";
 import { DEFAULT_JWKS_PATH } from "@yuva-devlab/auth-server";
+import { ContentType, DEVLAB_CONFIG, FINAI_TIMINGS, HttpHeader } from "@fin-ai/shared-types";
 
 export { DEFAULT_JWKS_PATH };
 
@@ -17,7 +18,7 @@ interface CachedKey {
 
 const logger = new Logger("JwksUtil");
 const keyCache = new Map<string, CachedKey>();
-const CACHE_TTL_MS = 60 * 1000;
+const CACHE_TTL_MS = FINAI_TIMINGS.JWKS_CACHE_TTL_MS;
 
 interface JsonWebKey {
   kty: string;
@@ -49,7 +50,7 @@ export function invalidateJwksCache(): void {
  * @returns RSA public key formatted as an SPKI PEM string
  */
 export async function getDevLabPublicKey(
-  portalApiUrl = process.env.DEVLAB_PORTAL_API_URL || "http://localhost:4000",
+  portalApiUrl = process.env.DEVLAB_PORTAL_API_URL || DEVLAB_CONFIG.DEFAULT_PORTAL_API_URL,
   kid?: string,
 ): Promise<string> {
   const cacheKey = kid || "default";
@@ -65,8 +66,8 @@ export async function getDevLabPublicKey(
 
   try {
     const res = await fetch(jwksUrl, {
-      headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(5000),
+      headers: { [HttpHeader.ACCEPT]: ContentType.JSON },
+      signal: AbortSignal.timeout(FINAI_TIMINGS.JWKS_FETCH_TIMEOUT_MS),
     });
 
     if (!res.ok) {

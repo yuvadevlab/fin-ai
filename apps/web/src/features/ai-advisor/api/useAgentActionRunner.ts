@@ -2,13 +2,16 @@
 
 import { useCallback, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { QUERY_KEYS } from "@fin-ai/shared-types";
+import { AgentActivityStatus, AgentConfirmationStatus, QUERY_KEYS } from "@fin-ai/shared-types";
 import { toast } from "@fin-ai/ui";
 import { useWorkspace } from "@/providers";
 import { UI_COPY } from "@/lib/ui-copy";
 import { confirmAgentAction, rejectAgentAction } from "./agentActions";
 import { invalidateForAgentTool } from "./agentInvalidationMap";
-import type { AgentActivity, AgentConfirmationStatus } from "./agentTypes";
+import type {
+  AgentActivity,
+  AgentConfirmationStatus as AgentConfirmationStatusType,
+} from "./agentTypes";
 
 /**
  * Owns the confirm/reject lifecycle for agent-proposed write actions.
@@ -18,7 +21,7 @@ import type { AgentActivity, AgentConfirmationStatus } from "./agentTypes";
  * cache invalidation) lives here as a focused hook.
  */
 interface ActionRunnerDeps {
-  updateConfirmationStatus(actionId: string, status: AgentConfirmationStatus): void;
+  updateConfirmationStatus(actionId: string, status: AgentConfirmationStatusType): void;
   resolveApprovalActivity(actionId: string, patch: Partial<AgentActivity>): void;
 }
 
@@ -42,16 +45,22 @@ export function useAgentActionRunner({
       try {
         const res = await confirmAgentAction(actionId, itemIndex);
         if (itemIndex === undefined || res.allCompleted) {
-          updateConfirmationStatus(actionId, "executed");
-          resolveApprovalActivity(actionId, { status: "success", summary: "Action completed" });
+          updateConfirmationStatus(actionId, AgentConfirmationStatus.EXECUTED);
+          resolveApprovalActivity(actionId, {
+            status: AgentActivityStatus.SUCCESS,
+            summary: "Action completed",
+          });
         }
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.AI.CONVERSATIONS });
         invalidateForAgentTool(queryClient, tool);
         return res;
       } catch (err) {
         if (itemIndex === undefined) {
-          updateConfirmationStatus(actionId, "failed");
-          resolveApprovalActivity(actionId, { status: "error", summary: "Action failed" });
+          updateConfirmationStatus(actionId, AgentConfirmationStatus.FAILED);
+          resolveApprovalActivity(actionId, {
+            status: AgentActivityStatus.ERROR,
+            summary: "Action failed",
+          });
         }
         throw err;
       } finally {
@@ -69,14 +78,20 @@ export function useAgentActionRunner({
       try {
         const res = await rejectAgentAction(actionId, itemIndex);
         if (itemIndex === undefined || res.allCompleted) {
-          updateConfirmationStatus(actionId, "rejected");
-          resolveApprovalActivity(actionId, { status: "success", summary: "Action rejected" });
+          updateConfirmationStatus(actionId, AgentConfirmationStatus.REJECTED);
+          resolveApprovalActivity(actionId, {
+            status: AgentActivityStatus.SUCCESS,
+            summary: "Action rejected",
+          });
         }
         return res;
       } catch (err) {
         if (itemIndex === undefined) {
-          updateConfirmationStatus(actionId, "failed");
-          resolveApprovalActivity(actionId, { status: "error", summary: "Action failed" });
+          updateConfirmationStatus(actionId, AgentConfirmationStatus.FAILED);
+          resolveApprovalActivity(actionId, {
+            status: AgentActivityStatus.ERROR,
+            summary: "Action failed",
+          });
         }
         throw err;
       } finally {

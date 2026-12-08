@@ -4,7 +4,7 @@ import { PrismaService } from "@/modules/prisma/prisma.service";
 import { Prisma, TransactionType } from "@fin-ai/database";
 import type { TransactionFilterInput } from "@fin-ai/validation";
 import { assertOwnedReferences, applyTransactionImpact, type OwnedReferenceRefs } from "../utils";
-import { resolveWorkspaceMemberIds } from "@/common/utils/workspace.util";
+import { buildWorkspaceScope, resolveWorkspaceMemberIds } from "@/common/utils/workspace.util";
 
 @Injectable()
 export class TransactionsRepository {
@@ -18,13 +18,13 @@ export class TransactionsRepository {
     workspaceId?: string,
     memberUserIds?: string[],
   ): Prisma.TransactionWhereInput {
-    const targetUserIds = memberUserIds && memberUserIds.length > 0 ? memberUserIds : [userId];
-    const where: Prisma.TransactionWhereInput = workspaceId
-      ? {
-          OR: [{ workspaceId }, { userId: { in: targetUserIds } }],
-        }
-      : { userId };
-    if (filter.search) where.notes = { contains: filter.search, mode: "insensitive" };
+    const where: Prisma.TransactionWhereInput = buildWorkspaceScope(
+      userId,
+      workspaceId,
+      memberUserIds,
+    );
+    if (filter.search)
+      where.notes = { contains: filter.search, mode: Prisma.QueryMode.insensitive };
     if (filter.category) where.categoryId = filter.category;
     if (filter.account) where.accountId = filter.account;
     if (filter.type) where.type = filter.type as TransactionType;
@@ -81,11 +81,7 @@ export class TransactionsRepository {
       memberUserIds ?? (await resolveWorkspaceMemberIds(this.prisma.client, workspaceId, userId));
     const where: Prisma.TransactionWhereInput = {
       id,
-      ...(workspaceId
-        ? {
-            OR: [{ workspaceId }, { userId: { in: resolvedMemberIds } }],
-          }
-        : { userId }),
+      ...buildWorkspaceScope(userId, workspaceId, resolvedMemberIds),
     };
     const tx = await this.prisma.client.transaction.findFirst({
       where,
