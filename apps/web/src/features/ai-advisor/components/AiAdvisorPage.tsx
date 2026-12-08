@@ -18,7 +18,7 @@ import {
   type AgentChatMessageItem,
   type AgentMentionItem,
 } from "@yuva-devlab/agent-ui";
-import { Button, PageContainer } from "@fin-ai/ui";
+import { Button, PageContainer, Show } from "@fin-ai/ui";
 import {
   DEVLAB_CONFIG,
   STUDIO_ENDPOINTS,
@@ -192,11 +192,11 @@ export function AiAdvisorPage() {
   return (
     <PageContainer fillViewport>
       <div className="fn-agent-chat-shell">
-        {isReadOnly && (
+        <Show when={isReadOnly}>
           <div className="fn-advisor-banner-wrap">
             <ReadOnlyWorkspaceBanner />
           </div>
-        )}
+        </Show>
 
         <AgentChat
           transport={transport}

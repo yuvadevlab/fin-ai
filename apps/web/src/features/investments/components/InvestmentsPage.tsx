@@ -13,6 +13,7 @@ import {
   CHART_COLORS,
   cn,
   Button,
+  Show,
 } from "@fin-ai/ui";
 import { PrivacyMoney, ReadOnlyWorkspaceBanner } from "@/components";
 
@@ -159,7 +160,9 @@ export function InvestmentsPage() {
         }
       />
 
-      {isReadOnly && <ReadOnlyWorkspaceBanner />}
+      <Show when={isReadOnly}>
+        <ReadOnlyWorkspaceBanner />
+      </Show>
 
       <section className="fn-investments-stats-grid">
         <StatCard
