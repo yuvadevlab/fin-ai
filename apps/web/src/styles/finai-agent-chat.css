@@ -24,4 +24,38 @@
     flex: 1;
     min-height: 0;
   }
+
+  .fn-confirm-card-editable-params {
+    display: grid;
+    gap: 12px;
+    margin: 16px 0;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .fn-confirm-card-editable-params legend,
+  .fn-confirm-card-editable-param {
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+  }
+
+  .fn-confirm-card-editable-param {
+    display: grid;
+    gap: 6px;
+  }
+
+  .fn-confirm-card-editable-param input:not([type="checkbox"]) {
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 0.6);
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  .fn-confirm-card-editable-param input[type="checkbox"] {
+    accent-color: var(--primary);
+    justify-self: start;
+  }
 }

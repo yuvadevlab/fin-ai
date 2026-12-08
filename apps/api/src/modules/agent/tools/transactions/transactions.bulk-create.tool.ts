@@ -26,6 +26,7 @@ import { checkTransactionRefs, resolveTransactionRefs } from "../../entity-refer
 import { resolveAgentTransactionDate } from "../../date-expression";
 import { dateLabel } from "./transactions.date-label";
 import { TOOL_MESSAGES } from "../tool-messages.constants";
+import { findPossibleTransactionDuplicate } from "./transactions.duplicate.helper";
 
 export function createTransactionBulkCreateTool(
   transactionsService: TransactionsService,
@@ -63,33 +64,18 @@ export function createTransactionBulkCreateTool(
         for (const w of check.warnings) {
           allWarnings.push({ field: `#${i + 1} ${w.field}`, message: w.message });
         }
-        const resolvedDate = resolveAgentTransactionDate({
-          date: item.date,
-          dateExpression: item.dateExpression,
-        }).slice(0, 10);
-        const existing = await transactionsService.findAll(
-          ctx.userId,
-          {
-            dateFrom: resolvedDate,
-            dateTo: resolvedDate,
-            page: 1,
-            pageSize: 20,
-            sortOrder: "desc",
-          },
-          ctx.workspaceId,
-          ctx.memberUserIds,
-        );
-        const isDuplicate = existing.items.some(
-          (tx) =>
-            Math.abs(Math.abs(tx.amount) - Math.abs(item.amount)) < 0.01 &&
-            (!item.notes ||
-              !tx.notes ||
-              tx.notes.trim().toLowerCase() === item.notes.trim().toLowerCase()),
-        );
-        if (isDuplicate) {
+        const duplicate = await findPossibleTransactionDuplicate({
+          transactionsService,
+          accountsService,
+          userId: ctx.userId,
+          workspaceId: ctx.workspaceId,
+          memberUserIds: ctx.memberUserIds,
+          input: item,
+        });
+        if (duplicate.isDuplicate) {
           allWarnings.push({
             field: `#${i + 1} amount`,
-            message: `Possible duplicate: ${formatINR(Math.abs(item.amount))} already exists on ${resolvedDate}.`,
+            message: `Possible duplicate: ${formatINR(Math.abs(item.amount))} already exists on ${duplicate.resolvedDate}.`,
           });
         }
       }

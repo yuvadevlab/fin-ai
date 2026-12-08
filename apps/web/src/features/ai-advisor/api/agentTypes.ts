@@ -1,4 +1,5 @@
 import type { AgentCard } from "@fin-ai/ai-engine";
+import type { AgentEditableParam } from "@yuva-devlab/agent-protocol";
 import type { AiProviderRole } from "@fin-ai/shared-types";
 import {
   AgentActivityKind,
@@ -50,6 +51,9 @@ export interface AgentConfirmation {
   tool: string;
   card: AgentCard;
   status: AgentConfirmationStatus;
+  result?: unknown;
+  outcomeSummary?: string;
+  editableParams?: AgentEditableParam[];
 }
 
 export interface AgentRunLogEntry {
@@ -81,6 +85,7 @@ export interface AgentChatMessage {
   mode?: AgentResolvedMode;
   activities?: AgentActivity[];
   confirmations?: AgentConfirmation[];
+  actionOutcomes?: string[];
   logs?: AgentRunLogEntry[];
   error?: string;
 }

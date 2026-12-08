@@ -29,7 +29,11 @@ export class AgentController {
   confirm(
     @Param("id") id: string,
     @CurrentUser("id") userId: string,
-    @Body() body?: { itemIndex?: number },
+    @Body()
+    body?: {
+      itemIndex?: number;
+      editedParams?: Record<string, string | number | boolean>;
+    },
   ) {
     this.logger.info(
       `[confirm] Confirming action ${id.slice(0, 8)} for user ${userId.slice(0, 8)}${body?.itemIndex !== undefined ? ` (item ${body.itemIndex})` : ""}`,

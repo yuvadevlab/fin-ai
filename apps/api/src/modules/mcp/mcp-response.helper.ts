@@ -5,6 +5,33 @@
 
 import { AGENT_TOOL_LIMITS, McpContentType } from "@fin-ai/shared-types";
 
+function getPaginationMetadata(serialized: unknown): Record<string, unknown> {
+  if (typeof serialized !== "object" || serialized === null || Array.isArray(serialized)) {
+    return {};
+  }
+
+  const payload = serialized as Record<string, unknown>;
+  if (
+    typeof payload.total !== "number" ||
+    typeof payload.returned !== "number" ||
+    typeof payload.page !== "number" ||
+    typeof payload.pageSize !== "number" ||
+    typeof payload.hasMore !== "boolean" ||
+    typeof payload.truncated !== "boolean"
+  ) {
+    return {};
+  }
+
+  return {
+    total: payload.total,
+    returned: payload.returned,
+    page: payload.page,
+    pageSize: payload.pageSize,
+    hasMore: payload.hasMore,
+    ...(typeof payload.notice === "string" && { notice: payload.notice }),
+  };
+}
+
 /** Clamps oversized pagination/limit parameters instead of throwing validation errors. */
 export function clampMcpArgs(rawArgs: Record<string, unknown>): Record<string, unknown> {
   const normalized = { ...rawArgs };
@@ -27,10 +54,15 @@ export function clampMcpArgs(rawArgs: Record<string, unknown>): Record<string, u
 export function buildBoundedMcpToolResult(serialized: unknown) {
   const serializedJson = JSON.stringify(serialized);
   const isOversized = serializedJson.length > AGENT_TOOL_LIMITS.MAX_RESPONSE_CHARS;
+  const responseLimitNotice = `Output exceeded ${AGENT_TOOL_LIMITS.MAX_RESPONSE_CHARS} chars; narrow your filters or pageSize.`;
+  const paginationMetadata = isOversized ? getPaginationMetadata(serialized) : {};
+  const existingNotice =
+    typeof paginationMetadata.notice === "string" ? paginationMetadata.notice : undefined;
   const boundedPayload = isOversized
     ? {
+        ...paginationMetadata,
         truncated: true,
-        notice: `Output exceeded ${AGENT_TOOL_LIMITS.MAX_RESPONSE_CHARS} chars; narrow your filters or pageSize.`,
+        notice: [existingNotice, responseLimitNotice].filter(Boolean).join(" "),
         preview: serializedJson.slice(0, AGENT_TOOL_LIMITS.MAX_RESPONSE_CHARS),
       }
     : serialized;

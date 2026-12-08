@@ -10,6 +10,7 @@ import { AgentConfirmationStatus } from "@fin-ai/shared-types";
 import type { AgentConfirmation } from "../api/agentTypes";
 import { parseBulkRows, type BulkTransactionItem } from "../utils/parseBulkRows";
 import { BulkConfirmationCardItem } from "./BulkConfirmationCardItem";
+import { getBulkItemStatusResolver } from "./bulk-confirmation-status";
 import { useCarouselScroll } from "./useCarouselScroll";
 import { UI_COPY } from "@/lib/ui-copy";
 
@@ -28,20 +29,15 @@ export function BulkConfirmationCarousel({
   disabled = false,
   isExecuting = false,
 }: BulkConfirmationCarouselProps) {
-  const { card, status, actionId, tool } = confirmation;
+  const { card, actionId, tool } = confirmation;
   const { total, items } = parseBulkRows(card.rows ?? []);
 
   const [itemStatuses, setItemStatuses] = useState<Record<number, AgentConfirmationStatus>>({});
-
   const { scrollRef, scrollState, updateScrollState, handlePrev, handleNext } = useCarouselScroll(
     items.length,
   );
 
-  const getItemStatus = (idx: number): AgentConfirmationStatus => {
-    if (status === AgentConfirmationStatus.EXECUTED) return AgentConfirmationStatus.EXECUTED;
-    if (status === AgentConfirmationStatus.REJECTED) return AgentConfirmationStatus.REJECTED;
-    return itemStatuses[idx] ?? AgentConfirmationStatus.PENDING;
-  };
+  const getItemStatus = getBulkItemStatusResolver(confirmation, items, itemStatuses);
 
   const pendingItems = items
     .map((it, i) => ({ it, i }))

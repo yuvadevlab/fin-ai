@@ -24,6 +24,7 @@ import { checkTransactionRefs, resolveTransactionRefs } from "../../entity-refer
 import { resolveAgentTransactionDate } from "../../date-expression";
 import { dateLabel } from "./transactions.date-label";
 import { TOOL_MESSAGES } from "../tool-messages.constants";
+import { findPossibleTransactionDuplicate } from "./transactions.duplicate.helper";
 
 export function createTransactionCreateTool(
   transactionsService: TransactionsService,
@@ -51,33 +52,18 @@ export function createTransactionCreateTool(
         input,
       );
       const warnings = check.warnings.map((w) => ({ field: w.field, message: w.message }));
-      const resolvedDate = resolveAgentTransactionDate({
-        date: input.date,
-        dateExpression: input.dateExpression,
-      }).slice(0, 10);
-      const existing = await transactionsService.findAll(
-        ctx.userId,
-        {
-          dateFrom: resolvedDate,
-          dateTo: resolvedDate,
-          page: 1,
-          pageSize: 20,
-          sortOrder: "desc",
-        },
-        ctx.workspaceId,
-        ctx.memberUserIds,
-      );
-      const isDuplicate = existing.items.some(
-        (tx) =>
-          Math.abs(Math.abs(tx.amount) - Math.abs(input.amount)) < 0.01 &&
-          (!input.notes ||
-            !tx.notes ||
-            tx.notes.trim().toLowerCase() === input.notes.trim().toLowerCase()),
-      );
-      if (isDuplicate) {
+      const duplicate = await findPossibleTransactionDuplicate({
+        transactionsService,
+        accountsService,
+        userId: ctx.userId,
+        workspaceId: ctx.workspaceId,
+        memberUserIds: ctx.memberUserIds,
+        input,
+      });
+      if (duplicate.isDuplicate) {
         warnings.push({
           field: "amount",
-          message: `Possible duplicate: a transaction for ${formatINR(Math.abs(input.amount))} already exists on ${resolvedDate}.`,
+          message: `Possible duplicate: a transaction for ${formatINR(Math.abs(input.amount))} already exists on ${duplicate.resolvedDate}.`,
         });
       }
       return warnings;

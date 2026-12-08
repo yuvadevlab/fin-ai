@@ -91,6 +91,11 @@ export const ADVISOR_COPY = {
   CONFIRMATION: {
     DEPENDENCY_NOTICE: "Confirm the previous action first — this action depends on it.",
     PENDING_NOTICE: "This action has NOT happened yet — confirm to execute.",
+    EDITABLE_PARAMS_LABEL: "Review or edit these values",
+    CONFIRM_EDITED_ACTION: "Confirm with changes",
+    CONFIRM_ACTION: "Confirm",
+    CONFIRMING_ACTION: "Confirming…",
+    CANCEL_ACTION: "Cancel",
   },
   ACTIVITY_CHIP: {
     FINISHED: (tool: string): string => `${tool} finished`,

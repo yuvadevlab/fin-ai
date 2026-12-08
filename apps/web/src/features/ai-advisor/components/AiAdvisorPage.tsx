@@ -14,15 +14,15 @@ import {
   AgentChatLayout,
   AgentChatSlot,
   AgentFeedbackRating,
-  AgentStreamViewMode,
+  AgentMessageRole,
   type AgentChatMessageItem,
-  type AgentMentionItem,
 } from "@yuva-devlab/agent-ui";
 import { Button, PageContainer, Show } from "@fin-ai/ui";
 import {
+  ContentType,
   DEVLAB_CONFIG,
+  HttpHeader,
   STUDIO_ENDPOINTS,
-  StorageKey,
   StudioProfileSlug,
 } from "@fin-ai/shared-types";
 import { STUDIO_URLS } from "@/lib/constants/studio.constants";
@@ -37,65 +37,10 @@ import { UI_COPY } from "@/lib/ui-copy";
 import { useWorkspace } from "@/providers";
 import { useAccounts } from "@/features/accounts/api/getAccounts";
 import { AdvisorMobileContextSheet } from "./AdvisorMobileContextSheet";
+import { ADVISOR_FEATURES, ADVISOR_MENTIONS } from "./advisor-chat.constants";
+import { getFinaiAuthHeaders } from "./advisor-auth-headers";
 import { createAdvisorThreadAdapter, toFinAiConfirmation } from "./advisor-thread-adapter";
 import { RichConfirmationCard } from "./RichConfirmationCard";
-
-const ADVISOR_MENTIONS: AgentMentionItem[] = [
-  {
-    id: "accounts",
-    label: "accounts",
-    category: "FinAI",
-    description: "Account balances & cash flow",
-  },
-  {
-    id: "budgets",
-    label: "budgets",
-    category: "FinAI",
-    description: "Monthly spending limits & utilization",
-  },
-  { id: "goals", label: "goals", category: "FinAI", description: "Savings goals & milestones" },
-  {
-    id: "transactions",
-    label: "transactions",
-    category: "FinAI",
-    description: "Recent transactions & categories",
-  },
-  {
-    id: "investments",
-    label: "investments",
-    category: "FinAI",
-    description: "Portfolio holdings & returns",
-  },
-];
-
-const ADVISOR_FEATURES = {
-  streamViewMode: AgentStreamViewMode.COMPACT,
-  showReasoning: true,
-  showTimeline: true,
-  showToolDetails: true,
-  showUsage: true,
-  showLiveTokens: true,
-  showFinalUsage: false,
-  showCost: false,
-  showContextInspector: false,
-  showFollowUps: true,
-  allowParamEdit: true,
-  allowBackgroundRecovery: true,
-  showDiagnostics: false,
-} as const;
-
-function getFinaiAuthHeaders(): Record<string, string> {
-  if (typeof window === "undefined") return {};
-  const headers: Record<string, string> = {};
-  const token =
-    localStorage.getItem(StorageKey.TOKEN) ||
-    localStorage.getItem(StorageKey.DEVLAB_ACCESS_TOKEN) ||
-    localStorage.getItem(StorageKey.DEVLAB_AUTH_TOKEN);
-  if (token) headers.Authorization = `Bearer ${token}`;
-  const workspaceId = localStorage.getItem(StorageKey.WORKSPACE_ID);
-  if (workspaceId) headers["x-workspace-id"] = workspaceId;
-  return headers;
-}
 
 /** Master AI Advisor page wrapping the reusable @yuva-devlab/agent-ui workspace. */
 export function AiAdvisorPage() {
@@ -112,11 +57,35 @@ export function AiAdvisorPage() {
     async (
       actionId: string,
       approved: boolean,
-      _editedParams?: Record<string, string | number | boolean>,
+      editedParams?: Record<string, string | number | boolean>,
+      runId?: string,
+      version?: number,
     ) => {
+      if (runId) {
+        const actionUrl = approved
+          ? STUDIO_ENDPOINTS.GATEWAY.CONFIRM_ACTION(runId, actionId)
+          : STUDIO_ENDPOINTS.GATEWAY.REJECT_ACTION(runId, actionId);
+        const response = await fetch(`${STUDIO_URLS.GATEWAY}${actionUrl}`, {
+          method: "POST",
+          headers: {
+            [HttpHeader.CONTENT_TYPE]: ContentType.JSON,
+            ...getFinaiAuthHeaders(),
+          },
+          body: JSON.stringify({
+            version,
+            ...(approved && editedParams ? { editedParams } : {}),
+          }),
+        });
+        if (!response.ok) {
+          throw new Error(`Gateway action decision failed (${response.status})`);
+        }
+        if (approved) await queryClient.invalidateQueries();
+        return;
+      }
+
       if (approved) {
         if (isReadOnly) return;
-        await confirmAgentAction(actionId);
+        await confirmAgentAction(actionId, editedParams);
         await queryClient.invalidateQueries();
       } else {
         await rejectAgentAction(actionId);
@@ -149,7 +118,12 @@ export function AiAdvisorPage() {
         messages: Array<{ role: string; content: string }>;
         threadId?: string;
       }) => {
-        const filteredMessages = messages.filter((m) => m.content.trim().length > 0).slice(-12);
+        const filteredMessages = messages
+          .filter(
+            (message) =>
+              message.content.trim().length > 0 || message.role === AgentMessageRole.ASSISTANT,
+          )
+          .slice(-12);
         const currencyInstruction = {
           role: "system",
           content: `The user's configured currency is ${preferredCurrency}. Always format all monetary amounts in ${preferredCurrency} (for example, use ₹ and Indian numbering for INR; never default to $ or USD unless the user's configured currency is USD).`,
@@ -214,34 +188,40 @@ export function AiAdvisorPage() {
             renderConfirmation: (conf, onResolve) => (
               <RichConfirmationCard
                 confirmation={toFinAiConfirmation(conf)}
-                onConfirm={(actionId) => onResolve(actionId, true)}
+                onConfirm={(actionId, _tool, editedParams) =>
+                  onResolve(actionId, true, editedParams)
+                }
                 onReject={(actionId) => onResolve(actionId, false)}
               />
             ),
-            renderHeaderActions: () => (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => setContextOpen(true)}
-              >
-                <PanelRight size={14} /> {UI_COPY.ADVISOR.HEADER.CONTEXT_BUTTON}
-              </Button>
+            renderHeaderActions: (sendMessage?: (prompt: string) => Promise<void>) => (
+              <>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setContextOpen(true)}
+                >
+                  <PanelRight size={14} /> {UI_COPY.ADVISOR.HEADER.CONTEXT_BUTTON}
+                </Button>
+                <AdvisorMobileContextSheet
+                  open={contextOpen}
+                  onOpenChange={setContextOpen}
+                  isStreaming={false}
+                  quickActionsDisabled={!sendMessage}
+                  streamingLabel={UI_COPY.ADVISOR.CONTEXT.STREAMING_DEFAULT}
+                  pendingConfirmation={null}
+                  onQuickAction={async (message) => {
+                    if (!sendMessage) return;
+                    await sendMessage(message);
+                    setContextOpen(false);
+                  }}
+                />
+              </>
             ),
           }}
         />
       </div>
-
-      <AdvisorMobileContextSheet
-        open={contextOpen}
-        onOpenChange={setContextOpen}
-        isStreaming={false}
-        streamingLabel={UI_COPY.ADVISOR.CONTEXT.STREAMING_DEFAULT}
-        pendingConfirmation={null}
-        onQuickAction={async () => {
-          setContextOpen(false);
-        }}
-      />
     </PageContainer>
   );
 }

@@ -122,7 +122,14 @@ export class AgentActionService {
   /**
    * Phase 2 of a write action: user said "yes" — execute the stored tool.
    */
-  async confirm(actionId: string, userId: string, options?: { itemIndex?: number }) {
+  async confirm(
+    actionId: string,
+    userId: string,
+    options?: {
+      itemIndex?: number;
+      editedParams?: Record<string, string | number | boolean>;
+    },
+  ) {
     return executeActionConfirm(
       this.prisma,
       this.registry,

@@ -22,11 +22,13 @@ import type {
  */
 interface ActionRunnerDeps {
   updateConfirmationStatus(actionId: string, status: AgentConfirmationStatusType): void;
+  updateConfirmationResult(actionId: string, result: unknown): void;
   resolveApprovalActivity(actionId: string, patch: Partial<AgentActivity>): void;
 }
 
 export function useAgentActionRunner({
   updateConfirmationStatus,
+  updateConfirmationResult,
   resolveApprovalActivity,
 }: ActionRunnerDeps) {
   const queryClient = useQueryClient();
@@ -43,7 +45,10 @@ export function useAgentActionRunner({
       if (executingActionId) return;
       setExecutingActionId(lockKey);
       try {
-        const res = await confirmAgentAction(actionId, itemIndex);
+        const res = await confirmAgentAction(actionId, undefined, itemIndex);
+        if (res.action?.result !== undefined) {
+          updateConfirmationResult(actionId, res.action.result);
+        }
         if (itemIndex === undefined || res.allCompleted) {
           updateConfirmationStatus(actionId, AgentConfirmationStatus.EXECUTED);
           resolveApprovalActivity(actionId, {
@@ -67,7 +72,14 @@ export function useAgentActionRunner({
         setExecutingActionId(null);
       }
     },
-    [isReadOnly, executingActionId, queryClient, updateConfirmationStatus, resolveApprovalActivity],
+    [
+      isReadOnly,
+      executingActionId,
+      queryClient,
+      updateConfirmationStatus,
+      updateConfirmationResult,
+      resolveApprovalActivity,
+    ],
   );
 
   const rejectAction = useCallback(
@@ -77,11 +89,22 @@ export function useAgentActionRunner({
       setExecutingActionId(lockKey);
       try {
         const res = await rejectAgentAction(actionId, itemIndex);
+        if (res.action?.result !== undefined) {
+          updateConfirmationResult(actionId, res.action.result);
+        }
         if (itemIndex === undefined || res.allCompleted) {
-          updateConfirmationStatus(actionId, AgentConfirmationStatus.REJECTED);
+          const executedIndices = getExecutedIndices(res.action?.result);
+          const finalStatus =
+            executedIndices.length > 0
+              ? AgentConfirmationStatus.EXECUTED
+              : AgentConfirmationStatus.REJECTED;
+          updateConfirmationStatus(actionId, finalStatus);
           resolveApprovalActivity(actionId, {
             status: AgentActivityStatus.SUCCESS,
-            summary: "Action rejected",
+            summary:
+              finalStatus === AgentConfirmationStatus.EXECUTED
+                ? "Remaining items rejected"
+                : "Action rejected",
           });
         }
         return res;
@@ -98,8 +121,21 @@ export function useAgentActionRunner({
         setExecutingActionId(null);
       }
     },
-    [executingActionId, updateConfirmationStatus, resolveApprovalActivity],
+    [
+      executingActionId,
+      updateConfirmationStatus,
+      updateConfirmationResult,
+      resolveApprovalActivity,
+    ],
   );
 
   return { executingActionId, confirmAction, rejectAction };
+}
+
+function getExecutedIndices(result: unknown): number[] {
+  if (!result || typeof result !== "object" || !("executedIndices" in result)) return [];
+  const indices = (result as { executedIndices?: unknown }).executedIndices;
+  return Array.isArray(indices)
+    ? indices.filter((index): index is number => Number.isInteger(index) && index >= 0)
+    : [];
 }

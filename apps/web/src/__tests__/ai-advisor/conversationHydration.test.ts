@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { hydrateConversationMessages } from "@/features/ai-advisor/api/conversationHydration";
 import type { AiConversation } from "@/features/ai-advisor/api/useConversations";
 import type { AgentActionHistoryItem } from "@/features/ai-advisor/api/agentActions";
+import { BULK_ITEM_PREFIX, ConfirmationRowLabel } from "@fin-ai/shared-types";
 
 describe("hydrateConversationMessages", () => {
   it("attaches actions to the specific turn where they occurred instead of dumping them at the bottom", () => {
@@ -180,5 +181,63 @@ describe("hydrateConversationMessages", () => {
 
     const result = hydrateConversationMessages(convo, actions);
     expect(result[1].confirmations).toHaveLength(1);
+  });
+
+  it("rehydrates only the executed items from a partially completed bulk action", () => {
+    const convo: AiConversation = {
+      id: "convo-bulk",
+      title: "Bulk transactions",
+      userId: "user-1",
+      createdAt: "2026-12-01T10:00:00.000Z",
+      updatedAt: "2026-12-01T10:00:05.000Z",
+      messages: [
+        {
+          id: "m-user",
+          role: "USER",
+          content: "Record these expenses",
+          createdAt: "2026-12-01T10:00:00.000Z",
+        },
+        {
+          id: "m-assistant",
+          role: "ASSISTANT",
+          content: "",
+          createdAt: "2026-12-01T10:00:05.000Z",
+        },
+      ],
+    };
+    const itemRows = (index: number, amount: string, note: string): [string, string][] => [
+      [`${BULK_ITEM_PREFIX}${index}__`, "start"],
+      [ConfirmationRowLabel.TYPE, "EXPENSE"],
+      [ConfirmationRowLabel.AMOUNT, amount],
+      [ConfirmationRowLabel.DATE, "2026-12-01"],
+      [ConfirmationRowLabel.NOTES, note],
+    ];
+    const actions: AgentActionHistoryItem[] = [
+      {
+        actionId: "bulk-action",
+        tool: "transactions.bulkCreate",
+        card: {
+          type: "bulk_confirmation",
+          title: "Record 3 transactions",
+          rows: [
+            [ConfirmationRowLabel.BULK_COUNT, "3"],
+            [ConfirmationRowLabel.BULK_TOTAL, "₹600"],
+            ...itemRows(0, "₹100", "Swiggy"),
+            ...itemRows(1, "₹200", "Coffee"),
+            ...itemRows(2, "₹300", "Unrecorded merchant"),
+          ],
+        },
+        status: "executed",
+        result: { executedIndices: [0, 1], cancelledIndices: [2] },
+        createdAt: "2026-12-01T10:00:03.000Z",
+      },
+    ];
+
+    const result = hydrateConversationMessages(convo, actions);
+    const summary = result[1].actionOutcomes?.[0] ?? "";
+    expect(summary).toContain("2 items recorded");
+    expect(summary).toContain("Swiggy");
+    expect(summary).toContain("Coffee");
+    expect(summary).not.toContain("Unrecorded merchant");
   });
 });
