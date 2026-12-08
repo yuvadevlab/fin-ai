@@ -13,7 +13,9 @@ import { WorkspacesModule } from "@/modules/workspaces/workspaces.module";
 import { AuthModule } from "@/modules/auth/auth.module";
 import { AgentController } from "./agent.controller";
 import { AgentActionService } from "./action.service";
+import { ActionManager } from "./action-manager";
 import { AuditService } from "./audit.service";
+import { ToolCatalogInitializer } from "./tool-catalog.initializer";
 import { ToolRegistry } from "./tool-registry";
 import { EntityMemoryService } from "./entity-memory";
 
@@ -37,7 +39,14 @@ import { EntityMemoryService } from "./entity-memory";
     AuthModule,
   ],
   controllers: [AgentController],
-  providers: [AgentActionService, AuditService, ToolRegistry, EntityMemoryService],
+  providers: [
+    AgentActionService,
+    ActionManager,
+    AuditService,
+    ToolRegistry,
+    ToolCatalogInitializer,
+    EntityMemoryService,
+  ],
   exports: [ToolRegistry, AgentActionService],
 })
 export class AgentModule {}

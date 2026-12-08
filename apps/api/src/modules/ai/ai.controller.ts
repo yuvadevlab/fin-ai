@@ -71,9 +71,9 @@ export class AiController {
     @Body() body: { role?: string; content?: string; metadata?: Record<string, unknown> },
     @CurrentUser("id") userId: string,
   ): Promise<Record<string, unknown>> {
-    const content = body?.content?.trim();
-    if (!content) {
-      throw new BadRequestException("Message content is required");
+    const content = body?.content?.trim() ?? "";
+    if (!content && !body?.metadata) {
+      throw new BadRequestException("Message content or metadata is required");
     }
     const convo = await this.conversationService.getConversation(id, userId);
     if (!convo) {
