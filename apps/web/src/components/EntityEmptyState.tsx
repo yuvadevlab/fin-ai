@@ -2,8 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Plus } from "lucide-react";
-import { Button } from "@fin-ai/ui";
-import { Show } from "@yuva-devlab/ui";
+import { Button, Show } from "@fin-ai/ui";
 
 export interface EntityEmptyStateProps {
   /** Leading icon element rendered inside the empty-state badge. */

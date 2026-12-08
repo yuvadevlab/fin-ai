@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Show } from "@yuva-devlab/ui";
 import { Plus, Pencil } from "lucide-react";
 import {
   PageContainer,
@@ -14,6 +13,7 @@ import {
   CHART_COLORS,
   cn,
   Button,
+  Show,
 } from "@fin-ai/ui";
 import { PrivacyMoney, ReadOnlyWorkspaceBanner } from "@/components";
 

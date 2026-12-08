@@ -18,8 +18,7 @@ import {
   type AgentChatMessageItem,
   type AgentMentionItem,
 } from "@yuva-devlab/agent-ui";
-import { Button, PageContainer } from "@fin-ai/ui";
-import { Show } from "@yuva-devlab/ui";
+import { Button, PageContainer, Show } from "@fin-ai/ui";
 import {
   DEVLAB_CONFIG,
   STUDIO_ENDPOINTS,

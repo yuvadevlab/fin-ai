@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { Show } from "@yuva-devlab/ui";
 import { Plus, Pencil, Trash2, PiggyBank, MoreVertical } from "lucide-react";
 import {
   PageContainer,
@@ -10,6 +9,7 @@ import {
   StatusBadge,
   Button,
   ConfirmDialog,
+  Show,
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
