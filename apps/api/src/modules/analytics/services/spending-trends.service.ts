@@ -173,7 +173,7 @@ export class SpendingTrendsService {
     let remainingBudgetCommitments = 0;
     for (const b of budgets) {
       const spent = monthTxns
-        .filter((t) => t.type === TransactionType.EXPENSE)
+        .filter((t) => t.type === TransactionType.EXPENSE && t.categoryId === b.categoryId)
         .reduce((sum, t) => sum + Math.abs(t.amount), 0);
       const remaining = b.limit - spent;
       if (remaining > 0) remainingBudgetCommitments += remaining;

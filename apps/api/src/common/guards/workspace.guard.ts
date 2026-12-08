@@ -7,6 +7,8 @@ import {
 } from "@nestjs/common";
 import { WorkspacesService } from "@/modules/workspaces/services/workspaces.service";
 import { WorkspaceRole, WorkspaceType } from "@fin-ai/database";
+import { API_ENDPOINTS, HttpHeader, HttpMethod } from "@fin-ai/shared-types";
+import { FINAI_ERROR_MESSAGES } from "@/common/constants/error-messages.constants";
 import { Logger } from "@yuva-devlab/logger";
 
 @Injectable()
@@ -23,7 +25,8 @@ export class WorkspaceGuard implements CanActivate {
       throw new UnauthorizedException("User must be authenticated");
     }
 
-    const requestedWorkspaceId = request.headers["x-workspace-id"] as string | undefined;
+    const requestedWorkspaceId = request.headers[HttpHeader.X_WORKSPACE_ID_LOWER] as
+      string | undefined;
 
     let workspace: { id: string; type: WorkspaceType; role: WorkspaceRole };
     let memberUserIds: string[];
@@ -74,23 +77,27 @@ export class WorkspaceGuard implements CanActivate {
     request.isWorkspaceReadOnly = isReadOnly;
 
     // RBAC: Reject mutations on shared workspaces (view-only mode)
-    const method = request.method ? request.method.toUpperCase() : "GET";
+    const method = request.method ? request.method.toUpperCase() : HttpMethod.GET;
     const path = (request.path || request.originalUrl || "") as string;
-    const isChatStream = path.includes("/agent/chat");
-    const isRejectAction = path.includes("/agent/actions/") && path.includes("/reject");
+    const isChatStream = path.includes(API_ENDPOINTS.AGENT.ACTION_SEGMENTS.CHAT_PATH);
+    const isRejectAction =
+      path.includes(API_ENDPOINTS.AGENT.ACTION_SEGMENTS.ACTIONS_PREFIX) &&
+      path.includes(API_ENDPOINTS.AGENT.ACTION_SEGMENTS.REJECT_SUFFIX);
+    const isMcpRpc = path.includes(API_ENDPOINTS.MCP.PATH);
 
     if (
       isReadOnly &&
       !isChatStream &&
       !isRejectAction &&
-      ["POST", "PATCH", "PUT", "DELETE"].includes(method)
+      !isMcpRpc &&
+      (
+        [HttpMethod.POST, HttpMethod.PATCH, HttpMethod.PUT, HttpMethod.DELETE] as readonly string[]
+      ).includes(method)
     ) {
       this.logger.warn(
         `[canActivate] Write ${method} rejected on shared workspace ${workspace.id.slice(0, 8)} by user ${user.id.slice(0, 8)}`,
       );
-      throw new ForbiddenException(
-        "Shared workspaces are view-only. Adding, editing, or deleting records is disabled.",
-      );
+      throw new ForbiddenException(FINAI_ERROR_MESSAGES.WORKSPACE_READ_ONLY);
     }
 
     return true;

@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@yuva-devlab/logger";
 import { PrismaService } from "@/modules/prisma/prisma.service";
-import { TransactionType } from "@fin-ai/database";
+import { AccountType, TransactionType } from "@fin-ai/database";
 import { resolveWorkspaceMemberIds } from "@/common/utils/workspace.util";
 
 @Injectable()
@@ -121,7 +121,7 @@ export class AnalyticsRepository {
         type: TransactionType.EXPENSE,
       },
       _sum: { amount: true },
-      orderBy: { _sum: { amount: "asc" } },
+      orderBy: { _sum: { amount: "desc" } },
     });
   }
 
@@ -164,12 +164,12 @@ export class AnalyticsRepository {
     this.logger.info(`[getSafeToSpendData] Fetching inputs for ${userIds.length} user(s)`);
     return Promise.all([
       this.prisma.client.account.findMany({
-        where: { userId: { in: userIds }, isActive: true },
+        where: { userId: { in: userIds }, isActive: true, type: { not: AccountType.CREDIT_CARD } },
         select: { balance: true },
       }),
       this.prisma.client.transaction.findMany({
         where: { userId: { in: userIds }, date: { gte: startOfMonth } },
-        select: { amount: true, type: true },
+        select: { amount: true, type: true, categoryId: true },
       }),
       this.prisma.client.budget.findMany({
         where: { userId: { in: userIds }, categoryId: { not: null } },

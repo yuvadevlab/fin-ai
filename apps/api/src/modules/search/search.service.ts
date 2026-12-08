@@ -1,7 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@yuva-devlab/logger";
+import { Prisma } from "@fin-ai/database";
+import { FINAI_LIMITS } from "@fin-ai/shared-types";
 import { PrismaService } from "@/modules/prisma/prisma.service";
-import { resolveUserScope } from "@/common/utils/workspace.util";
+import { buildWorkspaceScope } from "@/common/utils/workspace.util";
 
 /**
  * Flattened search results across all user-facing entities.
@@ -54,17 +56,17 @@ export class SearchService {
     }
 
     const query = q.trim();
-    const userScope = resolveUserScope(userId, memberUserIds);
+    const scope = buildWorkspaceScope(userId, workspaceId, memberUserIds);
 
     const [transactions, accounts, goals] = await Promise.all([
       // Search transactions by notes, category name, or account name
       this.prisma.client.transaction.findMany({
         where: {
-          userId: userScope,
+          ...scope,
           OR: [
-            { notes: { contains: query, mode: "insensitive" } },
-            { category: { name: { contains: query, mode: "insensitive" } } },
-            { account: { name: { contains: query, mode: "insensitive" } } },
+            { notes: { contains: query, mode: Prisma.QueryMode.insensitive } },
+            { category: { name: { contains: query, mode: Prisma.QueryMode.insensitive } } },
+            { account: { name: { contains: query, mode: Prisma.QueryMode.insensitive } } },
           ],
         },
         include: {
@@ -72,28 +74,28 @@ export class SearchService {
           account: { select: { name: true } },
         },
         orderBy: { date: "desc" },
-        take: 8,
+        take: FINAI_LIMITS.SEARCH_TRANSACTIONS_LIMIT_COUNT,
       }),
 
       // Search accounts by name
       this.prisma.client.account.findMany({
         where: {
-          userId: userScope,
+          ...scope,
           isActive: true,
-          name: { contains: query, mode: "insensitive" },
+          name: { contains: query, mode: Prisma.QueryMode.insensitive },
         },
         select: { id: true, name: true, type: true, balance: true },
-        take: 5,
+        take: FINAI_LIMITS.SEARCH_ACCOUNTS_LIMIT_COUNT,
       }),
 
       // Search goals by name
       this.prisma.client.goal.findMany({
         where: {
-          userId: userScope,
-          name: { contains: query, mode: "insensitive" },
+          ...scope,
+          name: { contains: query, mode: Prisma.QueryMode.insensitive },
         },
         select: { id: true, name: true, targetAmount: true, currentAmount: true },
-        take: 5,
+        take: FINAI_LIMITS.SEARCH_GOALS_LIMIT_COUNT,
       }),
     ]);
 

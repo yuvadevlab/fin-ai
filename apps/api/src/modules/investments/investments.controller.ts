@@ -71,7 +71,8 @@ export class InvestmentsController {
     @CurrentUser("id") userId: string,
     @CurrentWorkspace("id") workspaceId: string,
     @Param("id") id: string,
-    @Body() body: Partial<CreateInvestmentInput>,
+    @Body(new ZodValidationPipe(createInvestmentSchema.partial()))
+    body: Partial<CreateInvestmentInput>,
   ) {
     this.logger.info(
       `[update] Updating investment ${id.slice(0, 8)} (user: ${userId.slice(0, 8)})`,

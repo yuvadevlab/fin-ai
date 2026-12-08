@@ -20,11 +20,29 @@ export const API_ENDPOINTS = {
     PROFILE: "users/profile",
   },
   AGENT: {
+    BASE: "agent",
     CHAT: "agent/chat",
     PROPOSED_ACTIONS: "agent/actions/proposed",
     ACTION_HISTORY: "agent/actions/history",
     CONFIRM_ACTION: (id: string) => `agent/actions/${id}/confirm`,
     REJECT_ACTION: (id: string) => `agent/actions/${id}/reject`,
+    ACTION_SEGMENTS: {
+      ACTIONS_PREFIX: "/agent/actions/",
+      REJECT_SUFFIX: "/reject",
+      CHAT_PATH: "/agent/chat",
+      CONFIRM_PARAM: "actions/:id/confirm",
+      REJECT_PARAM: "actions/:id/reject",
+      PROPOSED_SUBPATH: "actions/proposed",
+      HISTORY_SUBPATH: "actions/history",
+    },
+  },
+  MCP: {
+    BASE: "mcp",
+    PATH: "/mcp",
+  },
+  HEALTH: {
+    BASE: "health",
+    V1: "api/v1/health",
   },
   AI: {
     CONVERSATIONS: "ai/conversations",

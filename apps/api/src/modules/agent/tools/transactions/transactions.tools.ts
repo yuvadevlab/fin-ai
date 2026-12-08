@@ -4,6 +4,7 @@ import type { TransactionsService } from "@/modules/transactions/transactions.se
 import type { TransactionFilterInput } from "@fin-ai/validation";
 import { formatINR } from "@fin-ai/finance-engine";
 import {
+  AGENT_TOOL_LIMITS,
   AgentToolName,
   ToolAccessLevel,
   ToolConfirmationType,
@@ -11,6 +12,7 @@ import {
 } from "@fin-ai/shared-types";
 import { AGENT_TOOL_DESCRIPTIONS, AGENT_TOOL_LABELS } from "@fin-ai/ai-engine";
 import { TOOL_MESSAGES } from "../tool-messages.constants";
+import { summarizeLastNTransactions } from "./transactions.summarize.helper";
 
 const flexibleDateSchema = z
   .string()
@@ -41,9 +43,10 @@ export function createTransactionsTools(transactionsService: TransactionsService
         type: z.nativeEnum(TransactionType).optional(),
         search: z.string().max(200).optional(),
         page: z.number().int().positive().default(1),
-        pageSize: z.number().int().positive().max(100).default(20),
+        pageSize: z.number().int().positive().default(AGENT_TOOL_LIMITS.DEFAULT_PAGE_SIZE),
       }),
       execute: async (input, ctx) => {
+        const clampedPageSize = Math.min(input.pageSize, AGENT_TOOL_LIMITS.MAX_RAW_PAGE_SIZE);
         const filter: TransactionFilterInput = {
           ...(input.dateFrom && { dateFrom: input.dateFrom }),
           ...(input.dateTo && { dateTo: input.dateTo }),
@@ -52,13 +55,24 @@ export function createTransactionsTools(transactionsService: TransactionsService
           ...(input.type && { type: input.type }),
           ...(input.search && { search: input.search }),
           page: input.page,
-          pageSize: input.pageSize,
+          pageSize: clampedPageSize,
           sortOrder: "desc",
         };
-        return transactionsService.findAll(ctx.userId, filter, ctx.workspaceId, ctx.memberUserIds);
+        const result = await transactionsService.findAll(
+          ctx.userId,
+          filter,
+          ctx.workspaceId,
+          ctx.memberUserIds,
+        );
+        return {
+          ...result,
+          page: input.page,
+          pageSize: clampedPageSize,
+          wasClamped: input.pageSize > AGENT_TOOL_LIMITS.MAX_RAW_PAGE_SIZE,
+        };
       },
       serialize: (output) => {
-        const { items, total } = output as {
+        const { items, total, page, pageSize, wasClamped } = output as {
           items: {
             id: string;
             date: string;
@@ -69,9 +83,22 @@ export function createTransactionsTools(transactionsService: TransactionsService
             notes?: string | null;
           }[];
           total: number;
+          page: number;
+          pageSize: number;
+          wasClamped?: boolean;
         };
+        const hasMore = page * pageSize < total;
+        const truncated = Boolean(wasClamped || hasMore);
         return {
           total,
+          returned: items.length,
+          page,
+          pageSize,
+          hasMore,
+          truncated,
+          ...(truncated && {
+            notice: `Showing ${items.length} of ${total} matching transactions (page ${page}, pageSize ${pageSize}). Use transactions.summarize for full aggregates or paginate with page=${page + 1}.`,
+          }),
           transactions: items.map((t) => ({
             id: t.id,
             date: t.date,
@@ -99,8 +126,25 @@ export function createTransactionsTools(transactionsService: TransactionsService
         dateTo: flexibleDateSchema.optional(),
         groupBy: z.enum(["category", "type"]).default("category"),
         type: z.nativeEnum(TransactionType).optional(),
+        category: z.string().optional(),
+        account: z.string().optional(),
+        lastN: z.number().int().positive().max(500).optional(),
       }),
       execute: async (input, ctx) => {
+        if (input.lastN) {
+          return summarizeLastNTransactions(transactionsService, {
+            userId: ctx.userId,
+            workspaceId: ctx.workspaceId,
+            memberUserIds: ctx.memberUserIds,
+            dateFrom: input.dateFrom,
+            dateTo: input.dateTo,
+            category: input.category,
+            account: input.account,
+            type: input.type,
+            groupBy: input.groupBy,
+            lastN: input.lastN,
+          });
+        }
         const now = new Date();
         const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
         const endOfMonth = new Date(

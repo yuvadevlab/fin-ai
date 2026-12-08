@@ -59,7 +59,17 @@ export function BulkConfirmationCarousel({
     (sum, { it }) => sum + (parseFloat(it.amount.replace(/[^0-9.-]+/g, "")) || 0),
     0,
   );
-  const displayTotal = pendingCount === items.length ? total : formatINR(pendingSum);
+  const executedSum = items
+    .filter((_, i) => getItemStatus(i) === AgentConfirmationStatus.EXECUTED)
+    .reduce((sum, it) => sum + (parseFloat(it.amount.replace(/[^0-9.-]+/g, "")) || 0), 0);
+  const displayTotal =
+    pendingCount === items.length
+      ? total
+      : isAllResolved
+        ? executedCount > 0
+          ? formatINR(executedSum)
+          : total
+        : formatINR(pendingSum);
   const { isPrivacyMode } = usePrivacyMode();
   const { isReadOnly } = useWorkspace();
   const maskedTotal = isPrivacyMode ? "₹ ••••••" : displayTotal;

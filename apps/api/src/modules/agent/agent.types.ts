@@ -68,7 +68,10 @@ export interface AgentTool {
    * warnings (e.g. "category doesn't exist yet") on the confirm card
    * instead of a hard failure after confirm.
    */
-  validate?(input: unknown, ctx: { userId: string }): Promise<ValidationWarning[]>;
+  validate?(
+    input: unknown,
+    ctx: { userId: string; workspaceId?: string; memberUserIds?: string[] },
+  ): Promise<ValidationWarning[]>;
   /**
    * Pre-propose input resolution. Runs after schema parse + validation but
    * BEFORE the action is proposed and the confirmation card is built. Use this
@@ -77,7 +80,10 @@ export interface AgentTool {
    * card and stored as part of the action input. Return the input unchanged
    * if no resolution is needed.
    */
-  resolveInput?(input: unknown, ctx: { userId: string }): Promise<unknown>;
+  resolveInput?(
+    input: unknown,
+    ctx: { userId: string; workspaceId?: string; memberUserIds?: string[] },
+  ): Promise<unknown>;
   /** Human-readable one-line result summary for the SSE stream. */
   summarize(output: unknown): string;
 }

@@ -9,7 +9,7 @@ import {
   setDefaultAccountId,
 } from "./accounts-preferences.util";
 
-import { resolveWorkspaceMemberIds } from "@/common/utils/workspace.util";
+import { buildWorkspaceScope, resolveWorkspaceMemberIds } from "@/common/utils/workspace.util";
 
 /**
  * Service for managing user accounts (bank accounts, credit cards, wallets).
@@ -48,11 +48,7 @@ export class AccountsService {
       memberUserIds ?? (await resolveWorkspaceMemberIds(this.prisma.client, workspaceId, userId));
     const where: Prisma.AccountWhereInput = {
       isActive: true,
-      ...(workspaceId
-        ? {
-            OR: [{ workspaceId }, { userId: { in: resolvedMemberIds } }],
-          }
-        : { userId }),
+      ...buildWorkspaceScope(userId, workspaceId, resolvedMemberIds),
     };
 
     const [accounts, defaultAccountId] = await Promise.all([
@@ -86,11 +82,7 @@ export class AccountsService {
     const where: Prisma.AccountWhereInput = {
       id,
       isActive: true,
-      ...(workspaceId
-        ? {
-            OR: [{ workspaceId }, { userId: { in: resolvedMemberIds } }],
-          }
-        : { userId }),
+      ...buildWorkspaceScope(userId, workspaceId, resolvedMemberIds),
     };
 
     const account = await this.prisma.client.account.findFirst({ where });

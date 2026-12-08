@@ -200,6 +200,9 @@ export const SEARCH_PARAMS = {
   ERROR: "error",
   AUTH_ERROR: "auth_error",
   SESSION_EXPIRED: "session_expired",
+  SECTION: "section",
+  TAB: "tab",
+  LIMIT: "limit",
 } as const;
 export type SearchParamKey = (typeof SEARCH_PARAMS)[keyof typeof SEARCH_PARAMS];
 

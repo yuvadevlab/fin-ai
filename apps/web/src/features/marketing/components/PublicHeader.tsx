@@ -80,7 +80,7 @@ export function PublicHeader(): React.JSX.Element {
 
           {token ? (
             <Button size="sm" asChild>
-              <Link href={APP_ROUTES.DASHBOARD}>
+              <Link href={APP_ROUTES.DASHBOARD} prefetch={false}>
                 {copy.DASHBOARD_CTA}
                 <ArrowRight className="fn-mkt-btn-arrow" aria-hidden="true" />
               </Link>
@@ -146,7 +146,9 @@ export function PublicHeader(): React.JSX.Element {
 
               {token ? (
                 <Button asChild onClick={() => setMobileOpen(false)}>
-                  <Link href={APP_ROUTES.DASHBOARD}>{copy.DASHBOARD_CTA}</Link>
+                  <Link href={APP_ROUTES.DASHBOARD} prefetch={false}>
+                    {copy.DASHBOARD_CTA}
+                  </Link>
                 </Button>
               ) : (
                 <>
