@@ -49,6 +49,7 @@ export class UsersService {
       const currentPrefs = (user?.preferences as unknown as UserPreferences) || {};
 
       const mergedPrefs: UserPreferences = {
+        ...currentPrefs,
         notifications: {
           ...(currentPrefs.notifications || {}),
           ...(input.preferences.notifications || {}),

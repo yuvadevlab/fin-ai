@@ -77,9 +77,9 @@ export function calculateComponentScores(input: HealthInput): ComponentScore[] {
       input.savingsRate,
       HEALTH_TARGETS.SAVINGS_RATE,
       "%",
-      scoreRatio(input.savingsRate / 100, 0.2),
+      scoreRatio(input.savingsRate, HEALTH_TARGETS.SAVINGS_RATE),
       `${Math.round(input.savingsRate)}% of income is being retained.`,
-      "Automate savings until you reach 20% of income.",
+      `Automate savings until you reach ${HEALTH_TARGETS.SAVINGS_RATE}% of income.`,
       input.monthlyIncome > 0,
     ),
     metric(
@@ -131,6 +131,22 @@ export function calculateComponentScores(input: HealthInput): ComponentScore[] {
         : `Your goals are ${Math.round(input.goalProgress)}% funded on average.`,
       "Set a monthly contribution for your most important goal.",
       input.goalProgress >= 0,
+    ),
+    metric(
+      HEALTH_METRIC_KEYS.INVESTMENT_DIVERSIFICATION,
+      HEALTH_METRIC_LABELS[HEALTH_METRIC_KEYS.INVESTMENT_DIVERSIFICATION],
+      Math.max(0, input.investmentDiversification),
+      HEALTH_TARGETS.INVESTMENT_DIVERSIFICATION_SCORE,
+      "score",
+      scoreRatio(
+        Math.max(0, input.investmentDiversification),
+        HEALTH_TARGETS.INVESTMENT_DIVERSIFICATION_SCORE,
+      ),
+      input.investmentDiversification > 0
+        ? `Portfolio diversification score is ${Math.round(input.investmentDiversification)}/100.`
+        : "No investments are tracked yet.",
+      "Spread investments across equity, debt, and liquid asset classes.",
+      input.investmentDiversification > 0,
     ),
   ];
 }

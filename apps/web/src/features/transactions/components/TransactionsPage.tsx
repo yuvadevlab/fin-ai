@@ -58,8 +58,20 @@ export function TransactionsPage() {
     if (accountId !== "all") filter.account = accountId;
     if (dateRange.startDate) filter.dateFrom = format(dateRange.startDate, "yyyy-MM-dd");
     if (dateRange.endDate) filter.dateTo = format(dateRange.endDate, "yyyy-MM-dd");
+    if (minAmount && !Number.isNaN(Number(minAmount))) filter.minAmount = Number(minAmount);
+    if (maxAmount && !Number.isNaN(Number(maxAmount))) filter.maxAmount = Number(maxAmount);
     return filter;
-  }, [selectedFilter, search, categoryId, accountId, dateRange, page, pageSize]);
+  }, [
+    selectedFilter,
+    search,
+    categoryId,
+    accountId,
+    minAmount,
+    maxAmount,
+    dateRange,
+    page,
+    pageSize,
+  ]);
 
   const { data: response, isLoading } = useTransactions(queryFilter);
   const deleteTransaction = useDeleteTransaction();
@@ -75,19 +87,10 @@ export function TransactionsPage() {
     setAccountId("all");
     setMinAmount("");
     setMaxAmount("");
+    setPage(1);
   }, []);
 
-  const transactionsList = useMemo(() => {
-    const items = response?.items ?? [];
-    if (!minAmount && !maxAmount) return items;
-
-    return items.filter((t) => {
-      const abs = Math.abs(t.amount);
-      if (minAmount && abs < Number(minAmount)) return false;
-      if (maxAmount && abs > Number(maxAmount)) return false;
-      return true;
-    });
-  }, [response?.items, minAmount, maxAmount]);
+  const transactionsList = response?.items ?? [];
 
   const handleDelete = useCallback(
     (id: string) => {
@@ -155,20 +158,39 @@ export function TransactionsPage() {
                 categories={categories}
                 accounts={accounts}
                 categoryId={categoryId}
-                setCategoryId={setCategoryId}
+                setCategoryId={(val) => {
+                  setCategoryId(val);
+                  setPage(1);
+                }}
                 accountId={accountId}
-                setAccountId={setAccountId}
+                setAccountId={(val) => {
+                  setAccountId(val);
+                  setPage(1);
+                }}
                 minAmount={minAmount}
-                setMinAmount={setMinAmount}
+                setMinAmount={(val) => {
+                  setMinAmount(val);
+                  setPage(1);
+                }}
                 maxAmount={maxAmount}
-                setMaxAmount={setMaxAmount}
+                setMaxAmount={(val) => {
+                  setMaxAmount(val);
+                  setPage(1);
+                }}
                 activeFilterCount={activeFilterCount}
                 clearFilters={clearFilters}
               />
             </div>
 
             <div className="fn-toolbar-chips-wrap">
-              <FilterChips options={chips} selected={selectedFilter} onChange={setSelectedFilter} />
+              <FilterChips
+                options={chips}
+                selected={selectedFilter}
+                onChange={(val) => {
+                  setSelectedFilter(val);
+                  setPage(1);
+                }}
+              />
             </div>
           </div>
         </>

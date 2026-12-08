@@ -50,7 +50,37 @@ export function createTransactionCreateTool(
         ctx.userId,
         input,
       );
-      return check.warnings.map((w) => ({ field: w.field, message: w.message }));
+      const warnings = check.warnings.map((w) => ({ field: w.field, message: w.message }));
+      const resolvedDate = resolveAgentTransactionDate({
+        date: input.date,
+        dateExpression: input.dateExpression,
+      }).slice(0, 10);
+      const existing = await transactionsService.findAll(
+        ctx.userId,
+        {
+          dateFrom: resolvedDate,
+          dateTo: resolvedDate,
+          page: 1,
+          pageSize: 20,
+          sortOrder: "desc",
+        },
+        ctx.workspaceId,
+        ctx.memberUserIds,
+      );
+      const isDuplicate = existing.items.some(
+        (tx) =>
+          Math.abs(Math.abs(tx.amount) - Math.abs(input.amount)) < 0.01 &&
+          (!input.notes ||
+            !tx.notes ||
+            tx.notes.trim().toLowerCase() === input.notes.trim().toLowerCase()),
+      );
+      if (isDuplicate) {
+        warnings.push({
+          field: "amount",
+          message: `Possible duplicate: a transaction for ${formatINR(Math.abs(input.amount))} already exists on ${resolvedDate}.`,
+        });
+      }
+      return warnings;
     },
     resolveInput: async (input, ctx) => {
       if (!input.account && !input.accountId) {

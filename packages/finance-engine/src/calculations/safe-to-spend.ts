@@ -25,17 +25,14 @@ export interface SafeToSpendResult {
 
 /**
  * Estimate how much can be safely spent for the rest of the month:
- * liquid balance + month-to-date net cash flow, minus remaining budget
- * commitments and planned goal contributions. Never negative.
+ * current liquid balance (which already reflects posted month-to-date transactions),
+ * minus remaining budget commitments and planned goal contributions. Never negative.
  */
 export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult {
   const goalCommitments = input.goalCommitments ?? 0;
   const netMonthCashFlow = input.monthIncome - input.monthExpenses;
   const budgetCommitments = Math.max(0, input.remainingBudgetCommitments);
-  const safeToSpend = Math.max(
-    0,
-    input.liquidBalance + netMonthCashFlow - budgetCommitments - goalCommitments,
-  );
+  const safeToSpend = Math.max(0, input.liquidBalance - budgetCommitments - goalCommitments);
 
   return {
     safeToSpend,

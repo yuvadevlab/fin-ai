@@ -53,14 +53,44 @@ export function createTransactionBulkCreateTool(
     validate: async (input, ctx) => {
       const allWarnings: { field: string; message: string }[] = [];
       for (let i = 0; i < input.transactions.length; i++) {
+        const item = input.transactions[i];
         const check = await checkTransactionRefs(
           accountsService,
           categoriesService,
           ctx.userId,
-          input.transactions[i],
+          item,
         );
         for (const w of check.warnings) {
           allWarnings.push({ field: `#${i + 1} ${w.field}`, message: w.message });
+        }
+        const resolvedDate = resolveAgentTransactionDate({
+          date: item.date,
+          dateExpression: item.dateExpression,
+        }).slice(0, 10);
+        const existing = await transactionsService.findAll(
+          ctx.userId,
+          {
+            dateFrom: resolvedDate,
+            dateTo: resolvedDate,
+            page: 1,
+            pageSize: 20,
+            sortOrder: "desc",
+          },
+          ctx.workspaceId,
+          ctx.memberUserIds,
+        );
+        const isDuplicate = existing.items.some(
+          (tx) =>
+            Math.abs(Math.abs(tx.amount) - Math.abs(item.amount)) < 0.01 &&
+            (!item.notes ||
+              !tx.notes ||
+              tx.notes.trim().toLowerCase() === item.notes.trim().toLowerCase()),
+        );
+        if (isDuplicate) {
+          allWarnings.push({
+            field: `#${i + 1} amount`,
+            message: `Possible duplicate: ${formatINR(Math.abs(item.amount))} already exists on ${resolvedDate}.`,
+          });
         }
       }
       return allWarnings;

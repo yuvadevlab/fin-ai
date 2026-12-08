@@ -31,8 +31,24 @@ export class TransactionsRepository {
     if (filter.dateFrom || filter.dateTo) {
       const dateFilter: Prisma.DateTimeFilter = {};
       if (filter.dateFrom) dateFilter.gte = new Date(filter.dateFrom);
-      if (filter.dateTo) dateFilter.lte = new Date(filter.dateTo);
+      if (filter.dateTo) {
+        dateFilter.lte = /^\d{4}-\d{2}-\d{2}$/.test(filter.dateTo)
+          ? new Date(`${filter.dateTo}T23:59:59.999Z`)
+          : new Date(filter.dateTo);
+      }
       where.date = dateFilter;
+    }
+    const andFilters: Prisma.TransactionWhereInput[] = [];
+    if (filter.minAmount !== undefined) {
+      andFilters.push({
+        OR: [{ amount: { gte: filter.minAmount } }, { amount: { lte: -filter.minAmount } }],
+      });
+    }
+    if (filter.maxAmount !== undefined) {
+      andFilters.push({ amount: { gte: -filter.maxAmount, lte: filter.maxAmount } });
+    }
+    if (andFilters.length > 0) {
+      where.AND = andFilters;
     }
     return where;
   }

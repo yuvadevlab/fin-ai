@@ -18,7 +18,7 @@ export class DashboardStatsService {
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+    const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
 
     const [accounts, allTxns, lastMonthTxns, goals, investments] = await Promise.all([
       this.repo.getAccountBalances(userIds),
@@ -32,7 +32,11 @@ export class DashboardStatsService {
       txns.map((t) => ({ amount: t.amount, date: t.date.toISOString(), type: t.type as never }));
 
     const currentCashFlow = calculateCashFlow(toEngineFormat(allTxns), 1);
-    const lastMonthCashFlowData = calculateCashFlow(toEngineFormat(lastMonthTxns), 1);
+    const lastMonthCashFlowData = calculateCashFlow(
+      toEngineFormat(lastMonthTxns),
+      1,
+      endOfLastMonth,
+    );
 
     const thisMonth = currentCashFlow[0] ?? { income: 0, expense: 0 };
     const lastMonth = lastMonthCashFlowData[0] ?? { income: 0, expense: 0 };

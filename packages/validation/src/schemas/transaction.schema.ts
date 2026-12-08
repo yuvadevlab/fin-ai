@@ -37,6 +37,8 @@ export const transactionFilterSchema = z.object({
   type: z.enum(["INCOME", "EXPENSE", "TRANSFER", "INVESTMENT", "GOAL"]).optional(),
   dateFrom: z.string().date().optional(),
   dateTo: z.string().date().optional(),
+  minAmount: z.coerce.number().nonnegative().optional(),
+  maxAmount: z.coerce.number().nonnegative().optional(),
   search: z.string().max(200).optional(),
   page: z.coerce.number().int().positive().default(1),
   pageSize: z.coerce.number().int().positive().max(100).default(20),

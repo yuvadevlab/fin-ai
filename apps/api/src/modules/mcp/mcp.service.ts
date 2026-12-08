@@ -8,6 +8,7 @@ import {
   ToolAccessLevel,
   ToolConfirmationType,
 } from "@fin-ai/shared-types";
+import { buildBoundedMcpToolResult, clampMcpArgs } from "./mcp-response.helper";
 import {
   inferToolCategory,
   MCP_DEFAULT_SESSION_TITLE,
@@ -208,7 +209,7 @@ export class McpService {
       };
     }
 
-    const validated = tool.schema.parse(rawArgs);
+    const validated = tool.schema.parse(clampMcpArgs(rawArgs));
     const conversationId = await this.resolveConversationId(ctx.userId, ctx.conversationId);
     const agentCtx: AgentContext = {
       userId: ctx.userId,
@@ -222,14 +223,7 @@ export class McpService {
     const output = await tool.execute(validated, agentCtx);
     const serialized = tool.serialize(output);
     this.logger.info(`[callTool] Executed MCP read tool "${toolName}"`);
-    return {
-      isError: false,
-      content: [{ type: McpContentType.TEXT, text: JSON.stringify(serialized) }],
-      structuredContent:
-        serialized && typeof serialized === "object"
-          ? (serialized as Record<string, unknown>)
-          : { result: serialized },
-    };
+    return buildBoundedMcpToolResult(serialized);
   }
 
   private async resolveConversationId(userId: string, conversationId?: string): Promise<string> {

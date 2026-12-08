@@ -24,8 +24,9 @@ import { type CashFlowDataPoint, TransactionType } from "@fin-ai/shared-types";
 export function calculateCashFlow(
   transactions: { amount: number; date: string; type: TransactionType }[],
   months: number = 6,
+  referenceDate: Date = new Date(),
 ): CashFlowDataPoint[] {
-  const now = new Date();
+  const now = referenceDate;
   const result: CashFlowDataPoint[] = [];
 
   let effectiveMonths = months;
