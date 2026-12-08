@@ -1,11 +1,15 @@
 import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { AgentActionStatus, Prisma } from "@fin-ai/database";
+import { AgentToolName } from "@fin-ai/shared-types";
+import { ZodError } from "zod";
+import { FINAI_ERROR_MESSAGES } from "@/common/constants/error-messages.constants";
 import type { PrismaService } from "@/modules/prisma/prisma.service";
 import type { ToolRegistry } from "./tool-registry";
 import type { AuditService } from "./audit.service";
 import type { Logger } from "@yuva-devlab/logger";
 import type { AgentContext } from "./agent.types";
 import { executeBulkConfirm } from "./bulk-action.helper";
+import { mergeAgentActionInput } from "./action-input.helper";
 
 export async function executeActionConfirm(
   prisma: PrismaService,
@@ -14,13 +18,16 @@ export async function executeActionConfirm(
   logger: Logger,
   actionId: string,
   userId: string,
-  options?: { itemIndex?: number },
+  options?: {
+    itemIndex?: number;
+    editedParams?: Record<string, string | number | boolean>;
+  },
 ) {
   const action = await prisma.client.agentAction.findFirst({
     where: { id: actionId, userId },
   });
   if (!action) {
-    throw new NotFoundException("Agent action not found");
+    throw new NotFoundException(FINAI_ERROR_MESSAGES.AGENT_ACTION_NOT_FOUND);
   }
 
   // Idempotency: re-confirming an executed action returns the original result.
@@ -41,7 +48,10 @@ export async function executeActionConfirm(
     throw new BadRequestException("Action confirmation expired");
   }
 
-  if (action.tool === "transactions.bulkCreate") {
+  if (action.tool === AgentToolName.TRANSACTIONS_BULK_CREATE) {
+    if (options?.editedParams && Object.keys(options.editedParams).length > 0) {
+      throw new BadRequestException(FINAI_ERROR_MESSAGES.AGENT_BULK_EDIT_UNSUPPORTED);
+    }
     return executeBulkConfirm(prisma, registry, auditService, action, userId, options?.itemIndex);
   }
 
@@ -50,7 +60,15 @@ export async function executeActionConfirm(
     throw new BadRequestException(`Unknown tool: ${action.tool}`);
   }
 
-  const parsed = tool.schema.parse(action.input);
+  let parsed: unknown;
+  try {
+    parsed = tool.schema.parse(mergeAgentActionInput(action.input, options?.editedParams));
+  } catch (error) {
+    if (error instanceof ZodError) {
+      throw new BadRequestException(FINAI_ERROR_MESSAGES.AGENT_ACTION_INPUT_INVALID);
+    }
+    throw error;
+  }
   const ctx: AgentContext = {
     userId,
     conversationId: action.conversationId,
@@ -62,6 +80,7 @@ export async function executeActionConfirm(
     const updated = await prisma.client.agentAction.update({
       where: { id: action.id },
       data: {
+        input: parsed as Prisma.InputJsonValue,
         status: AgentActionStatus.EXECUTED,
         result: output as Prisma.InputJsonValue,
         executedAt: new Date(),

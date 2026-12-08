@@ -116,23 +116,6 @@ export function appendConfirmationReducer(
   return copy;
 }
 
-export function updateConfirmationStatusReducer(
-  prev: AgentChatMessage[],
-  actionId: string,
-  status: AgentConfirmationStatus,
-): AgentChatMessage[] {
-  return prev.map((m) =>
-    m.confirmations?.some((c) => c.actionId === actionId)
-      ? {
-          ...m,
-          confirmations: m.confirmations.map((c) =>
-            c.actionId === actionId ? { ...c, status } : c,
-          ),
-        }
-      : m,
-  );
-}
-
 export function updateConfirmationCardReducer(
   prev: AgentChatMessage[],
   actionId: string,

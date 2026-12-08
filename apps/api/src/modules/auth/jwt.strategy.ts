@@ -117,8 +117,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       select: { id: true, email: true, name: true, avatarUrl: true },
     });
 
-    // 2. If not found by ID, look up by normalized email only when email_verified is not false
-    if (!user && payload.email && payload.email_verified !== false) {
+    // 2. If not found by ID, look up by normalized email only when email_verified is strictly true
+    if (!user && payload.email && payload.email_verified === true) {
       const normalizedEmail = payload.email.toLowerCase().trim();
       user = await this.prisma.client.user.findUnique({
         where: { email: normalizedEmail },
@@ -127,7 +127,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     }
 
     // 3. If user still does not exist, provision JIT from DevLab SSO token (require verified email)
-    if (!user && payload.email && payload.email_verified !== false) {
+    if (!user && payload.email && payload.email_verified === true) {
       const normalizedEmail = payload.email.toLowerCase().trim();
       const userName = payload.name?.trim() || normalizedEmail.split("@")[0] || "FinAI User";
 

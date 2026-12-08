@@ -25,12 +25,23 @@ import {
   type AiConversation,
 } from "@/features/ai-advisor";
 import { apiClient } from "@/lib";
+import { buildActionOutcomeSummary } from "../utils/actionOutcomeSummary";
+
+type AdvisorThreadMessage = AgentChatMessageItem & { actionOutcomes?: string[] };
+type AdvisorConfirmationState = AgentConfirmationState & {
+  result?: unknown;
+  outcomeSummary?: string;
+};
 
 /** Maps a persisted or live AgentConfirmationState into FinAI's AgentConfirmation shape. */
 export function toFinAiConfirmation(conf: AgentConfirmationState): AgentConfirmation {
+  const action = conf as AdvisorConfirmationState;
   return {
     actionId: conf.actionId,
     tool: conf.tool,
+    result: action.result,
+    outcomeSummary: action.outcomeSummary,
+    editableParams: conf.editableParams,
     card: {
       type: conf.card.type as never,
       title: conf.card.title,
@@ -45,6 +56,27 @@ export function toFinAiConfirmation(conf: AgentConfirmationState): AgentConfirma
   };
 }
 
+function reconcileToolCalls(message: AdvisorThreadMessage): AdvisorThreadMessage {
+  const toolCalls = [...(message.toolCalls ?? [])];
+  for (const item of message.confirmations ?? []) {
+    const confirmation = item as AdvisorConfirmationState;
+    if (confirmation.state === AgentApprovalState.REQUESTED) continue;
+    for (let index = toolCalls.length - 1; index >= 0; index -= 1) {
+      const toolCall = toolCalls[index];
+      if (toolCall?.name !== confirmation.tool || toolCall.status !== "running") continue;
+      toolCalls[index] = {
+        ...toolCall,
+        status: confirmation.state === AgentApprovalState.ACCEPTED ? "success" : "error",
+        ...(confirmation.result !== undefined
+          ? { result: JSON.stringify(confirmation.result) }
+          : {}),
+      };
+      break;
+    }
+  }
+  return { ...message, toolCalls };
+}
+
 /** Creates the AgentThreadAdapter backed by FinAI conversation and action endpoints. */
 export function createAdvisorThreadAdapter(): AgentThreadAdapter {
   return {
@@ -57,13 +89,15 @@ export function createAdvisorThreadAdapter(): AgentThreadAdapter {
         apiClient.get<AiConversation>(API_ENDPOINTS.AI.CONVERSATION(threadId)),
         fetchConversationActions(threadId).catch(() => []),
       ]);
-      const mapped: AgentChatMessageItem[] = (convo.messages ?? []).map((m) => {
+      const mapped: AdvisorThreadMessage[] = (convo.messages ?? []).map((m) => {
         const meta = m.metadata as
           | {
               usage?: AgentTurnUsage;
               compactions?: AgentCompactionEvent[];
               activities?: AgentActivityPayload[];
               toolCalls?: AgentToolCallState[];
+              actionOutcomes?: string[];
+              runId?: string;
             }
           | null
           | undefined;
@@ -71,6 +105,8 @@ export function createAdvisorThreadAdapter(): AgentThreadAdapter {
           id: m.id,
           role: m.role === MessageRole.USER ? AgentMessageRole.USER : AgentMessageRole.ASSISTANT,
           content: m.content,
+          ...(meta?.runId ? { runId: meta.runId } : {}),
+          ...(meta?.actionOutcomes?.length ? { actionOutcomes: meta.actionOutcomes } : {}),
           ...(meta?.usage ? { usage: meta.usage } : {}),
           ...(meta?.compactions?.length ? { compactions: meta.compactions } : {}),
           ...(meta?.activities?.length ? { activities: meta.activities } : {}),
@@ -85,19 +121,23 @@ export function createAdvisorThreadAdapter(): AgentThreadAdapter {
         const lastAssistantTime = lastAssistant?.createdAt
           ? new Date(lastAssistant.createdAt).getTime()
           : 0;
-        let trailingAssistant: AgentChatMessageItem | null = null;
+        let trailingAssistant: AdvisorThreadMessage | null = null;
 
         actions.forEach((a, idx) => {
-          const conf = {
+          const conf: AdvisorConfirmationState = {
             actionId: a.actionId,
             tool: a.tool,
             card: { type: AgentCardType.CONFIRMATION, title: a.card.title, rows: a.card.rows },
+            result: a.result,
+            outcomeSummary: buildActionOutcomeSummary(a),
             state:
               a.status === AgentConfirmationStatus.EXECUTED
                 ? AgentApprovalState.ACCEPTED
                 : a.status === AgentConfirmationStatus.REJECTED
                   ? AgentApprovalState.REJECTED
-                  : AgentApprovalState.REQUESTED,
+                  : a.status === AgentConfirmationStatus.FAILED
+                    ? AgentApprovalState.REJECTED
+                    : AgentApprovalState.REQUESTED,
           };
           const actionTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
           const belongsToTrailingUserTurn =
@@ -107,7 +147,7 @@ export function createAdvisorThreadAdapter(): AgentThreadAdapter {
 
           if (belongsToTrailingUserTurn) {
             if (!trailingAssistant) {
-              const syntheticTurn: AgentChatMessageItem = {
+              const syntheticTurn: AdvisorThreadMessage = {
                 id: `action-turn-${a.actionId}`,
                 role: AgentMessageRole.ASSISTANT,
                 content: "",
@@ -118,14 +158,24 @@ export function createAdvisorThreadAdapter(): AgentThreadAdapter {
               mapped.push(syntheticTurn);
             }
             trailingAssistant.confirmations = [...(trailingAssistant.confirmations ?? []), conf];
+            trailingAssistant.actionOutcomes = [
+              ...(trailingAssistant.actionOutcomes ?? []),
+              ...(conf.outcomeSummary ? [conf.outcomeSummary] : []),
+            ];
             return;
           }
 
           const targetTurn = assistantTurns[Math.min(idx, assistantTurns.length - 1)]!;
           targetTurn.confirmations = [...(targetTurn.confirmations ?? []), conf];
+          targetTurn.actionOutcomes = [
+            ...(targetTurn.actionOutcomes ?? []),
+            ...(conf.outcomeSummary ? [conf.outcomeSummary] : []),
+          ];
         });
       }
-      return mapped;
+      return mapped.map((message) =>
+        message.role === AgentMessageRole.ASSISTANT ? reconcileToolCalls(message) : message,
+      );
     },
     createThread: async (title: string) => {
       const created = await apiClient.post<AiConversation>(API_ENDPOINTS.AI.CONVERSATIONS, {

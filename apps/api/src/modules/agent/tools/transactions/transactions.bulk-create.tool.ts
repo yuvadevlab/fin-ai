@@ -26,6 +26,7 @@ import { checkTransactionRefs, resolveTransactionRefs } from "../../entity-refer
 import { resolveAgentTransactionDate } from "../../date-expression";
 import { dateLabel } from "./transactions.date-label";
 import { TOOL_MESSAGES } from "../tool-messages.constants";
+import { findPossibleTransactionDuplicate } from "./transactions.duplicate.helper";
 
 export function createTransactionBulkCreateTool(
   transactionsService: TransactionsService,
@@ -53,14 +54,29 @@ export function createTransactionBulkCreateTool(
     validate: async (input, ctx) => {
       const allWarnings: { field: string; message: string }[] = [];
       for (let i = 0; i < input.transactions.length; i++) {
+        const item = input.transactions[i];
         const check = await checkTransactionRefs(
           accountsService,
           categoriesService,
           ctx.userId,
-          input.transactions[i],
+          item,
         );
         for (const w of check.warnings) {
           allWarnings.push({ field: `#${i + 1} ${w.field}`, message: w.message });
+        }
+        const duplicate = await findPossibleTransactionDuplicate({
+          transactionsService,
+          accountsService,
+          userId: ctx.userId,
+          workspaceId: ctx.workspaceId,
+          memberUserIds: ctx.memberUserIds,
+          input: item,
+        });
+        if (duplicate.isDuplicate) {
+          allWarnings.push({
+            field: `#${i + 1} amount`,
+            message: `Possible duplicate: ${formatINR(Math.abs(item.amount))} already exists on ${duplicate.resolvedDate}.`,
+          });
         }
       }
       return allWarnings;
@@ -89,16 +105,20 @@ export function createTransactionBulkCreateTool(
           { autoCreateCategory: true },
         );
         created.push(
-          await transactionsService.create(ctx.userId, {
-            ...refs,
-            amount: item.amount,
-            date: resolveAgentTransactionDate({
-              date: item.date,
-              dateExpression: item.dateExpression,
-            }),
-            notes: item.notes ?? null,
-            type: item.type,
-          }),
+          await transactionsService.create(
+            ctx.userId,
+            {
+              ...refs,
+              amount: item.amount,
+              date: resolveAgentTransactionDate({
+                date: item.date,
+                dateExpression: item.dateExpression,
+              }),
+              notes: item.notes ?? null,
+              type: item.type,
+            },
+            ctx.workspaceId,
+          ),
         );
       }
       return created;

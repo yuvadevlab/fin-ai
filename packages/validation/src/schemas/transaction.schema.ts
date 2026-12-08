@@ -16,7 +16,16 @@ export const createTransactionSchema = z.object({
   amount: z.number().refine((v) => v !== 0, "Amount cannot be zero"),
   date: z.string().date("Invalid date format"),
   notes: z.string().max(500).optional().nullable(),
-  type: z.enum(["INCOME", "EXPENSE", "TRANSFER", "INVESTMENT", "GOAL"]),
+  type: z.enum([
+    "INCOME",
+    "EXPENSE",
+    "TRANSFER",
+    "INVESTMENT",
+    "GOAL",
+    "SELL",
+    "DIVIDEND",
+    "LOAN_REPAYMENT",
+  ]),
 });
 
 export type CreateTransactionInput = z.infer<typeof createTransactionSchema>;
@@ -34,9 +43,22 @@ export type UpdateTransactionInput = z.infer<typeof updateTransactionSchema>;
 export const transactionFilterSchema = z.object({
   category: z.string().optional(),
   account: z.string().optional(),
-  type: z.enum(["INCOME", "EXPENSE", "TRANSFER", "INVESTMENT", "GOAL"]).optional(),
+  type: z
+    .enum([
+      "INCOME",
+      "EXPENSE",
+      "TRANSFER",
+      "INVESTMENT",
+      "GOAL",
+      "SELL",
+      "DIVIDEND",
+      "LOAN_REPAYMENT",
+    ])
+    .optional(),
   dateFrom: z.string().date().optional(),
   dateTo: z.string().date().optional(),
+  minAmount: z.coerce.number().nonnegative().optional(),
+  maxAmount: z.coerce.number().nonnegative().optional(),
   search: z.string().max(200).optional(),
   page: z.coerce.number().int().positive().default(1),
   pageSize: z.coerce.number().int().positive().max(100).default(20),

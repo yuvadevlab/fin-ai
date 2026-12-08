@@ -22,8 +22,11 @@ import {
   setModeReducer,
   updateActivityReducer,
   updateConfirmationCardReducer,
-  updateConfirmationStatusReducer,
 } from "./agentMessageReducers";
+import {
+  updateConfirmationResultReducer,
+  updateConfirmationStatusReducer,
+} from "./agentConfirmationReducers";
 
 /**
  * Owns the agent message list state and exposes immutable updater callbacks.
@@ -66,6 +69,10 @@ export function useAgentMessages() {
     },
     [],
   );
+
+  const updateConfirmationResult = useCallback((actionId: string, result: unknown) => {
+    setMessages((prev) => updateConfirmationResultReducer(prev, actionId, result));
+  }, []);
 
   const updateConfirmationCard = useCallback(
     (actionId: string, card: import("@fin-ai/ai-engine").AgentCard, tool?: string) => {
@@ -121,6 +128,7 @@ export function useAgentMessages() {
       resolveApprovalActivity,
       appendConfirmation,
       updateConfirmationStatus,
+      updateConfirmationResult,
       updateConfirmationCard,
       failStream,
       endStream,
@@ -133,6 +141,7 @@ export function useAgentMessages() {
     resolveApprovalActivity,
     appendConfirmation,
     updateConfirmationStatus,
+    updateConfirmationResult,
     updateConfirmationCard,
     failStream,
     endStream,

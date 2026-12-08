@@ -5,6 +5,7 @@ export const HEALTH_METRIC_KEYS = {
   DEBT_PRESSURE: "debtPressure",
   BUDGET_CONTROL: "budgetControl",
   GOAL_PROGRESS: "goalProgress",
+  INVESTMENT_DIVERSIFICATION: "investmentDiversification",
 } as const;
 
 export type HealthMetricKey = (typeof HEALTH_METRIC_KEYS)[keyof typeof HEALTH_METRIC_KEYS];
@@ -28,7 +29,7 @@ export const HEALTH_DATA_QUALITY = {
 export type HealthDataQuality = (typeof HEALTH_DATA_QUALITY)[keyof typeof HEALTH_DATA_QUALITY];
 
 export type HealthMetricUnit =
-  "INR" | "%" | "months" | "% of income" | "% within limit" | "% funded";
+  "INR" | "%" | "months" | "% of income" | "% within limit" | "% funded" | "score";
 
 export interface HealthMetric {
   key: HealthMetricKey;

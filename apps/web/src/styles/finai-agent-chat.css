@@ -19,9 +19,131 @@
     --dl-chat-accent: var(--primary);
     --dl-chat-accent-fg: var(--primary-foreground);
     --dl-chat-radius: 14px;
-    --dl-chat-content-max-width: 820px;
+    --dl-chat-content-max-width: 760px;
 
     flex: 1;
     min-height: 0;
+  }
+
+  .fn-agent-chat-root .dl-agent-chat__stream {
+    gap: 20px;
+  }
+
+  .fn-agent-chat-root .dl-message__content,
+  .fn-agent-chat-root .dl-agent-chat__plain {
+    font-size: 14px;
+  }
+
+  .fn-agent-chat-root .dl-message--assistant .dl-message__content {
+    line-height: 1.62;
+  }
+
+  .fn-agent-chat-root .dl-prompt-input__textarea {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .fn-agent-chat-root .dl-prompt-input__textarea::placeholder {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .fn-agent-chat-root .dl-message--assistant .dl-message__content table {
+    font-size: 14px;
+  }
+
+  .fn-agent-chat-root .dl-agent-timeline__header {
+    padding-block: 7px;
+  }
+
+  .fn-agent-chat-root .dl-agent-timeline__list {
+    gap: 4px;
+    padding-block: 6px;
+  }
+
+  .fn-agent-chat-root .dl-agent-timeline__active-pill,
+  .fn-agent-chat-root .dl-agent-timeline__tool-tag,
+  .fn-agent-chat-root .dl-agent-timeline__dur,
+  .fn-agent-chat-root .dl-agent-timeline__timestamps {
+    font-size: 12px;
+  }
+
+  .fn-agent-chat-root .dl-tool-call {
+    font-size: 12px;
+  }
+
+  .fn-agent-chat-root .dl-tool-call__name,
+  .fn-agent-chat-root .dl-tool-call__status-badge,
+  .fn-agent-chat-root .dl-tool-call__duration,
+  .fn-agent-chat-root .dl-tool-call__args {
+    font-size: 12px;
+  }
+
+  .fn-agent-chat-root .dl-tool-call__header {
+    min-width: 0;
+  }
+
+  .fn-agent-chat-root .dl-tool-call__title-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .fn-agent-chat-root .dl-tool-call__name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fn-agent-chat-root .dl-tool-call__actions,
+  .fn-agent-chat-root .dl-tool-call__duration,
+  .fn-agent-chat-root .dl-tool-call__status-badge,
+  .fn-agent-chat-root .dl-tool-call__chevron {
+    flex-shrink: 0;
+  }
+
+  .fn-advisor-context-button__label {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    .fn-advisor-context-button__label {
+      display: none;
+    }
+  }
+
+  .fn-confirm-card-editable-params {
+    display: grid;
+    gap: 12px;
+    margin: 16px 0;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .fn-confirm-card-editable-params legend,
+  .fn-confirm-card-editable-param {
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+  }
+
+  .fn-confirm-card-editable-param {
+    display: grid;
+    gap: 6px;
+  }
+
+  .fn-confirm-card-editable-param input:not([type="checkbox"]) {
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 0.6);
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  .fn-confirm-card-editable-param input[type="checkbox"] {
+    accent-color: var(--primary);
+    justify-self: start;
   }
 }

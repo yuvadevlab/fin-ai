@@ -17,6 +17,8 @@ export * from "./workspace.models";
 export * from "./api.types";
 export * from "./query-keys";
 export * from "./endpoints";
+export * from "./http.constants";
+export * from "./limits.constants";
 
 export { HEALTH_DATA_QUALITY, HEALTH_METRIC_KEYS, HEALTH_METRIC_STATUSES } from "./health.types";
 export type {
@@ -28,8 +30,10 @@ export type {
   HealthScore,
 } from "./health.types";
 export {
+  DEFAULT_HEALTH_CONFIG,
   HEALTH_METRIC_LABELS,
   HEALTH_METRIC_WEIGHTS,
   HEALTH_RATINGS,
   HEALTH_TARGETS,
+  type HealthConfig,
 } from "./health.constants";

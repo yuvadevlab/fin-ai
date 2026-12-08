@@ -2,7 +2,13 @@ import "reflect-metadata";
 import { config } from "./config";
 import { Logger, requestLogger, type LoggerConfig, loggerWithConfig } from "@yuva-devlab/logger";
 import { createAppKillSwitchMiddleware, AppStatus } from "@yuva-devlab/auth-server";
-import { DEVLAB_CONFIG } from "@fin-ai/shared-types";
+import {
+  ContentType,
+  DEVLAB_CONFIG,
+  ExternalServiceStatus,
+  FINAI_TIMINGS,
+  HttpHeader,
+} from "@fin-ai/shared-types";
 import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { AppModule } from "./app.module";
@@ -39,11 +45,10 @@ async function bootstrap() {
   // Emergency platform kill-switch interceptor (whitelisting health probes and swagger documentation)
   let lastStatus = AppStatus.ACTIVE;
   let lastCheckTime = 0;
-  const STATUS_CACHE_TTL_MS = 3000;
 
   const killSwitch = createAppKillSwitchMiddleware(async () => {
     const now = Date.now();
-    if (now - lastCheckTime < STATUS_CACHE_TTL_MS) {
+    if (now - lastCheckTime < FINAI_TIMINGS.SERVICE_STATUS_CACHE_TTL_MS) {
       return lastStatus;
     }
     try {
@@ -54,16 +59,16 @@ async function bootstrap() {
       const res = await fetch(
         `${portalBase}/api/v1/platform/apps/${encodeURIComponent(DEVLAB_CONFIG.APP_ID)}/status`,
         {
-          signal: AbortSignal.timeout(1500),
-          headers: { Accept: "application/json" },
+          signal: AbortSignal.timeout(FINAI_TIMINGS.EXTERNAL_HEALTH_PROBE_TIMEOUT_MS),
+          headers: { [HttpHeader.ACCEPT]: ContentType.JSON },
         },
       );
       if (res.ok) {
         const data = (await res.json()) as { status?: string; isActive?: boolean };
         lastStatus =
-          data.status === "INACTIVE" || data.isActive === false
+          data.status === ExternalServiceStatus.INACTIVE || data.isActive === false
             ? AppStatus.INACTIVE
-            : data.status === "MAINTENANCE"
+            : data.status === ExternalServiceStatus.MAINTENANCE
               ? AppStatus.MAINTENANCE
               : AppStatus.ACTIVE;
         lastCheckTime = now;

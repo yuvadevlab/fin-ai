@@ -1,5 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { StorageKey } from "@fin-ai/shared-types";
+import {
+  AuthErrorCode,
+  AuthQueryParamKey,
+  ContentType,
+  HttpHeader,
+  HttpStatusCode,
+  StorageKey,
+} from "@fin-ai/shared-types";
 import { APP_ROUTES } from "./routes";
 import { DEFAULT_API_BASE_URL } from "./app-constants";
 import { isJwtExpired } from "./jwt";
@@ -84,16 +91,19 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
         document.cookie = `${StorageKey.DEVLAB_ACCESS_TOKEN}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
         document.cookie = `${StorageKey.WORKSPACE_ID}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
         if (shouldRedirectToLogin(window.location.pathname)) {
-          window.location.href = `${APP_ROUTES.LOGIN}?error=session_expired`;
+          const loginParams = new URLSearchParams({
+            [AuthQueryParamKey.ERROR]: AuthErrorCode.SESSION_EXPIRED,
+          });
+          window.location.href = `${APP_ROUTES.LOGIN}?${loginParams.toString()}`;
         }
-        throw new ApiError(401, { message: "Session expired" });
+        throw new ApiError(HttpStatusCode.UNAUTHORIZED, { message: "Session expired" });
       }
-      headers.set("Authorization", `Bearer ${token}`);
+      headers.set(HttpHeader.AUTHORIZATION, `Bearer ${token}`);
     }
 
     const activeWorkspaceId = localStorage.getItem(StorageKey.WORKSPACE_ID);
-    if (activeWorkspaceId && !headers.has("X-Workspace-Id")) {
-      headers.set("X-Workspace-Id", activeWorkspaceId);
+    if (activeWorkspaceId && !headers.has(HttpHeader.X_WORKSPACE_ID)) {
+      headers.set(HttpHeader.X_WORKSPACE_ID, activeWorkspaceId);
     }
   }
 
@@ -103,8 +113,8 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   });
 
   let data: any;
-  const contentType = response.headers.get("content-type");
-  if (contentType && contentType.includes("application/json")) {
+  const contentType = response.headers.get(HttpHeader.CONTENT_TYPE_LOWER);
+  if (contentType && contentType.includes(ContentType.JSON)) {
     data = await response.json();
   } else {
     data = await response.text();
@@ -112,7 +122,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 
   if (!response.ok) {
     // If unauthorized, purge all session tokens and cookies, then redirect to login
-    if (response.status === 401 && typeof window !== "undefined") {
+    if (response.status === HttpStatusCode.UNAUTHORIZED && typeof window !== "undefined") {
       localStorage.removeItem(StorageKey.TOKEN);
       localStorage.removeItem(StorageKey.USER);
       localStorage.removeItem(StorageKey.DEVLAB_ACCESS_TOKEN);
@@ -123,7 +133,10 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
       document.cookie = `${StorageKey.DEVLAB_ACCESS_TOKEN}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
       document.cookie = `${StorageKey.WORKSPACE_ID}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
       if (shouldRedirectToLogin(window.location.pathname)) {
-        window.location.href = `${APP_ROUTES.LOGIN}?error=session_expired`;
+        const loginParams = new URLSearchParams({
+          [AuthQueryParamKey.ERROR]: AuthErrorCode.SESSION_EXPIRED,
+        });
+        window.location.href = `${APP_ROUTES.LOGIN}?${loginParams.toString()}`;
       }
     }
     throw new ApiError(response.status, data);

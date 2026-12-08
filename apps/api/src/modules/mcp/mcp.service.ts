@@ -1,6 +1,22 @@
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@yuva-devlab/logger";
-import { ToolAccessLevel, ToolConfirmationType } from "@fin-ai/shared-types";
+import { AgentActionStatus } from "@fin-ai/database";
+import {
+  AgentCardType,
+  McpContentType,
+  McpRiskLevel,
+  ToolAccessLevel,
+  ToolConfirmationType,
+} from "@fin-ai/shared-types";
+import { buildBoundedMcpToolResult, clampMcpArgs } from "./mcp-response.helper";
+import {
+  inferToolCategory,
+  MCP_DEFAULT_SESSION_TITLE,
+  MCP_ERROR_MESSAGES,
+  MCP_PROTOCOL_VERSION,
+  MCP_SERVER_INFO,
+  McpRpcMethod,
+} from "./mcp.constants";
 import { PrismaService } from "@/modules/prisma/prisma.service";
 import { AgentActionService } from "@/modules/agent/action.service";
 import { ToolRegistry } from "@/modules/agent/tool-registry";
@@ -20,35 +36,6 @@ export interface McpJsonRpcRequest {
   id?: string | number | null;
   method: string;
   params?: Record<string, unknown>;
-}
-
-const McpRpcMethod = {
-  INITIALIZE: "initialize",
-  TOOLS_LIST: "tools/list",
-  TOOLS_CALL: "tools/call",
-} as const;
-
-const McpToolCategory = {
-  DATABASE: "database",
-  SEARCH: "search",
-  CALCULATION: "calculation",
-  CUSTOM: "custom",
-} as const;
-
-function inferToolCategory(name: string): string {
-  if (name.includes("search")) return McpToolCategory.SEARCH;
-  if (name.includes("analytics") || name.includes("summary") || name.includes("forecast")) {
-    return McpToolCategory.CALCULATION;
-  }
-  if (
-    name.includes("transaction") ||
-    name.includes("budget") ||
-    name.includes("goal") ||
-    name.includes("account")
-  ) {
-    return McpToolCategory.DATABASE;
-  }
-  return McpToolCategory.CUSTOM;
 }
 
 function buildEditableParams(input: Record<string, unknown>) {
@@ -80,9 +67,9 @@ export class McpService {
 
     if (method === McpRpcMethod.INITIALIZE) {
       return {
-        protocolVersion: "2024-11-05",
+        protocolVersion: MCP_PROTOCOL_VERSION,
         capabilities: { tools: {} },
-        serverInfo: { name: "fin-ai-mcp", version: "1.0.0" },
+        serverInfo: MCP_SERVER_INFO,
       };
     }
 
@@ -120,13 +107,21 @@ export class McpService {
   ) {
     const tool = this.registry.get(toolName);
     if (!tool) {
-      return { isError: true, content: [{ type: "text", text: `Unknown tool: ${toolName}` }] };
+      return {
+        isError: true,
+        content: [
+          {
+            type: McpContentType.TEXT,
+            text: `${MCP_ERROR_MESSAGES.UNKNOWN_TOOL_PREFIX}${toolName}`,
+          },
+        ],
+      };
     }
 
     if (ctx.isReadOnly && tool.access === ToolAccessLevel.WRITE) {
       return {
         isError: true,
-        content: [{ type: "text", text: "Workspace is read-only; write tools are disabled." }],
+        content: [{ type: McpContentType.TEXT, text: MCP_ERROR_MESSAGES.READ_ONLY_WRITE_DISABLED }],
       };
     }
 
@@ -135,26 +130,52 @@ export class McpService {
 
     if (tool.confirmation === ToolConfirmationType.REQUIRED) {
       if (confirmedActionId) {
+        const existingAction = await this.prisma.client.agentAction.findFirst({
+          where: {
+            id: confirmedActionId,
+            userId: ctx.userId,
+            tool: toolName,
+            status: AgentActionStatus.PROPOSED,
+          },
+          select: { id: true },
+        });
+        if (!existingAction) {
+          return {
+            isError: true,
+            content: [
+              { type: McpContentType.TEXT, text: MCP_ERROR_MESSAGES.INVALID_OR_EXPIRED_ACTION },
+            ],
+          };
+        }
         const cleanArgs = { ...rawArgs };
         delete cleanArgs._confirmedActionId;
         const parsed = tool.schema.safeParse(cleanArgs);
         if (parsed.success) {
           await this.prisma.client.agentAction.updateMany({
-            where: { id: confirmedActionId, userId: ctx.userId },
+            where: {
+              id: confirmedActionId,
+              userId: ctx.userId,
+              tool: toolName,
+              status: AgentActionStatus.PROPOSED,
+            },
             data: { input: parsed.data as object },
           });
         }
         const confirmed = await this.actionService.confirm(confirmedActionId, ctx.userId);
         return {
           isError: false,
-          content: [{ type: "text", text: JSON.stringify(confirmed) }],
+          content: [{ type: McpContentType.TEXT, text: JSON.stringify(confirmed) }],
           structuredContent: confirmed as unknown as Record<string, unknown>,
         };
       }
 
       const validated = tool.schema.parse(rawArgs);
       const resolvedInput = tool.resolveInput
-        ? await tool.resolveInput(validated, { userId: ctx.userId })
+        ? await tool.resolveInput(validated, {
+            userId: ctx.userId,
+            workspaceId: ctx.workspaceId,
+            memberUserIds: ctx.memberUserIds,
+          })
         : validated;
       const conversationId = await this.resolveConversationId(ctx.userId, ctx.conversationId);
 
@@ -168,7 +189,7 @@ export class McpService {
 
       const card = tool.describe
         ? tool.describe(resolvedInput)
-        : { type: "confirmation", title: tool.label ?? `Confirm ${toolName}` };
+        : { type: AgentCardType.CONFIRMATION, title: tool.label ?? `Confirm ${toolName}` };
 
       const structuredContent = {
         requiresConfirmation: true,
@@ -176,19 +197,19 @@ export class McpService {
         version: 1,
         summary: card.title,
         expectedOutcome: `Executes ${tool.label ?? toolName} in your FinAI workspace`,
-        riskLevel: "medium",
+        riskLevel: McpRiskLevel.MEDIUM,
         editableParams: buildEditableParams(resolvedInput as Record<string, unknown>),
         card,
       };
 
       return {
         isError: false,
-        content: [{ type: "text", text: JSON.stringify(structuredContent) }],
+        content: [{ type: McpContentType.TEXT, text: JSON.stringify(structuredContent) }],
         structuredContent,
       };
     }
 
-    const validated = tool.schema.parse(rawArgs);
+    const validated = tool.schema.parse(clampMcpArgs(rawArgs));
     const conversationId = await this.resolveConversationId(ctx.userId, ctx.conversationId);
     const agentCtx: AgentContext = {
       userId: ctx.userId,
@@ -202,14 +223,7 @@ export class McpService {
     const output = await tool.execute(validated, agentCtx);
     const serialized = tool.serialize(output);
     this.logger.info(`[callTool] Executed MCP read tool "${toolName}"`);
-    return {
-      isError: false,
-      content: [{ type: "text", text: JSON.stringify(serialized) }],
-      structuredContent:
-        serialized && typeof serialized === "object"
-          ? (serialized as Record<string, unknown>)
-          : { result: serialized },
-    };
+    return buildBoundedMcpToolResult(serialized);
   }
 
   private async resolveConversationId(userId: string, conversationId?: string): Promise<string> {
@@ -224,7 +238,7 @@ export class McpService {
     const created = await this.prisma.client.conversation.create({
       data: {
         userId,
-        title: "AI Advisor Session",
+        title: MCP_DEFAULT_SESSION_TITLE,
       },
       select: { id: true },
     });

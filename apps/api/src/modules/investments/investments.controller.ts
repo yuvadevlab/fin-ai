@@ -71,7 +71,8 @@ export class InvestmentsController {
     @CurrentUser("id") userId: string,
     @CurrentWorkspace("id") workspaceId: string,
     @Param("id") id: string,
-    @Body() body: Partial<CreateInvestmentInput>,
+    @Body(new ZodValidationPipe(createInvestmentSchema.partial()))
+    body: Partial<CreateInvestmentInput>,
   ) {
     this.logger.info(
       `[update] Updating investment ${id.slice(0, 8)} (user: ${userId.slice(0, 8)})`,
@@ -91,6 +92,16 @@ export class InvestmentsController {
       `[updateValue] Updating investment ${id.slice(0, 8)} to ${body.currentValue} (user: ${userId.slice(0, 8)})`,
     );
     return this.investmentsService.updateValue(id, userId, body.currentValue, workspaceId);
+  }
+
+  @Post(":id/sync-nav")
+  @ApiOperation({ summary: "Sync mutual fund NAV from AMFI MFAPI" })
+  syncNav(
+    @CurrentUser("id") userId: string,
+    @CurrentWorkspace("id") workspaceId: string,
+    @Param("id") id: string,
+  ) {
+    return this.investmentsService.syncNav(id, userId, workspaceId);
   }
 
   @Delete(":id")

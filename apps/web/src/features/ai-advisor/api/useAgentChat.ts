@@ -50,6 +50,7 @@ export function useAgentChat(options?: UseAgentChatOptions) {
 
   const { executingActionId, confirmAction, rejectAction } = useAgentActionRunner({
     updateConfirmationStatus: portMethods.updateConfirmationStatus,
+    updateConfirmationResult: portMethods.updateConfirmationResult,
     resolveApprovalActivity: portMethods.resolveApprovalActivity,
   });
 

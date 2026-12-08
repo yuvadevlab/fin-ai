@@ -45,6 +45,8 @@ export interface ValidationWarning {
 
 export interface ValidateContext {
   userId: string;
+  workspaceId?: string;
+  memberUserIds?: string[];
 }
 
 export interface DefineToolInput<T> {

@@ -64,9 +64,10 @@ export const ADVISOR_COPY = {
     EXECUTION_STEPS: "Agent execution steps",
   },
   CONFIRMATION_CAROUSEL: {
-    PREVIOUS: "Previous",
-    NEXT: "Next",
-    A11Y_LABEL: "Transaction cards carousel",
+    A11Y_LABEL: "Transaction review list",
+    HIDE_ITEMS: "Hide items",
+    ITEM_INDEX: (index: number, total: number): string => `Item ${index} of ${total}`,
+    REVIEW_ITEMS: (count: number): string => `Review ${count} item${count === 1 ? "" : "s"}`,
     RECORD_TRANSACTIONS: (count: number): string =>
       count === 1 ? "Record transaction" : `Record ${count} transactions`,
     BATCH_TRANSACTIONS: "Batch transactions",
@@ -91,6 +92,11 @@ export const ADVISOR_COPY = {
   CONFIRMATION: {
     DEPENDENCY_NOTICE: "Confirm the previous action first — this action depends on it.",
     PENDING_NOTICE: "This action has NOT happened yet — confirm to execute.",
+    EDITABLE_PARAMS_LABEL: "Review or edit these values",
+    CONFIRM_EDITED_ACTION: "Confirm with changes",
+    CONFIRM_ACTION: "Confirm",
+    CONFIRMING_ACTION: "Confirming…",
+    CANCEL_ACTION: "Cancel",
   },
   ACTIVITY_CHIP: {
     FINISHED: (tool: string): string => `${tool} finished`,

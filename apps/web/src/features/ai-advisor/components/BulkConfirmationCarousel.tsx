@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Check, ChevronLeft, ChevronRight, Layers, Loader2, X } from "lucide-react";
+import { useId, useState } from "react";
+import { Check, ChevronDown, ChevronUp, Layers, Loader2, X } from "lucide-react";
 import { Button, cn } from "@fin-ai/ui";
 import { formatINR } from "@fin-ai/finance-engine";
 import { usePrivacyMode } from "@/hooks";
@@ -10,7 +10,7 @@ import { AgentConfirmationStatus } from "@fin-ai/shared-types";
 import type { AgentConfirmation } from "../api/agentTypes";
 import { parseBulkRows, type BulkTransactionItem } from "../utils/parseBulkRows";
 import { BulkConfirmationCardItem } from "./BulkConfirmationCardItem";
-import { useCarouselScroll } from "./useCarouselScroll";
+import { getBulkItemStatusResolver } from "./bulk-confirmation-status";
 import { UI_COPY } from "@/lib/ui-copy";
 
 interface BulkConfirmationCarouselProps {
@@ -28,20 +28,14 @@ export function BulkConfirmationCarousel({
   disabled = false,
   isExecuting = false,
 }: BulkConfirmationCarouselProps) {
-  const { card, status, actionId, tool } = confirmation;
+  const { card, actionId, tool } = confirmation;
   const { total, items } = parseBulkRows(card.rows ?? []);
 
+  const reviewListId = useId();
+  const [isReviewExpanded, setIsReviewExpanded] = useState(false);
   const [itemStatuses, setItemStatuses] = useState<Record<number, AgentConfirmationStatus>>({});
 
-  const { scrollRef, scrollState, updateScrollState, handlePrev, handleNext } = useCarouselScroll(
-    items.length,
-  );
-
-  const getItemStatus = (idx: number): AgentConfirmationStatus => {
-    if (status === AgentConfirmationStatus.EXECUTED) return AgentConfirmationStatus.EXECUTED;
-    if (status === AgentConfirmationStatus.REJECTED) return AgentConfirmationStatus.REJECTED;
-    return itemStatuses[idx] ?? AgentConfirmationStatus.PENDING;
-  };
+  const getItemStatus = getBulkItemStatusResolver(confirmation, items, itemStatuses);
 
   const pendingItems = items
     .map((it, i) => ({ it, i }))
@@ -59,7 +53,17 @@ export function BulkConfirmationCarousel({
     (sum, { it }) => sum + (parseFloat(it.amount.replace(/[^0-9.-]+/g, "")) || 0),
     0,
   );
-  const displayTotal = pendingCount === items.length ? total : formatINR(pendingSum);
+  const executedSum = items
+    .filter((_, i) => getItemStatus(i) === AgentConfirmationStatus.EXECUTED)
+    .reduce((sum, it) => sum + (parseFloat(it.amount.replace(/[^0-9.-]+/g, "")) || 0), 0);
+  const displayTotal =
+    pendingCount === items.length
+      ? total
+      : isAllResolved
+        ? executedCount > 0
+          ? formatINR(executedSum)
+          : total
+        : formatINR(pendingSum);
   const { isPrivacyMode } = usePrivacyMode();
   const { isReadOnly } = useWorkspace();
   const maskedTotal = isPrivacyMode ? "₹ ••••••" : displayTotal;
@@ -90,11 +94,6 @@ export function BulkConfirmationCarousel({
     });
   };
 
-  const visibleRangeLabel =
-    scrollState.firstVisible === scrollState.lastVisible
-      ? `${scrollState.firstVisible + 1} of ${items.length}`
-      : `${scrollState.firstVisible + 1}–${scrollState.lastVisible + 1} of ${items.length}`;
-
   return (
     <div className="fn-bulk-confirm-container">
       {/* Header bar */}
@@ -116,35 +115,26 @@ export function BulkConfirmationCarousel({
           </div>
         </div>
 
-        {/* Action buttons & Nav in header */}
+        {/* Review and confirmation actions */}
         <div className="fn-bulk-confirm-header-actions">
-          {scrollState.hasOverflow && (
-            <div className="fn-bulk-confirm-carousel-nav">
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="fn-bulk-confirm-nav-btn"
-                disabled={!scrollState.canScrollLeft}
-                onClick={handlePrev}
-                aria-label={UI_COPY.ADVISOR.CONFIRMATION_CAROUSEL.PREVIOUS}
-              >
-                <ChevronLeft className="fn-icon-md" />
-              </Button>
-              <span className="fn-bulk-confirm-nav-counter">{visibleRangeLabel}</span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="fn-bulk-confirm-nav-btn"
-                disabled={!scrollState.canScrollRight}
-                onClick={handleNext}
-                aria-label={UI_COPY.ADVISOR.CONFIRMATION_CAROUSEL.NEXT}
-              >
-                <ChevronRight className="fn-icon-md" />
-              </Button>
-            </div>
-          )}
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="fn-bulk-confirm-review-btn"
+            aria-expanded={isReviewExpanded}
+            aria-controls={reviewListId}
+            onClick={() => setIsReviewExpanded((expanded) => !expanded)}
+          >
+            {isReviewExpanded ? (
+              <ChevronUp className="fn-icon-sm" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="fn-icon-sm" aria-hidden="true" />
+            )}
+            {isReviewExpanded
+              ? UI_COPY.ADVISOR.CONFIRMATION_CAROUSEL.HIDE_ITEMS
+              : UI_COPY.ADVISOR.CONFIRMATION_CAROUSEL.REVIEW_ITEMS(items.length)}
+          </Button>
 
           {!isAllResolved ? (
             <div className="fn-bulk-confirm-bulk-actions">
@@ -198,14 +188,12 @@ export function BulkConfirmationCarousel({
         </div>
       </div>
 
-      {/* Horizontal Carousel */}
       <div
-        ref={scrollRef}
-        onScroll={updateScrollState}
-        className="fn-bulk-confirm-scroll-track"
-        tabIndex={0}
-        role="region"
+        id={reviewListId}
+        className="fn-bulk-confirm-review-list"
+        role="list"
         aria-label={UI_COPY.ADVISOR.CONFIRMATION_CAROUSEL.A11Y_LABEL}
+        hidden={!isReviewExpanded}
       >
         {items.map((tx: BulkTransactionItem, idx: number) => (
           <BulkConfirmationCardItem

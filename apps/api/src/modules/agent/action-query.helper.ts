@@ -1,5 +1,7 @@
 import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { AgentActionStatus } from "@fin-ai/database";
+import { AgentToolName } from "@fin-ai/shared-types";
+import { FINAI_ERROR_MESSAGES } from "@/common/constants/error-messages.constants";
 import type { PrismaService } from "@/modules/prisma/prisma.service";
 import type { Logger } from "@yuva-devlab/logger";
 import type { AgentCard } from "@fin-ai/ai-engine";
@@ -22,14 +24,14 @@ export async function rejectAgentAction(
   });
   if (!action) {
     logger.warn(`[reject] Action ${actionId.slice(0, 8)} not found for user ${userId.slice(0, 8)}`);
-    throw new NotFoundException("Agent action not found");
+    throw new NotFoundException(FINAI_ERROR_MESSAGES.AGENT_ACTION_NOT_FOUND);
   }
   if (action.status !== AgentActionStatus.PROPOSED) {
     logger.warn(`[reject] Action ${actionId.slice(0, 8)} is ${action.status} — cannot reject`);
     throw new BadRequestException(`Action is ${action.status}`);
   }
 
-  if (action.tool === "transactions.bulkCreate") {
+  if (action.tool === AgentToolName.TRANSACTIONS_BULK_CREATE) {
     return executeBulkReject(prisma, auditService, action, userId, options?.itemIndex);
   }
 

@@ -16,6 +16,7 @@ import {
 import { formatINR } from "@fin-ai/finance-engine";
 import {
   AgentCardType,
+  AGENT_TOOL_LIMITS,
   AgentToolName,
   BudgetStatus,
   ConfirmationRowLabel,
@@ -28,6 +29,7 @@ import { resolveCategoryRef, splitRef } from "../../entity-reference";
 import { resolveBudgetMatch } from "./budgets.resolve";
 import { createBudgetTransferTool } from "./budgets.transfer.tool";
 import { TOOL_MESSAGES } from "../tool-messages.constants";
+import { paginateToolItems } from "../list-pagination.helper";
 
 export function createBudgetsTools(
   budgetsService: BudgetsService,
@@ -40,17 +42,30 @@ export function createBudgetsTools(
       access: ToolAccessLevel.READ,
       confirmation: ToolConfirmationType.NONE,
       label: AGENT_TOOL_LABELS[AgentToolName.BUDGETS_LIST],
-      schema: z.object({}),
-      execute: async (_input, ctx) => {
+      schema: z.object({
+        page: z.number().int().positive().default(1),
+        pageSize: z.number().int().positive().default(AGENT_TOOL_LIMITS.DEFAULT_PAGE_SIZE),
+      }),
+      execute: async (input, ctx) => {
         const budgets = await budgetsService.findAll(
           ctx.userId,
           ctx.workspaceId,
           ctx.memberUserIds,
         );
-        return { budgets };
+        const { items, ...pagination } = paginateToolItems(
+          budgets,
+          input.page,
+          input.pageSize,
+          "budgets",
+        );
+        return {
+          ...pagination,
+          budgets: items,
+          overCount: budgets.filter((budget) => budget.status === BudgetStatus.OVER).length,
+        };
       },
       serialize: (output) => {
-        const { budgets } = output as {
+        const { budgets, total, returned, page, pageSize, hasMore, truncated, notice } = output as {
           budgets: {
             id: string;
             category?: { name: string };
@@ -58,8 +73,23 @@ export function createBudgetsTools(
             spent: number;
             status: string;
           }[];
+          total: number;
+          returned: number;
+          page: number;
+          pageSize: number;
+          hasMore: boolean;
+          truncated: boolean;
+          notice?: string;
+          overCount: number;
         };
         return {
+          total,
+          returned,
+          page,
+          pageSize,
+          hasMore,
+          truncated,
+          ...(notice && { notice }),
           budgets: budgets.map((b) => ({
             id: b.id,
             category: b.category?.name ?? "Category",
@@ -70,11 +100,12 @@ export function createBudgetsTools(
         };
       },
       summarize: (output) => {
-        const { budgets } = output as {
+        const { total, overCount } = output as {
           budgets: { status: string }[];
+          total: number;
+          overCount: number;
         };
-        const over = budgets.filter((b) => b.status === BudgetStatus.OVER).length;
-        return TOOL_MESSAGES.BUDGETS.LISTED(budgets.length, over);
+        return TOOL_MESSAGES.BUDGETS.LISTED(total, overCount);
       },
     }),
     defineTool({

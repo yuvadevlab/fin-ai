@@ -24,6 +24,7 @@ import { checkTransactionRefs, resolveTransactionRefs } from "../../entity-refer
 import { resolveAgentTransactionDate } from "../../date-expression";
 import { dateLabel } from "./transactions.date-label";
 import { TOOL_MESSAGES } from "../tool-messages.constants";
+import { findPossibleTransactionDuplicate } from "./transactions.duplicate.helper";
 
 export function createTransactionCreateTool(
   transactionsService: TransactionsService,
@@ -50,7 +51,22 @@ export function createTransactionCreateTool(
         ctx.userId,
         input,
       );
-      return check.warnings.map((w) => ({ field: w.field, message: w.message }));
+      const warnings = check.warnings.map((w) => ({ field: w.field, message: w.message }));
+      const duplicate = await findPossibleTransactionDuplicate({
+        transactionsService,
+        accountsService,
+        userId: ctx.userId,
+        workspaceId: ctx.workspaceId,
+        memberUserIds: ctx.memberUserIds,
+        input,
+      });
+      if (duplicate.isDuplicate) {
+        warnings.push({
+          field: "amount",
+          message: `Possible duplicate: a transaction for ${formatINR(Math.abs(input.amount))} already exists on ${duplicate.resolvedDate}.`,
+        });
+      }
+      return warnings;
     },
     resolveInput: async (input, ctx) => {
       if (!input.account && !input.accountId) {
@@ -74,16 +90,20 @@ export function createTransactionCreateTool(
         input,
         { autoCreateCategory: true },
       );
-      return transactionsService.create(ctx.userId, {
-        ...refs,
-        amount: input.amount,
-        date: resolveAgentTransactionDate({
-          date: input.date,
-          dateExpression: input.dateExpression,
-        }),
-        notes: input.notes ?? null,
-        type: input.type,
-      });
+      return transactionsService.create(
+        ctx.userId,
+        {
+          ...refs,
+          amount: input.amount,
+          date: resolveAgentTransactionDate({
+            date: input.date,
+            dateExpression: input.dateExpression,
+          }),
+          notes: input.notes ?? null,
+          type: input.type,
+        },
+        ctx.workspaceId,
+      );
     },
     serialize: (output) => {
       const tx = output as {

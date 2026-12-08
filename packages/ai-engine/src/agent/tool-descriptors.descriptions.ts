@@ -38,7 +38,7 @@ export const AGENT_TOOL_DESCRIPTIONS: Record<string, string> = {
     "Export a filtered transaction summary or CSV-formatted records for a given date range, category, account, or transaction type.",
 
   [AgentToolName.ACCOUNTS_LIST]:
-    "List the user's active FinAI accounts with balances, types, and the default account flag. Use this to resolve account names (e.g. 'my HDFC account') to IDs.",
+    "List the user's active FinAI accounts with balances, types, and the default account flag. Use this to resolve account names (e.g. 'my HDFC account') to IDs. Supports page (default 1) and pageSize (default 20, maximum 50); check hasMore and continue with the next page when needed.",
 
   [AgentToolName.ACCOUNTS_GET]:
     "Get details of a single account by ID. Use this to confirm an account exists and check its current balance before recording a transaction against it.",
@@ -59,7 +59,7 @@ export const AGENT_TOOL_DESCRIPTIONS: Record<string, string> = {
     "Set an account as the user's default account for new transactions.",
 
   [AgentToolName.BUDGETS_LIST]:
-    "List the user's budgets with their monthly limits and current spending status (ON_TRACK / NEAR_LIMIT / AT_LIMIT / OVER).",
+    "List the user's budgets with their monthly limits and current spending status (ON_TRACK / NEAR_LIMIT / AT_LIMIT / OVER). Supports page (default 1) and pageSize (default 20, maximum 50); check hasMore and continue with the next page when needed.",
 
   [AgentToolName.BUDGETS_GET]: "Get details for a specific budget by ID or category name.",
 
@@ -76,7 +76,7 @@ export const AGENT_TOOL_DESCRIPTIONS: Record<string, string> = {
     "Composite: move part of one budget's limit to another budget atomically (reduces the source limit, increases the target). Requires confirmation. Resolve both budget IDs with budgets.list first.",
 
   [AgentToolName.CATEGORIES_LIST]:
-    "List the user's spending/income categories with their group and icon. Auto-seeds default categories for new users. Prefer reusing these categories over creating new ones.",
+    "List the user's spending/income categories with their group and icon. Auto-seeds default categories for new users. Prefer reusing these categories over creating new ones. Supports page (default 1) and pageSize (default 20, maximum 50); check hasMore and continue with the next page when needed.",
 
   [AgentToolName.CATEGORIES_RESOLVE]:
     "Resolve a vague category name (e.g. 'food', 'groceries', 'rent') to the user's actual category IDs using fuzzy matching ('groceries' matches 'Groceries & Supermarket'). Use this before creating budgets or re-categorizing transactions when the user refers to a category loosely.",
@@ -96,7 +96,7 @@ export const AGENT_TOOL_DESCRIPTIONS: Record<string, string> = {
     "Get all standard category groups (Income, Fixed Expenses, Variable Expenses, Discretionary, Debt & Repayment, Savings & Investments) and their display order.",
 
   [AgentToolName.GOALS_LIST]:
-    "List the user's savings goals with progress percentage and deadlines.",
+    "List the user's savings goals with progress percentage and deadlines. Supports page (default 1) and pageSize (default 20, maximum 50); check hasMore and continue with the next page when needed.",
 
   [AgentToolName.GOALS_GET]: "Get details for a single financial goal by ID or name.",
 
@@ -143,7 +143,7 @@ export const AGENT_TOOL_DESCRIPTIONS: Record<string, string> = {
     "Calculate the holistic FinAI financial health score (0-100) based on liquidity, debt, savings, and budget discipline.",
 
   [AgentToolName.INVESTMENTS_LIST]:
-    "Get the user's investment portfolio with total portfolio value and per-asset allocation percentages.",
+    "Get the user's investment portfolio with total portfolio value and per-asset allocation percentages. Supports page (default 1) and pageSize (default 20, maximum 50); check hasMore and continue with the next page when needed.",
 
   [AgentToolName.INVESTMENTS_GET]:
     "Get detailed holding information for a single investment by its ID.",
@@ -197,7 +197,7 @@ export const AGENT_TOOL_DESCRIPTIONS: Record<string, string> = {
     "Universal search across transactions, accounts, budgets, goals, and categories matching query keywords.",
 
   [AgentToolName.SEARCH_EVERYTHING]:
-    "Search the user's transactions (by notes, category, or account name), accounts, and goals for a text query. Use this to resolve vague references like 'my HDFC account' or 'the electricity bill'.",
+    "Search the user's transactions (by notes, category, or account name), accounts, and goals for a text query. Use this to resolve vague references like 'my HDFC account' or 'the electricity bill'. Supports page (default 1) and pageSize (default 20, maximum 50) per result type; check hasMore and continue with the next page when needed.",
 
   [AgentToolName.ACTION_PATCH]:
     "Apply a correction to the pending (unconfirmed) action. Use when the user wants to change a field (amount, date, account, category, etc.) of the action currently awaiting confirmation. Only include the fields that should change — all other fields are preserved. The action remains pending after patching; it is NOT executed. Returns an updated confirmation card. If the reference is ambiguous (e.g. 'use SBI' but the user has two SBI accounts), ask for clarification instead of patching.",

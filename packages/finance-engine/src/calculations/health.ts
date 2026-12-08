@@ -1,9 +1,9 @@
 import {
+  DEFAULT_HEALTH_CONFIG,
   HEALTH_METRIC_KEYS,
   HEALTH_METRIC_LABELS,
-  HEALTH_METRIC_WEIGHTS,
   HEALTH_RATINGS,
-  HEALTH_TARGETS,
+  type HealthConfig,
 } from "@fin-ai/shared-types";
 import { debtScore, metric, scoreRatio, type ComponentScore } from "./health-helpers";
 
@@ -49,18 +49,30 @@ export interface HealthInput {
  * Budget/goal metrics use a negative sentinel in the input to mean "none
  * configured" and are likewise marked unavailable.
  */
-export function calculateComponentScores(input: HealthInput): ComponentScore[] {
+export function mergeHealthConfig(override?: Partial<HealthConfig>): HealthConfig {
+  return {
+    weights: { ...DEFAULT_HEALTH_CONFIG.weights, ...(override?.weights ?? {}) },
+    targets: { ...DEFAULT_HEALTH_CONFIG.targets, ...(override?.targets ?? {}) },
+    riskCaps: { ...DEFAULT_HEALTH_CONFIG.riskCaps, ...(override?.riskCaps ?? {}) },
+  };
+}
+
+export function calculateComponentScores(
+  input: HealthInput,
+  configOverride?: Partial<HealthConfig>,
+): ComponentScore[] {
+  const { targets } = mergeHealthConfig(configOverride);
   return [
     metric(
       HEALTH_METRIC_KEYS.FREE_CASH,
       HEALTH_METRIC_LABELS[HEALTH_METRIC_KEYS.FREE_CASH],
       input.monthlyIncome > 0 ? input.monthlyIncome - input.monthlyExpenses : 0,
-      input.monthlyIncome * HEALTH_TARGETS.FREE_CASH_RATE,
+      input.monthlyIncome * targets.freeCashRate,
       "INR",
       input.monthlyIncome > 0
         ? scoreRatio(
             (input.monthlyIncome - input.monthlyExpenses) / input.monthlyIncome,
-            HEALTH_TARGETS.FREE_CASH_RATE,
+            targets.freeCashRate,
           )
         : 0,
       input.monthlyIncome > 0
@@ -75,20 +87,20 @@ export function calculateComponentScores(input: HealthInput): ComponentScore[] {
       HEALTH_METRIC_KEYS.SAVINGS_RATE,
       HEALTH_METRIC_LABELS[HEALTH_METRIC_KEYS.SAVINGS_RATE],
       input.savingsRate,
-      HEALTH_TARGETS.SAVINGS_RATE,
+      targets.savingsRate,
       "%",
-      scoreRatio(input.savingsRate / 100, 0.2),
+      scoreRatio(input.savingsRate, targets.savingsRate),
       `${Math.round(input.savingsRate)}% of income is being retained.`,
-      "Automate savings until you reach 20% of income.",
+      `Automate savings until you reach ${targets.savingsRate}% of income.`,
       input.monthlyIncome > 0,
     ),
     metric(
       HEALTH_METRIC_KEYS.EMERGENCY_RUNWAY,
       HEALTH_METRIC_LABELS[HEALTH_METRIC_KEYS.EMERGENCY_RUNWAY],
       input.emergencyFundMonths,
-      HEALTH_TARGETS.EMERGENCY_RUNWAY_MONTHS,
+      targets.emergencyRunwayMonths,
       "months",
-      scoreRatio(input.emergencyFundMonths, HEALTH_TARGETS.EMERGENCY_RUNWAY_MONTHS),
+      scoreRatio(input.emergencyFundMonths, targets.emergencyRunwayMonths),
       input.emergencyFundMonths > 0
         ? `Your emergency savings cover about ${input.emergencyFundMonths.toFixed(1)} months.`
         : "No emergency savings are tracked.",
@@ -99,7 +111,7 @@ export function calculateComponentScores(input: HealthInput): ComponentScore[] {
       HEALTH_METRIC_KEYS.DEBT_PRESSURE,
       HEALTH_METRIC_LABELS[HEALTH_METRIC_KEYS.DEBT_PRESSURE],
       input.debtToIncomeRatio * 100,
-      HEALTH_TARGETS.DEBT_PRESSURE_RATE,
+      targets.debtPressureRate,
       "% of income",
       debtScore(input.debtToIncomeRatio),
       `Debt uses about ${Math.round(input.debtToIncomeRatio * 100)}% of monthly income.`,
@@ -110,7 +122,7 @@ export function calculateComponentScores(input: HealthInput): ComponentScore[] {
       HEALTH_METRIC_KEYS.BUDGET_CONTROL,
       HEALTH_METRIC_LABELS[HEALTH_METRIC_KEYS.BUDGET_CONTROL],
       input.budgetAdherence < 0 ? 0 : input.budgetAdherence * 100,
-      HEALTH_TARGETS.BUDGET_CONTROL_RATE,
+      targets.budgetControlRate,
       "% within limit",
       input.budgetAdherence < 0 ? 0 : input.budgetAdherence * 100,
       input.budgetAdherence < 0
@@ -123,7 +135,7 @@ export function calculateComponentScores(input: HealthInput): ComponentScore[] {
       HEALTH_METRIC_KEYS.GOAL_PROGRESS,
       HEALTH_METRIC_LABELS[HEALTH_METRIC_KEYS.GOAL_PROGRESS],
       input.goalProgress < 0 ? 0 : input.goalProgress,
-      HEALTH_TARGETS.GOAL_PROGRESS_RATE,
+      targets.goalProgressRate,
       "% funded",
       input.goalProgress < 0 ? 0 : input.goalProgress,
       input.goalProgress < 0
@@ -131,6 +143,22 @@ export function calculateComponentScores(input: HealthInput): ComponentScore[] {
         : `Your goals are ${Math.round(input.goalProgress)}% funded on average.`,
       "Set a monthly contribution for your most important goal.",
       input.goalProgress >= 0,
+    ),
+    metric(
+      HEALTH_METRIC_KEYS.INVESTMENT_DIVERSIFICATION,
+      HEALTH_METRIC_LABELS[HEALTH_METRIC_KEYS.INVESTMENT_DIVERSIFICATION],
+      Math.max(0, input.investmentDiversification),
+      targets.investmentDiversificationScore,
+      "score",
+      scoreRatio(
+        Math.max(0, input.investmentDiversification),
+        targets.investmentDiversificationScore,
+      ),
+      input.investmentDiversification > 0
+        ? `Portfolio diversification score is ${Math.round(input.investmentDiversification)}/100.`
+        : "No investments are tracked yet.",
+      "Spread investments across equity, debt, and liquid asset classes.",
+      input.investmentDiversification > 0,
     ),
   ];
 }
@@ -152,7 +180,10 @@ export function calculateComponentScores(input: HealthInput): ComponentScore[] {
  *   4. Map the final score to a rating band and derive the narrative
  *      strengths/risks from the best/worst available components.
  */
-export function calculateFinancialHealthScore(input: HealthInput): {
+export function calculateFinancialHealthScore(
+  input: HealthInput,
+  configOverride?: Partial<HealthConfig>,
+): {
   score: number;
   metrics: ComponentScore[];
   rating: string;
@@ -161,41 +192,32 @@ export function calculateFinancialHealthScore(input: HealthInput): {
   topRisk: string;
   nextBestAction: string;
 } {
-  const components = calculateComponentScores(input);
+  const { weights, riskCaps } = mergeHealthConfig(configOverride);
+  const components = calculateComponentScores(input, configOverride);
   // Only components backed by real data participate in the average —
   // unavailable ones (e.g. income not tracked) would otherwise read as
   // failures and unfairly depress a new user's score.
   const available = components.filter((component) => component.dataQuality === "complete");
-  const weightTotal = available.reduce(
-    (sum, component) => sum + HEALTH_METRIC_WEIGHTS[component.key],
-    0,
-  );
+  const weightTotal = available.reduce((sum, component) => sum + weights[component.key], 0);
   // Renormalize: dividing by the AVAILABLE weight total keeps the score on
   // the same 0–100 scale no matter how many metrics the user has data for.
   const weightedScore =
     weightTotal === 0
       ? 0
-      : available.reduce(
-          (sum, component) => sum + component.score * HEALTH_METRIC_WEIGHTS[component.key],
-          0,
-        ) / weightTotal;
+      : available.reduce((sum, component) => sum + component.score * weights[component.key], 0) /
+        weightTotal;
   const emergency = components.find(
     (component) => component.key === HEALTH_METRIC_KEYS.EMERGENCY_RUNWAY,
   );
   const debt = components.find((component) => component.key === HEALTH_METRIC_KEYS.DEBT_PRESSURE);
   const freeCash = components.find((component) => component.key === HEALTH_METRIC_KEYS.FREE_CASH);
-  // Hard risk caps (lower = more urgent danger). These override the average:
-  //   < 1 month emergency runway or > 50% debt-to-income → at most 59
-  //     ("Building Stability" unreachable) — the user cannot absorb a shock;
-  //   negative free cash flow → at most 49 ("Needs a Plan") — they are
-  //     literally spending more than they earn this month.
   const riskCap =
-    (emergency?.current ?? 0) < 1
-      ? 59
-      : (debt?.current ?? 0) > 50
-        ? 59
+    (emergency?.current ?? 0) < riskCaps.minEmergencyMonths
+      ? riskCaps.emergencyCapScore
+      : (debt?.current ?? 0) > riskCaps.maxDebtPressureRate
+        ? riskCaps.debtCapScore
         : (freeCash?.current ?? 0) < 0
-          ? 49
+          ? riskCaps.negativeFreeCashCapScore
           : 100;
   const score = Math.round(Math.min(weightedScore, riskCap));
 

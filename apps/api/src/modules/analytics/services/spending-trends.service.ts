@@ -10,6 +10,7 @@ import {
 } from "@fin-ai/finance-engine";
 import { TransactionType, GoalType } from "@fin-ai/database";
 import { AnalyticsRepository } from "../repositories";
+import { HealthConfigService } from "./health-config.service";
 
 /**
  * Handles spending breakdowns, health scores, personalized recommendations,
@@ -18,7 +19,10 @@ import { AnalyticsRepository } from "../repositories";
 @Injectable()
 export class SpendingTrendsService {
   private readonly logger = new Logger(SpendingTrendsService.name);
-  constructor(private repo: AnalyticsRepository) {}
+  constructor(
+    private repo: AnalyticsRepository,
+    private healthConfig: HealthConfigService,
+  ) {}
 
   async getCategoryBreakdown(userId: string, workspaceId?: string, memberUserIds?: string[]) {
     this.logger.info(`[getCategoryBreakdown] Computing breakdown for user ${userId.slice(0, 8)}`);
@@ -92,16 +96,20 @@ export class SpendingTrendsService {
     const totalDebt = accounts.reduce((s, a) => s + (a.balance < 0 ? Math.abs(a.balance) : 0), 0);
     const debtToIncomeRatio = income > 0 ? totalDebt / income : 0;
 
-    return calculateFinancialHealthScore({
-      monthlyIncome: income,
-      monthlyExpenses: expense,
-      savingsRate,
-      budgetAdherence,
-      emergencyFundMonths: Math.max(0, emergencyFundMonths),
-      investmentDiversification,
-      debtToIncomeRatio,
-      goalProgress: Math.min(100, Math.max(-1, goalProgress)),
-    });
+    const healthCfg = await this.healthConfig.getConfig();
+    return calculateFinancialHealthScore(
+      {
+        monthlyIncome: income,
+        monthlyExpenses: expense,
+        savingsRate,
+        budgetAdherence,
+        emergencyFundMonths: Math.max(0, emergencyFundMonths),
+        investmentDiversification,
+        debtToIncomeRatio,
+        goalProgress: Math.min(100, Math.max(-1, goalProgress)),
+      },
+      healthCfg,
+    );
   }
 
   async getRecommendations(userId: string, workspaceId?: string, memberUserIds?: string[]) {
@@ -173,7 +181,7 @@ export class SpendingTrendsService {
     let remainingBudgetCommitments = 0;
     for (const b of budgets) {
       const spent = monthTxns
-        .filter((t) => t.type === TransactionType.EXPENSE)
+        .filter((t) => t.type === TransactionType.EXPENSE && t.categoryId === b.categoryId)
         .reduce((sum, t) => sum + Math.abs(t.amount), 0);
       const remaining = b.limit - spent;
       if (remaining > 0) remainingBudgetCommitments += remaining;

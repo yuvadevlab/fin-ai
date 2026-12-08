@@ -13,6 +13,9 @@ const typeStyles: Record<TransactionType, string> = {
   TRANSFER: "bg-amber-500/10 text-amber-600",
   INVESTMENT: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
   GOAL: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
+  SELL: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+  DIVIDEND: "bg-teal-500/10 text-teal-600 dark:text-teal-400",
+  LOAN_REPAYMENT: "bg-orange-500/10 text-orange-600 dark:text-orange-400",
 };
 
 export function TransactionTypeBadge({ type, className, ...props }: TransactionTypeBadgeProps) {
