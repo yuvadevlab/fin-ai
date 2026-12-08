@@ -1,10 +1,16 @@
-import { Controller, Get, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Put, Query, UseGuards } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { JwtAuthGuard } from "@/common/guards/jwt-auth.guard";
 import { WorkspaceGuard } from "@/common/guards/workspace.guard";
 import { CurrentUser } from "@/common/decorators/current-user.decorator";
 import { CurrentWorkspace } from "@/common/decorators/current-workspace.decorator";
+import { ZodValidationPipe } from "@/common/pipes/zod-validation.pipe";
 import { AnalyticsService } from "@/modules/analytics/analytics.service";
+import {
+  HealthConfigService,
+  updateHealthConfigSchema,
+  type UpdateHealthConfigInput,
+} from "@/modules/analytics/services";
 import { Logger } from "@yuva-devlab/logger";
 
 @ApiTags("Analytics")
@@ -13,7 +19,10 @@ import { Logger } from "@yuva-devlab/logger";
 @Controller("analytics")
 export class AnalyticsController {
   private readonly logger = new Logger(AnalyticsController.name);
-  constructor(private readonly analyticsService: AnalyticsService) {}
+  constructor(
+    private readonly analyticsService: AnalyticsService,
+    private readonly healthConfigService: HealthConfigService,
+  ) {}
 
   @Get("dashboard")
   @ApiOperation({ summary: "Get dashboard KPIs for the current workspace" })
@@ -80,5 +89,19 @@ export class AnalyticsController {
       `[getSavingsTrend] Fetching ${parsed}-month savings trend for workspace ${workspaceId.slice(0, 8)}`,
     );
     return this.analyticsService.getSavingsTrend(userId, parsed, workspaceId, memberUserIds);
+  }
+
+  @Get("health-config")
+  @ApiOperation({ summary: "Get live Financial Health scoring configuration" })
+  getHealthConfig() {
+    return this.healthConfigService.getConfig();
+  }
+
+  @Put("health-config")
+  @ApiOperation({ summary: "Update Financial Health scoring weights, targets, and risk caps" })
+  updateHealthConfig(
+    @Body(new ZodValidationPipe(updateHealthConfigSchema)) body: UpdateHealthConfigInput,
+  ) {
+    return this.healthConfigService.updateConfig(body);
   }
 }

@@ -33,6 +33,7 @@ export const APP_ROUTES = {
   FORGOT_PASSWORD: "/forgot-password",
   RESET_PASSWORD: "/reset-password",
   ADVISOR: "/ai-advisor",
+  LOANS: "/loans",
   ADVISOR_THREAD: (id: string) => `/ai-advisor/${id}`,
   TRANSACTIONS: "/transactions",
   BUDGETS: "/budgets",

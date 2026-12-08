@@ -18,6 +18,7 @@ import { McpModule } from "./modules/mcp/mcp.module";
 import { OptionsModule } from "./modules/options/options.module";
 import { WorkspacesModule } from "./modules/workspaces/workspaces.module";
 import { NotificationsModule } from "./modules/notifications/notifications.module";
+import { LoansModule } from "./modules/loans/loans.module";
 
 import { AppController } from "./app.controller";
 
@@ -77,6 +78,7 @@ import { AppController } from "./app.controller";
     OptionsModule,
     WorkspacesModule,
     NotificationsModule,
+    LoansModule,
   ],
 })
 export class AppModule {}

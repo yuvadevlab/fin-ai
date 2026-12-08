@@ -24,8 +24,48 @@ export const TransactionType = {
   TRANSFER: "TRANSFER",
   INVESTMENT: "INVESTMENT",
   GOAL: "GOAL",
+  SELL: "SELL",
+  DIVIDEND: "DIVIDEND",
+  LOAN_REPAYMENT: "LOAN_REPAYMENT",
 } as const;
 export type TransactionType = (typeof TransactionType)[keyof typeof TransactionType];
+
+export const GoalTrackingMode = {
+  LINKED_ACCOUNTS: "LINKED_ACCOUNTS",
+  LINKED_INVESTMENTS: "LINKED_INVESTMENTS",
+  TRANSACTION_LEDGER: "TRANSACTION_LEDGER",
+  MANUAL: "MANUAL",
+} as const;
+export type GoalTrackingMode = (typeof GoalTrackingMode)[keyof typeof GoalTrackingMode];
+
+export const InvestmentPurpose = {
+  CORE_WEALTH: "CORE_WEALTH",
+  GOAL_LINKED: "GOAL_LINKED",
+  EMERGENCY_LIQUID: "EMERGENCY_LIQUID",
+  PERSONAL_TRADING: "PERSONAL_TRADING",
+} as const;
+export type InvestmentPurpose = (typeof InvestmentPurpose)[keyof typeof InvestmentPurpose];
+
+export const LoanType = {
+  BANK_PERSONAL_LOAN: "BANK_PERSONAL_LOAN",
+  HOME_LOAN: "HOME_LOAN",
+  AUTO_LOAN: "AUTO_LOAN",
+  EDUCATION_LOAN: "EDUCATION_LOAN",
+  CREDIT_CARD_LOAN: "CREDIT_CARD_LOAN",
+  CREDIT_CARD_EMI: "CREDIT_CARD_EMI",
+  GOLD_LOAN: "GOLD_LOAN",
+  BORROWED_INFORMAL: "BORROWED_INFORMAL",
+  LENT_RECEIVABLE: "LENT_RECEIVABLE",
+} as const;
+export type LoanType = (typeof LoanType)[keyof typeof LoanType];
+
+export const RecurringFrequency = {
+  WEEKLY: "WEEKLY",
+  MONTHLY: "MONTHLY",
+  QUARTERLY: "QUARTERLY",
+  YEARLY: "YEARLY",
+} as const;
+export type RecurringFrequency = (typeof RecurringFrequency)[keyof typeof RecurringFrequency];
 
 /**
  * Form-level transaction kind used on client forms and filters.

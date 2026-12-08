@@ -32,20 +32,27 @@ model User {
 }
 
 model Account {
-  id                String        @id @default(uuid())
-  userId            String        @map("user_id")
-  workspaceId       String?       @map("workspace_id")
+  id                String            @id @default(uuid())
+  userId            String            @map("user_id")
+  workspaceId       String?           @map("workspace_id")
   name              String
   type              AccountType
-  balance           Float         @default(0.0)
-  currency          String        @default("INR")
-  isActive          Boolean       @default(true) @map("is_active")
-  createdAt         DateTime      @default(now()) @map("created_at")
-  updatedAt         DateTime      @updatedAt @map("updated_at")
-  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  workspace         Workspace?    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  transactions      Transaction[] @relation("SourceAccount")
-  transfersReceived Transaction[] @relation("DestinationAccount")
+  balance           Float             @default(0.0)
+  currency          String            @default("INR")
+  isActive          Boolean           @default(true) @map("is_active")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace         Workspace?        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  creditLimit       Float?            @map("credit_limit")
+  billingCycleDay   Int?              @map("billing_cycle_day")
+  dueDate           Int?              @map("due_date")
+  statementBalance  Float?            @map("statement_balance")
+  transactions      Transaction[]     @relation("SourceAccount")
+  transfersReceived Transaction[]     @relation("DestinationAccount")
+  goalLinks         GoalAccountLink[]
+  loansPaidFrom     Loan[]            @relation("LoanPaymentAccount")
+  loansOnCard       Loan[]            @relation("LoanCardAccount")
 
   @@index([userId])
   @@index([workspaceId])
@@ -134,19 +141,22 @@ model Budget {
 }
 
 model Goal {
-  id            String        @id @default(uuid())
-  userId        String        @map("user_id")
-  workspaceId   String?       @map("workspace_id")
-  name          String
-  targetAmount  Float         @map("target_amount")
-  currentAmount Float         @default(0.0) @map("current_amount")
-  deadline      DateTime?
-  type          GoalType      @default(PERSONAL)
-  createdAt     DateTime      @default(now()) @map("created_at")
-  updatedAt     DateTime      @updatedAt @map("updated_at")
-  transactions  Transaction[]
-  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  workspace     Workspace?    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  id              String               @id @default(uuid())
+  userId          String               @map("user_id")
+  workspaceId     String?              @map("workspace_id")
+  name            String
+  targetAmount    Float                @map("target_amount")
+  currentAmount   Float                @default(0.0) @map("current_amount")
+  deadline        DateTime?
+  type            GoalType             @default(PERSONAL)
+  trackingMode    GoalTrackingMode     @default(MANUAL) @map("tracking_mode")
+  createdAt       DateTime             @default(now()) @map("created_at")
+  updatedAt       DateTime             @updatedAt @map("updated_at")
+  transactions    Transaction[]
+  accountLinks    GoalAccountLink[]
+  investmentLinks GoalInvestmentLink[]
+  user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace       Workspace?           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([workspaceId])
@@ -154,18 +164,23 @@ model Goal {
 }
 
 model Investment {
-  id             String        @id @default(uuid())
-  userId         String        @map("user_id")
-  workspaceId    String?       @map("workspace_id")
+  id             String               @id @default(uuid())
+  userId         String               @map("user_id")
+  workspaceId    String?              @map("workspace_id")
   name           String
-  assetClass     AssetClass    @map("asset_class")
-  currentValue   Float         @map("current_value")
-  investedAmount Float         @map("invested_amount")
-  createdAt      DateTime      @default(now()) @map("created_at")
-  updatedAt      DateTime      @updatedAt @map("updated_at")
+  assetClass     AssetClass           @map("asset_class")
+  purpose        InvestmentPurpose    @default(CORE_WEALTH)
+  units          Float?
+  schemeCode     String?              @map("scheme_code")
+  lastSyncedAt   DateTime?            @map("last_synced_at")
+  currentValue   Float                @map("current_value")
+  investedAmount Float                @map("invested_amount")
+  createdAt      DateTime             @default(now()) @map("created_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
   transactions   Transaction[]
-  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  workspace      Workspace?    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  goalLinks      GoalInvestmentLink[]
+  user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace      Workspace?           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([workspaceId])
@@ -378,6 +393,156 @@ enum TransactionType {
   TRANSFER
   INVESTMENT
   GOAL
+  SELL
+  DIVIDEND
+  LOAN_REPAYMENT
+}
+
+enum GoalTrackingMode {
+  LINKED_ACCOUNTS
+  LINKED_INVESTMENTS
+  TRANSACTION_LEDGER
+  MANUAL
+}
+
+enum InvestmentPurpose {
+  CORE_WEALTH
+  GOAL_LINKED
+  EMERGENCY_LIQUID
+  PERSONAL_TRADING
+}
+
+enum LoanType {
+  BANK_PERSONAL_LOAN
+  HOME_LOAN
+  AUTO_LOAN
+  EDUCATION_LOAN
+  CREDIT_CARD_LOAN
+  CREDIT_CARD_EMI
+  GOLD_LOAN
+  BORROWED_INFORMAL
+  LENT_RECEIVABLE
+}
+
+enum RecurringFrequency {
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+model GoalAccountLink {
+  id            String   @id @default(uuid())
+  goalId        String   @map("goal_id")
+  accountId     String   @map("account_id")
+  allocationPct Float    @default(100) @map("allocation_pct")
+  createdAt     DateTime @default(now()) @map("created_at")
+  goal          Goal     @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  account       Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([goalId, accountId])
+  @@map("goal_account_links")
+}
+
+model GoalInvestmentLink {
+  id            String     @id @default(uuid())
+  goalId        String     @map("goal_id")
+  investmentId  String     @map("investment_id")
+  allocationPct Float      @default(100) @map("allocation_pct")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  goal          Goal       @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  investment    Investment @relation(fields: [investmentId], references: [id], onDelete: Cascade)
+
+  @@unique([goalId, investmentId])
+  @@map("goal_investment_links")
+}
+
+model Loan {
+  id                     String        @id @default(uuid())
+  userId                 String        @map("user_id")
+  workspaceId            String?       @map("workspace_id")
+  name                   String
+  lender                 String?
+  type                   LoanType
+  principalAmount        Float         @map("principal_amount")
+  outstandingBalance     Float         @map("outstanding_balance")
+  interestRateAnnual     Float         @map("interest_rate_annual")
+  tenureMonths           Int           @map("tenure_months")
+  emiAmount              Float         @map("emi_amount")
+  startDate              DateTime      @map("start_date")
+  dueDayOfMonth          Int?          @map("due_day_of_month")
+  linkedPaymentAccountId String?       @map("linked_payment_account_id")
+  linkedCardAccountId    String?       @map("linked_card_account_id")
+  isActive               Boolean       @default(true) @map("is_active")
+  createdAt              DateTime      @default(now()) @map("created_at")
+  updatedAt              DateTime      @updatedAt @map("updated_at")
+  linkedPaymentAccount   Account?      @relation("LoanPaymentAccount", fields: [linkedPaymentAccountId], references: [id], onDelete: SetNull)
+  linkedCardAccount      Account?      @relation("LoanCardAccount", fields: [linkedCardAccountId], references: [id], onDelete: SetNull)
+  payments               LoanPayment[]
+
+  @@index([userId])
+  @@index([workspaceId])
+  @@map("loans")
+}
+
+model LoanPayment {
+  id                 String   @id @default(uuid())
+  loanId             String   @map("loan_id")
+  userId             String   @map("user_id")
+  workspaceId        String?  @map("workspace_id")
+  amount             Float
+  principalComponent Float    @map("principal_component")
+  interestComponent  Float    @map("interest_component")
+  paymentDate        DateTime @map("payment_date")
+  notes              String?
+  createdAt          DateTime @default(now()) @map("created_at")
+  loan               Loan     @relation(fields: [loanId], references: [id], onDelete: Cascade)
+
+  @@index([loanId])
+  @@index([userId])
+  @@map("loan_payments")
+}
+
+model RecurringBill {
+  id          String             @id @default(uuid())
+  userId      String             @map("user_id")
+  workspaceId String?            @map("workspace_id")
+  name        String
+  amount      Float
+  frequency   RecurringFrequency @default(MONTHLY)
+  nextDueDate DateTime           @map("next_due_date")
+  accountId   String?            @map("account_id")
+  categoryId  String?            @map("category_id")
+  isActive    Boolean            @default(true) @map("is_active")
+  createdAt   DateTime           @default(now()) @map("created_at")
+  updatedAt   DateTime           @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@index([workspaceId])
+  @@map("recurring_bills")
+}
+
+model NetWorthSnapshot {
+  id               String   @id @default(uuid())
+  userId           String   @map("user_id")
+  workspaceId      String?  @map("workspace_id")
+  date             DateTime @default(now())
+  assetsTotal      Float    @map("assets_total")
+  liabilitiesTotal Float    @map("liabilities_total")
+  netWorth         Float    @map("net_worth")
+
+  @@index([userId, date])
+  @@index([workspaceId, date])
+  @@map("net_worth_snapshots")
+}
+
+model SystemConfig {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("system_configs")
 }
 
 enum AssetClass {
