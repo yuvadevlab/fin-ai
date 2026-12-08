@@ -159,6 +159,31 @@ export class ConversationService {
       data: { updatedAt: new Date() },
     });
 
+    const turnId = typeof metadata?.turnId === "string" ? metadata.turnId : undefined;
+    if (role === "assistant" && turnId) {
+      const existing = await this.prisma.client.message.findFirst({
+        where: {
+          conversationId,
+          role: MessageRole.ASSISTANT,
+          metadata: { path: ["turnId"], equals: turnId },
+        },
+        orderBy: { createdAt: "desc" },
+      });
+      if (existing) {
+        const updated = await this.prisma.client.message.update({
+          where: { id: existing.id },
+          data: {
+            content,
+            ...(metadata ? { metadata: metadata as Prisma.InputJsonValue } : {}),
+          },
+        });
+        this.logger.info(
+          `[addMessage] Updated assistant message ${updated.id.slice(0, 8)} in convo ${conversationId.slice(0, 8)} (${content.length} chars)`,
+        );
+        return updated;
+      }
+    }
+
     // Create the message row with mapped database enum role and optional telemetry metadata
     const message = await this.prisma.client.message.create({
       data: {

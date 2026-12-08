@@ -4,6 +4,7 @@
  * @module @fin-ai/web/features/ai-advisor/components/advisor-thread-adapter
  */
 
+import type { AgentActivityPayload } from "@yuva-devlab/agent-protocol";
 import { AgentCardType } from "@yuva-devlab/agent-protocol";
 import {
   AgentApprovalState,
@@ -13,6 +14,7 @@ import {
   type AgentConfirmationState,
   type AgentPersistedMessageMetadata,
   type AgentThreadAdapter,
+  type AgentToolCallState,
   type AgentTurnUsage,
 } from "@yuva-devlab/agent-ui";
 import { AgentConfirmationStatus, API_ENDPOINTS, MessageRole } from "@fin-ai/shared-types";
@@ -57,13 +59,22 @@ export function createAdvisorThreadAdapter(): AgentThreadAdapter {
       ]);
       const mapped: AgentChatMessageItem[] = (convo.messages ?? []).map((m) => {
         const meta = m.metadata as
-          { usage?: AgentTurnUsage; compactions?: AgentCompactionEvent[] } | null | undefined;
+          | {
+              usage?: AgentTurnUsage;
+              compactions?: AgentCompactionEvent[];
+              activities?: AgentActivityPayload[];
+              toolCalls?: AgentToolCallState[];
+            }
+          | null
+          | undefined;
         return {
           id: m.id,
           role: m.role === MessageRole.USER ? AgentMessageRole.USER : AgentMessageRole.ASSISTANT,
           content: m.content,
           ...(meta?.usage ? { usage: meta.usage } : {}),
           ...(meta?.compactions?.length ? { compactions: meta.compactions } : {}),
+          ...(meta?.activities?.length ? { activities: meta.activities } : {}),
+          ...(meta?.toolCalls?.length ? { toolCalls: meta.toolCalls } : {}),
           createdAt: m.createdAt,
         };
       });
