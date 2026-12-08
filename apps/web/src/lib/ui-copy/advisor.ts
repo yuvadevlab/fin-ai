@@ -64,9 +64,10 @@ export const ADVISOR_COPY = {
     EXECUTION_STEPS: "Agent execution steps",
   },
   CONFIRMATION_CAROUSEL: {
-    PREVIOUS: "Previous",
-    NEXT: "Next",
-    A11Y_LABEL: "Transaction cards carousel",
+    A11Y_LABEL: "Transaction review list",
+    HIDE_ITEMS: "Hide items",
+    ITEM_INDEX: (index: number, total: number): string => `Item ${index} of ${total}`,
+    REVIEW_ITEMS: (count: number): string => `Review ${count} item${count === 1 ? "" : "s"}`,
     RECORD_TRANSACTIONS: (count: number): string =>
       count === 1 ? "Record transaction" : `Record ${count} transactions`,
     BATCH_TRANSACTIONS: "Batch transactions",

@@ -17,23 +17,23 @@ export interface BulkConfirmationCardItemProps {
 const TYPE_STYLES: Record<string, { badge: string; modifier: string }> = {
   [TransactionType.INCOME]: {
     badge: "fn-confirm-card-type-badge--income",
-    modifier: "fn-bulk-card--income",
+    modifier: "fn-bulk-review-row--income",
   },
   [TransactionType.EXPENSE]: {
     badge: "fn-confirm-card-type-badge--expense",
-    modifier: "fn-bulk-card--expense",
+    modifier: "fn-bulk-review-row--expense",
   },
   [TransactionType.TRANSFER]: {
     badge: "fn-confirm-card-type-badge--transfer",
-    modifier: "fn-bulk-card--transfer",
+    modifier: "fn-bulk-review-row--transfer",
   },
   [TransactionType.INVESTMENT]: {
     badge: "fn-confirm-card-type-badge--investment",
-    modifier: "fn-bulk-card--investment",
+    modifier: "fn-bulk-review-row--investment",
   },
   [TransactionType.GOAL]: {
     badge: "fn-confirm-card-type-badge--goal",
-    modifier: "fn-bulk-card--goal",
+    modifier: "fn-bulk-review-row--goal",
   },
 };
 
@@ -51,56 +51,57 @@ export function BulkConfirmationCardItem({
   return (
     <div
       data-card-index={index}
+      role="listitem"
       className={cn(
-        "fn-bulk-card",
+        "fn-bulk-review-row",
         typeStyle.modifier,
-        itemStatus === AgentConfirmationStatus.REJECTED && "fn-bulk-card--rejected",
-        itemStatus === AgentConfirmationStatus.EXECUTED && "fn-bulk-card--executed",
+        itemStatus === AgentConfirmationStatus.REJECTED && "fn-bulk-review-row--rejected",
+        itemStatus === AgentConfirmationStatus.EXECUTED && "fn-bulk-review-row--executed",
       )}
     >
-      <div className="fn-bulk-card-header">
-        <span className="fn-bulk-card-index">
-          #{index + 1} of {totalCount}
+      <div className="fn-bulk-review-row-header">
+        <span className="fn-bulk-review-row-index">
+          {UI_COPY.ADVISOR.CONFIRMATION_CAROUSEL.ITEM_INDEX(index + 1, totalCount)}
         </span>
-        <span className={cn("fn-bulk-card-badge", typeStyle.badge)}>{item.type}</span>
+        <span className={cn("fn-bulk-review-row-badge", typeStyle.badge)}>{item.type}</span>
       </div>
 
-      <div className="fn-bulk-card-amount-wrap">
-        <p className="fn-bulk-card-amount">{maskAmount(item.amount)}</p>
+      <div className="fn-bulk-review-row-amount-wrap">
+        <p className="fn-bulk-review-row-amount">{maskAmount(item.amount)}</p>
       </div>
 
-      <div className="fn-bulk-card-meta-list">
-        <div className="fn-bulk-card-meta-row">
-          <Tag className="fn-bulk-card-meta-icon" />
-          <span className="fn-bulk-card-category-pill">{item.category}</span>
+      <div className="fn-bulk-review-row-meta-list">
+        <div className="fn-bulk-review-row-meta">
+          <Tag className="fn-bulk-review-row-meta-icon" />
+          <span className="fn-bulk-review-row-category">{item.category}</span>
         </div>
-        <div className="fn-bulk-card-meta-row">
-          <CreditCard className="fn-bulk-card-meta-icon" />
-          <span className="fn-bulk-card-meta-text">{mask(item.account)}</span>
+        <div className="fn-bulk-review-row-meta">
+          <CreditCard className="fn-bulk-review-row-meta-icon" />
+          <span className="fn-bulk-review-row-meta-text">{mask(item.account)}</span>
         </div>
-        <div className="fn-bulk-card-meta-row">
-          <Calendar className="fn-bulk-card-meta-icon" />
-          <span className="fn-bulk-card-meta-text">{item.date}</span>
+        <div className="fn-bulk-review-row-meta">
+          <Calendar className="fn-bulk-review-row-meta-icon" />
+          <span className="fn-bulk-review-row-meta-text">{item.date}</span>
         </div>
         {item.notes && (
-          <div className="fn-bulk-card-meta-row">
-            <FileText className="fn-bulk-card-meta-icon" />
-            <span className="fn-bulk-card-meta-text">"{item.notes}"</span>
+          <div className="fn-bulk-review-row-meta">
+            <FileText className="fn-bulk-review-row-meta-icon" />
+            <span className="fn-bulk-review-row-meta-text">"{item.notes}"</span>
           </div>
         )}
       </div>
 
       {/* Status badge — only shown for resolved items */}
       {itemStatus !== AgentConfirmationStatus.PENDING && (
-        <div className="fn-bulk-card-footer">
+        <div className="fn-bulk-review-row-footer">
           {itemStatus === AgentConfirmationStatus.EXECUTED ? (
-            <span className="fn-bulk-card-status--executed">
-              <Check className="fn-bulk-card-status-icon" />{" "}
+            <span className="fn-bulk-review-row-status--executed">
+              <Check className="fn-bulk-review-row-status-icon" />{" "}
               {UI_COPY.ADVISOR.CONFIRMATION_STATUS.RECORDED}
             </span>
           ) : (
-            <span className="fn-bulk-card-status--rejected">
-              <X className="fn-bulk-card-status-icon" />{" "}
+            <span className="fn-bulk-review-row-status--rejected">
+              <X className="fn-bulk-review-row-status-icon" />{" "}
               {UI_COPY.ADVISOR.CONFIRMATION_STATUS.CANCELLED}
             </span>
           )}

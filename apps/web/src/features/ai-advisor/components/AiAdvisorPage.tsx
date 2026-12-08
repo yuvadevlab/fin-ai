@@ -176,6 +176,7 @@ export function AiAdvisorPage() {
           transport={transport}
           threadAdapter={threadAdapter}
           layout={AgentChatLayout.EMBEDDED}
+          defaultSidebarOpen={false}
           features={ADVISOR_FEATURES}
           showSidebar
           showTraceInspector
@@ -200,9 +201,15 @@ export function AiAdvisorPage() {
                   type="button"
                   size="sm"
                   variant="outline"
+                  className="fn-advisor-context-button"
+                  aria-label={UI_COPY.ADVISOR.HEADER.CONTEXT_BUTTON}
+                  title={UI_COPY.ADVISOR.HEADER.CONTEXT_BUTTON}
                   onClick={() => setContextOpen(true)}
                 >
-                  <PanelRight size={14} /> {UI_COPY.ADVISOR.HEADER.CONTEXT_BUTTON}
+                  <PanelRight size={14} />
+                  <span className="fn-advisor-context-button__label">
+                    {UI_COPY.ADVISOR.HEADER.CONTEXT_BUTTON}
+                  </span>
                 </Button>
                 <AdvisorMobileContextSheet
                   open={contextOpen}
