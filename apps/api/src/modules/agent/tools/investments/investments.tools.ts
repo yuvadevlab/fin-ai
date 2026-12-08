@@ -5,6 +5,7 @@ import { createInvestmentSchema, updateInvestmentValueSchema } from "@fin-ai/val
 import { formatINR } from "@fin-ai/finance-engine";
 import {
   AgentCardType,
+  AGENT_TOOL_LIMITS,
   AgentToolName,
   ConfirmationRowLabel,
   ToolAccessLevel,
@@ -12,6 +13,7 @@ import {
   ToolInvalidationTag,
 } from "@fin-ai/shared-types";
 import { AGENT_TOOL_DESCRIPTIONS, AGENT_TOOL_LABELS, AGENT_TOOL_TITLES } from "@fin-ai/ai-engine";
+import { paginateToolItems } from "../list-pagination.helper";
 
 const INVALIDATES_INVESTMENT_WRITES = [
   ToolInvalidationTag.INVESTMENTS,
@@ -31,11 +33,26 @@ export function createInvestmentsTools(investmentsService: InvestmentsService) {
       access: ToolAccessLevel.READ,
       confirmation: ToolConfirmationType.NONE,
       label: AGENT_TOOL_LABELS[AgentToolName.INVESTMENTS_LIST],
-      schema: z.object({}),
-      execute: async (_input, ctx) =>
-        investmentsService.findAll(ctx.userId, ctx.workspaceId, ctx.memberUserIds),
+      schema: z.object({
+        page: z.number().int().positive().default(1),
+        pageSize: z.number().int().positive().default(AGENT_TOOL_LIMITS.DEFAULT_PAGE_SIZE),
+      }),
+      execute: async (input, ctx) => {
+        const result = await investmentsService.findAll(
+          ctx.userId,
+          ctx.workspaceId,
+          ctx.memberUserIds,
+        );
+        const { items, ...pagination } = paginateToolItems(
+          result.investments,
+          input.page,
+          input.pageSize,
+          "investments",
+        );
+        return { ...pagination, investments: items, totalValue: result.totalValue };
+      },
       serialize: (output) => {
-        const { investments, totalValue } = output as {
+        const { investments, totalValue, ...pagination } = output as {
           investments: {
             id: string;
             name: string;
@@ -44,8 +61,16 @@ export function createInvestmentsTools(investmentsService: InvestmentsService) {
             allocation: number;
           }[];
           totalValue: number;
+          total: number;
+          returned: number;
+          page: number;
+          pageSize: number;
+          hasMore: boolean;
+          truncated: boolean;
+          notice?: string;
         };
         return {
+          ...pagination,
           totalValue,
           investments: investments.map((i) => ({
             id: i.id,
@@ -57,11 +82,11 @@ export function createInvestmentsTools(investmentsService: InvestmentsService) {
         };
       },
       summarize: (output) => {
-        const { totalValue, investments } = output as {
+        const { totalValue, total } = output as {
           totalValue: number;
-          investments: { name: string }[];
+          total: number;
         };
-        return `Portfolio value ${formatINR(totalValue)} across ${investments.length} holding(s)`;
+        return `Portfolio value ${formatINR(totalValue)} across ${total} holding(s)`;
       },
     }),
     defineTool({

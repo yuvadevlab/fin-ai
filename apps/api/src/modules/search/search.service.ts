@@ -34,6 +34,17 @@ export interface SearchResults {
     targetAmount: number;
     currentAmount: number;
   }[];
+  totals?: {
+    transactions: number;
+    accounts: number;
+    goals: number;
+  };
+}
+
+/** Per-entity pagination used by the agent search tool. */
+export interface SearchPagination {
+  page: number;
+  pageSize: number;
 }
 
 @Injectable()
@@ -46,57 +57,85 @@ export class SearchService {
     q: string,
     workspaceId?: string,
     memberUserIds?: string[],
+    pagination?: SearchPagination,
   ): Promise<SearchResults> {
     this.logger.info(
       `[search] Searching for user ${userId.slice(0, 8)}, query: "${q?.slice(0, 50)}"`,
     );
     if (!q || q.trim().length < 2) {
       this.logger.info("[search] Query too short (< 2 chars) — returning empty results");
-      return { transactions: [], accounts: [], goals: [] };
+      return {
+        transactions: [],
+        accounts: [],
+        goals: [],
+        ...(pagination && { totals: { transactions: 0, accounts: 0, goals: 0 } }),
+      };
     }
 
     const query = q.trim();
     const scope = buildWorkspaceScope(userId, workspaceId, memberUserIds);
 
-    const [transactions, accounts, goals] = await Promise.all([
+    const transactionWhere = {
+      ...scope,
+      OR: [
+        { notes: { contains: query, mode: Prisma.QueryMode.insensitive } },
+        { category: { name: { contains: query, mode: Prisma.QueryMode.insensitive } } },
+        { account: { name: { contains: query, mode: Prisma.QueryMode.insensitive } } },
+      ],
+    };
+    const accountWhere = {
+      ...scope,
+      isActive: true,
+      name: { contains: query, mode: Prisma.QueryMode.insensitive },
+    };
+    const goalWhere = {
+      ...scope,
+      name: { contains: query, mode: Prisma.QueryMode.insensitive },
+    };
+    const pageArgs = pagination
+      ? {
+          skip: (pagination.page - 1) * pagination.pageSize,
+          take: pagination.pageSize,
+        }
+      : undefined;
+
+    const [transactions, accounts, goals, totals] = await Promise.all([
       // Search transactions by notes, category name, or account name
       this.prisma.client.transaction.findMany({
-        where: {
-          ...scope,
-          OR: [
-            { notes: { contains: query, mode: Prisma.QueryMode.insensitive } },
-            { category: { name: { contains: query, mode: Prisma.QueryMode.insensitive } } },
-            { account: { name: { contains: query, mode: Prisma.QueryMode.insensitive } } },
-          ],
-        },
+        where: transactionWhere,
         include: {
           category: { select: { name: true } },
           account: { select: { name: true } },
         },
-        orderBy: { date: "desc" },
-        take: FINAI_LIMITS.SEARCH_TRANSACTIONS_LIMIT_COUNT,
+        orderBy: [{ date: "desc" }, { id: "asc" }],
+        skip: pageArgs?.skip ?? 0,
+        take: pageArgs?.take ?? FINAI_LIMITS.SEARCH_TRANSACTIONS_LIMIT_COUNT,
       }),
 
       // Search accounts by name
       this.prisma.client.account.findMany({
-        where: {
-          ...scope,
-          isActive: true,
-          name: { contains: query, mode: Prisma.QueryMode.insensitive },
-        },
+        where: accountWhere,
         select: { id: true, name: true, type: true, balance: true },
-        take: FINAI_LIMITS.SEARCH_ACCOUNTS_LIMIT_COUNT,
+        orderBy: { name: "asc" },
+        skip: pageArgs?.skip ?? 0,
+        take: pageArgs?.take ?? FINAI_LIMITS.SEARCH_ACCOUNTS_LIMIT_COUNT,
       }),
 
       // Search goals by name
       this.prisma.client.goal.findMany({
-        where: {
-          ...scope,
-          name: { contains: query, mode: Prisma.QueryMode.insensitive },
-        },
+        where: goalWhere,
         select: { id: true, name: true, targetAmount: true, currentAmount: true },
-        take: FINAI_LIMITS.SEARCH_GOALS_LIMIT_COUNT,
+        orderBy: { name: "asc" },
+        skip: pageArgs?.skip ?? 0,
+        take: pageArgs?.take ?? FINAI_LIMITS.SEARCH_GOALS_LIMIT_COUNT,
       }),
+      pagination
+        ? Promise.all([
+            this.prisma.client.transaction.count({ where: transactionWhere }),
+            this.prisma.client.account.count({ where: accountWhere }),
+            this.prisma.client.goal.count({ where: goalWhere }),
+          ])
+        : Promise.resolve(undefined),
     ]);
 
     this.logger.info(
@@ -114,6 +153,13 @@ export class SearchService {
       })),
       accounts,
       goals,
+      ...(totals && {
+        totals: {
+          transactions: totals[0],
+          accounts: totals[1],
+          goals: totals[2],
+        },
+      }),
     };
   }
 }

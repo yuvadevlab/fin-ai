@@ -174,6 +174,10 @@ export const STUDIO_ENDPOINTS = {
     CANCEL: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/cancel`,
     REDIRECT: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/redirect`,
     FEEDBACK: (runId: string) => `/api/v1/gateway/runs/${encodeURIComponent(runId)}/feedback`,
+    CONFIRM_ACTION: (runId: string, actionId: string) =>
+      `/api/v1/gateway/runs/${encodeURIComponent(runId)}/actions/${encodeURIComponent(actionId)}/confirm`,
+    REJECT_ACTION: (runId: string, actionId: string) =>
+      `/api/v1/gateway/runs/${encodeURIComponent(runId)}/actions/${encodeURIComponent(actionId)}/reject`,
   },
   APPS: {
     STARTER_PROMPTS: (appSlug: string, profileSlug: string) =>

@@ -5,6 +5,7 @@ import { createGoalSchema, updateGoalSchema, contributeAmountSchema } from "@fin
 import { formatINR } from "@fin-ai/finance-engine";
 import {
   AgentCardType,
+  AGENT_TOOL_LIMITS,
   AgentToolName,
   ConfirmationRowLabel,
   ToolAccessLevel,
@@ -12,6 +13,7 @@ import {
   ToolInvalidationTag,
 } from "@fin-ai/shared-types";
 import { AGENT_TOOL_DESCRIPTIONS, AGENT_TOOL_LABELS, AGENT_TOOL_TITLES } from "@fin-ai/ai-engine";
+import { paginateToolItems } from "../list-pagination.helper";
 
 const INVALIDATES_GOAL_WRITES = [
   ToolInvalidationTag.GOALS,
@@ -33,13 +35,29 @@ export function createGoalsTools(goalsService: GoalsService) {
       access: ToolAccessLevel.READ,
       confirmation: ToolConfirmationType.NONE,
       label: AGENT_TOOL_LABELS[AgentToolName.GOALS_LIST],
-      schema: z.object({}),
-      execute: async (_input, ctx) => {
+      schema: z.object({
+        page: z.number().int().positive().default(1),
+        pageSize: z.number().int().positive().default(AGENT_TOOL_LIMITS.DEFAULT_PAGE_SIZE),
+      }),
+      execute: async (input, ctx) => {
         const goals = await goalsService.findAll(ctx.userId, ctx.workspaceId, ctx.memberUserIds);
-        return { goals };
+        const { items, ...pagination } = paginateToolItems(
+          goals,
+          input.page,
+          input.pageSize,
+          "goals",
+        );
+        return { ...pagination, goals: items };
       },
       serialize: (output) => {
-        const { goals } = output as {
+        const { goals, total, returned, page, pageSize, hasMore, truncated, notice } = output as {
+          total: number;
+          returned: number;
+          page: number;
+          pageSize: number;
+          hasMore: boolean;
+          truncated: boolean;
+          notice?: string;
           goals: {
             id: string;
             name: string;
@@ -51,6 +69,13 @@ export function createGoalsTools(goalsService: GoalsService) {
           }[];
         };
         return {
+          total,
+          returned,
+          page,
+          pageSize,
+          hasMore,
+          truncated,
+          ...(notice && { notice }),
           goals: goals.map((g) => ({
             id: g.id,
             name: g.name,
@@ -63,9 +88,12 @@ export function createGoalsTools(goalsService: GoalsService) {
         };
       },
       summarize: (output) => {
-        const { goals } = output as { goals: { targetAmount: number }[] };
+        const { goals, total } = output as {
+          goals: { targetAmount: number }[];
+          total: number;
+        };
         const totalTarget = goals.reduce((s, g) => s + g.targetAmount, 0);
-        return `Retrieved ${goals.length} goal(s), total target ${formatINR(totalTarget)}`;
+        return `Retrieved ${total} goal(s), page target ${formatINR(totalTarget)}`;
       },
     }),
     defineTool({

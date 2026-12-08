@@ -4,6 +4,7 @@ import type { CategoriesService } from "@/modules/categories/categories.service"
 import type { Category } from "@fin-ai/shared-types";
 import {
   AgentCardType,
+  AGENT_TOOL_LIMITS,
   AgentToolName,
   ConfirmationRowLabel,
   ToolAccessLevel,
@@ -14,6 +15,7 @@ import { AGENT_TOOL_DESCRIPTIONS, AGENT_TOOL_LABELS, AGENT_TOOL_TITLES } from "@
 import { createCategorySchema, updateCategorySchema } from "@fin-ai/validation";
 import { scoreEntityMatch } from "../../entity-reference";
 import { TOOL_MESSAGES } from "../tool-messages.constants";
+import { paginateToolItems } from "../list-pagination.helper";
 
 const INVALIDATES_CATEGORY_WRITES = [
   ToolInvalidationTag.CATEGORIES,
@@ -36,18 +38,27 @@ export function createCategoriesTools(categoriesService: CategoriesService) {
       access: ToolAccessLevel.READ,
       confirmation: ToolConfirmationType.NONE,
       label: AGENT_TOOL_LABELS[AgentToolName.CATEGORIES_LIST],
-      schema: z.object({}),
-      execute: async (_input, ctx) => {
+      schema: z.object({
+        page: z.number().int().positive().default(1),
+        pageSize: z.number().int().positive().default(AGENT_TOOL_LIMITS.DEFAULT_PAGE_SIZE),
+      }),
+      execute: async (input, ctx) => {
         const categories = await categoriesService.getCategories(
           ctx.userId,
           ctx.workspaceId,
           ctx.memberUserIds,
         );
-        return { categories };
+        const { items, ...pagination } = paginateToolItems(
+          categories,
+          input.page,
+          input.pageSize,
+          "categories",
+        );
+        return { ...pagination, categories: items };
       },
       summarize: (output) => {
-        const { categories } = output as { categories: Category[] };
-        return `Retrieved ${categories.length} categor(y/ies)`;
+        const { total } = output as { total: number };
+        return `Retrieved ${total} categor(y/ies)`;
       },
     }),
     defineTool({

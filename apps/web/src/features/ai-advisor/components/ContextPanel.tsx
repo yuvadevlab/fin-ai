@@ -24,6 +24,8 @@ export interface ContextPanelProps {
   onQuickAction: (message: string) => void;
   /** True while the agent run's SSE stream is open */
   isStreaming?: boolean;
+  /** Disables quick actions when the chat transport is unavailable. */
+  quickActionsDisabled?: boolean;
   /** Current run status label while streaming */
   streamingLabel?: string;
   /** The first pending confirmation, if an action awaits approval */
@@ -42,6 +44,7 @@ export interface ContextPanelProps {
 export function ContextPanel({
   onQuickAction,
   isStreaming = false,
+  quickActionsDisabled = false,
   streamingLabel,
   pendingConfirmation,
   lastRunActivities,
@@ -61,7 +64,11 @@ export function ContextPanel({
       {/* Quick actions section */}
       <section aria-label={UI_COPY.ADVISOR.CONTEXT.QUICK_ACTIONS_TITLE}>
         <SectionTitle>{UI_COPY.ADVISOR.CONTEXT.QUICK_ACTIONS_TITLE}</SectionTitle>
-        <QuickActions onSelect={onQuickAction} className="fn-advisor-context-quick" />
+        <QuickActions
+          onSelect={onQuickAction}
+          disabled={isStreaming || quickActionsDisabled}
+          className="fn-advisor-context-quick"
+        />
       </section>
 
       {/* Adaptive: live agent streaming indicator */}

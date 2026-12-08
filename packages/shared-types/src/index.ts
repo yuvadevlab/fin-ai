@@ -30,8 +30,10 @@ export type {
   HealthScore,
 } from "./health.types";
 export {
+  DEFAULT_HEALTH_CONFIG,
   HEALTH_METRIC_LABELS,
   HEALTH_METRIC_WEIGHTS,
   HEALTH_RATINGS,
   HEALTH_TARGETS,
+  type HealthConfig,
 } from "./health.constants";

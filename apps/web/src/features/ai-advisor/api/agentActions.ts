@@ -15,15 +15,18 @@ export interface AgentActionResponse {
   rejected?: boolean;
   itemIndex?: number;
   allCompleted?: boolean;
+  action?: { status?: AgentConfirmationStatus; result?: unknown };
 }
 
 /** Confirm (execute) a proposed agent action. Idempotent server-side. */
 export function confirmAgentAction(
   actionId: string,
+  editedParams?: Record<string, string | number | boolean>,
   itemIndex?: number,
 ): Promise<AgentActionResponse> {
   return apiClient.post<AgentActionResponse>(API_ENDPOINTS.AGENT.CONFIRM_ACTION(actionId), {
-    itemIndex,
+    ...(editedParams ? { editedParams } : {}),
+    ...(itemIndex !== undefined ? { itemIndex } : {}),
   });
 }
 
@@ -31,11 +34,18 @@ export function confirmAgentAction(
 export function rejectAgentAction(
   actionId: string,
   itemIndex?: number,
-): Promise<{ rejected?: boolean; itemIndex?: number; allCompleted?: boolean }> {
-  return apiClient.post<{ rejected?: boolean; itemIndex?: number; allCompleted?: boolean }>(
-    API_ENDPOINTS.AGENT.REJECT_ACTION(actionId),
-    { itemIndex },
-  );
+): Promise<{
+  rejected?: boolean;
+  itemIndex?: number;
+  allCompleted?: boolean;
+  action?: { status?: AgentConfirmationStatus; result?: unknown };
+}> {
+  return apiClient.post<{
+    rejected?: boolean;
+    itemIndex?: number;
+    allCompleted?: boolean;
+    action?: { status?: AgentConfirmationStatus; result?: unknown };
+  }>(API_ENDPOINTS.AGENT.REJECT_ACTION(actionId), { itemIndex });
 }
 
 /** Fetch all actions (any status) for a conversation, with pre-built cards. */

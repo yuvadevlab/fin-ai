@@ -1,26 +1,27 @@
 "use client";
 
+import { useState } from "react";
 import { Check, Loader2, ShieldAlert, X } from "lucide-react";
 import { Button, cn } from "@fin-ai/ui";
 import { usePrivacyMode } from "@/hooks";
 import { useWorkspace } from "@/providers";
 import type { AgentConfirmation } from "../api/agentTypes";
-import {
-  AgentCardType,
-  AgentConfirmationStatus,
-  AgentToolName,
-  ConfirmationRowLabel,
-} from "@fin-ai/shared-types";
+import { AgentCardType, AgentConfirmationStatus, AgentToolName } from "@fin-ai/shared-types";
 import { partitionRows } from "../utils/partitionRows";
 import { formatConfirmationLabel } from "../utils/confirmationDisplay";
 import { getTransactionTypeAccent, STATUS_META } from "../utils/confirmationCardStyles";
 import { BulkConfirmationCarousel } from "./BulkConfirmationCarousel";
 import { ConfirmationEffectPreview } from "./ConfirmationEffectPreview";
 import { UI_COPY } from "@/lib/ui-copy";
+import type { AgentEditableParam } from "@yuva-devlab/agent-protocol";
 
 interface RichConfirmationCardProps {
   confirmation: AgentConfirmation;
-  onConfirm: (actionId: string, tool: string) => void;
+  onConfirm: (
+    actionId: string,
+    tool: string,
+    editedParams?: Record<string, string | number | boolean>,
+  ) => void;
   onReject: (actionId: string, itemIndex?: number) => void;
   disabled?: boolean;
   isExecuting?: boolean;
@@ -37,26 +38,23 @@ export function RichConfirmationCard({
   disabled = false,
   isExecuting = false,
 }: RichConfirmationCardProps) {
+  const [editedParams, setEditedParams] = useState<Record<string, string | number | boolean>>(() =>
+    Object.fromEntries(
+      (confirmation.editableParams ?? []).map((param) => [param.key, param.value]),
+    ),
+  );
   const { isPrivacyMode } = usePrivacyMode();
   const { isReadOnly } = useWorkspace();
 
-  const isTransactionConfirmation =
+  const isBulkConfirmation =
     confirmation.card.type === AgentCardType.BULK_CONFIRMATION ||
-    confirmation.tool === AgentToolName.TRANSACTIONS_BULK_CREATE ||
-    confirmation.tool === AgentToolName.TRANSACTIONS_CREATE ||
-    confirmation.card.rows?.some(
-      ([k]) =>
-        k === ConfirmationRowLabel.BULK_COUNT ||
-        k === "__bulk_count__" ||
-        k.toLowerCase() === "amount" ||
-        k === ConfirmationRowLabel.AMOUNT,
-    );
+    confirmation.tool === AgentToolName.TRANSACTIONS_BULK_CREATE;
 
-  if (isTransactionConfirmation) {
+  if (isBulkConfirmation) {
     return (
       <BulkConfirmationCarousel
         confirmation={confirmation}
-        onConfirm={onConfirm}
+        onConfirm={(actionId, tool) => onConfirm(actionId, tool)}
         onReject={onReject}
         disabled={disabled}
         isExecuting={isExecuting}
@@ -108,6 +106,14 @@ export function RichConfirmationCard({
 
       <ConfirmationEffectPreview effectRows={effectRows} maskValue={maskValue} />
 
+      {pending && confirmation.editableParams && confirmation.editableParams.length > 0 && (
+        <EditableConfirmationParams
+          params={confirmation.editableParams}
+          values={editedParams}
+          onChange={setEditedParams}
+        />
+      )}
+
       {/* Detail rows */}
       {detailRows.length > 0 && (
         <div className="fn-confirm-card-details">
@@ -148,17 +154,25 @@ export function RichConfirmationCard({
               size="sm"
               className="fn-confirm-btn"
               disabled={disabled || isExecuting || isReadOnly}
-              onClick={() => onConfirm(confirmation.actionId, confirmation.tool)}
+              onClick={() =>
+                onConfirm(
+                  confirmation.actionId,
+                  confirmation.tool,
+                  confirmation.editableParams?.length ? editedParams : undefined,
+                )
+              }
             >
               {isExecuting ? (
                 <>
                   <Loader2 className="fn-icon-sm fn-icon-spin" />
-                  Confirming…
+                  {UI_COPY.ADVISOR.CONFIRMATION.CONFIRMING_ACTION}
                 </>
               ) : (
                 <>
                   <Check className="fn-icon-sm" />
-                  Confirm
+                  {confirmation.editableParams?.length
+                    ? UI_COPY.ADVISOR.CONFIRMATION.CONFIRM_EDITED_ACTION
+                    : UI_COPY.ADVISOR.CONFIRMATION.CONFIRM_ACTION}
                 </>
               )}
             </Button>
@@ -170,11 +184,54 @@ export function RichConfirmationCard({
               onClick={() => onReject(confirmation.actionId)}
             >
               <X className="fn-icon-sm" />
-              Cancel
+              {UI_COPY.ADVISOR.CONFIRMATION.CANCEL_ACTION}
             </Button>
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+function EditableConfirmationParams({
+  params,
+  values,
+  onChange,
+}: {
+  params: AgentEditableParam[];
+  values: Record<string, string | number | boolean>;
+  onChange: (values: Record<string, string | number | boolean>) => void;
+}) {
+  return (
+    <fieldset className="fn-confirm-card-editable-params">
+      <legend>{UI_COPY.ADVISOR.CONFIRMATION.EDITABLE_PARAMS_LABEL}</legend>
+      {params.map((param) => (
+        <label key={param.key} className="fn-confirm-card-editable-param">
+          <span>{param.label}</span>
+          {param.type === "boolean" ? (
+            <input
+              type="checkbox"
+              checked={Boolean(values[param.key])}
+              onChange={(event) => onChange({ ...values, [param.key]: event.target.checked })}
+            />
+          ) : (
+            <input
+              type={param.type === "number" ? "number" : "text"}
+              value={String(values[param.key] ?? "")}
+              required={param.required}
+              onChange={(event) =>
+                onChange({
+                  ...values,
+                  [param.key]:
+                    param.type === "number" && event.target.value !== ""
+                      ? Number(event.target.value)
+                      : event.target.value,
+                })
+              }
+            />
+          )}
+        </label>
+      ))}
+    </fieldset>
   );
 }

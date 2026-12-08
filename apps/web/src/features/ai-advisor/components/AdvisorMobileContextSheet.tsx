@@ -10,6 +10,7 @@ export interface AdvisorMobileContextSheetProps {
   onOpenChange: (open: boolean) => void;
   onQuickAction: (message: string) => Promise<void>;
   isStreaming: boolean;
+  quickActionsDisabled?: boolean;
   streamingLabel: string;
   pendingConfirmation: AgentConfirmation | null;
   lastRunActivities?: AgentActivity[];
@@ -20,6 +21,7 @@ export function AdvisorMobileContextSheet({
   onOpenChange,
   onQuickAction,
   isStreaming,
+  quickActionsDisabled,
   streamingLabel,
   pendingConfirmation,
   lastRunActivities,
@@ -35,6 +37,7 @@ export function AdvisorMobileContextSheet({
           <ContextPanel
             onQuickAction={onQuickAction}
             isStreaming={isStreaming}
+            quickActionsDisabled={quickActionsDisabled}
             streamingLabel={streamingLabel}
             pendingConfirmation={pendingConfirmation}
             lastRunActivities={lastRunActivities}

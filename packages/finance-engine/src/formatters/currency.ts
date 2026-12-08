@@ -13,17 +13,33 @@
  * Matches the reference UI's `inr()` function.
  */
 export function formatINR(value: number): string {
+  return formatMoney(value, "INR");
+}
+
+/**
+ * Formats a monetary value according to ISO currency code (`en-IN` for INR,
+ * `Intl.NumberFormat` otherwise).
+ */
+export function formatMoney(value: number, currency = "INR"): string {
   const sign = value < 0 ? "-" : "";
   const abs = Math.abs(value);
   const showDecimals = Number(abs.toFixed(2)) % 1 !== 0;
-  return (
-    sign +
-    "₹" +
-    abs.toLocaleString("en-IN", {
-      minimumFractionDigits: showDecimals ? 2 : 0,
-      maximumFractionDigits: 2,
-    })
-  );
+  if (currency.toUpperCase() === "INR") {
+    return (
+      sign +
+      "₹" +
+      abs.toLocaleString("en-IN", {
+        minimumFractionDigits: showDecimals ? 2 : 0,
+        maximumFractionDigits: 2,
+      })
+    );
+  }
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: currency.toUpperCase(),
+    minimumFractionDigits: showDecimals ? 2 : 0,
+    maximumFractionDigits: 2,
+  }).format(value);
 }
 
 /**

@@ -4,6 +4,7 @@ import type { AccountsService } from "@/modules/accounts/accounts.service";
 import type { Account } from "@fin-ai/shared-types";
 import {
   AgentCardType,
+  AGENT_TOOL_LIMITS,
   AgentToolName,
   ConfirmationRowLabel,
   ToolAccessLevel,
@@ -14,6 +15,7 @@ import { AGENT_TOOL_DESCRIPTIONS, AGENT_TOOL_LABELS, AGENT_TOOL_TITLES } from "@
 import { createAccountSchema, updateAccountSchema } from "@fin-ai/validation";
 import { formatINR } from "@fin-ai/finance-engine";
 import { TOOL_MESSAGES } from "../tool-messages.constants";
+import { paginateToolItems } from "../list-pagination.helper";
 
 /**
  * Read + write tools over the existing AccountsService.
@@ -31,18 +33,27 @@ export function createAccountsTools(accountsService: AccountsService) {
       access: ToolAccessLevel.READ,
       confirmation: ToolConfirmationType.NONE,
       label: AGENT_TOOL_LABELS[AgentToolName.ACCOUNTS_LIST],
-      schema: z.object({}),
-      execute: async (_input, ctx) => {
+      schema: z.object({
+        page: z.number().int().positive().default(1),
+        pageSize: z.number().int().positive().default(AGENT_TOOL_LIMITS.DEFAULT_PAGE_SIZE),
+      }),
+      execute: async (input, ctx) => {
         const accounts = await accountsService.findAll(
           ctx.userId,
           ctx.workspaceId,
           ctx.memberUserIds,
         );
-        return { accounts };
+        const { items, ...pagination } = paginateToolItems(
+          accounts,
+          input.page,
+          input.pageSize,
+          "accounts",
+        );
+        return { ...pagination, accounts: items };
       },
       summarize: (output) => {
-        const { accounts } = output as { accounts: Account[] };
-        return TOOL_MESSAGES.ACCOUNTS.LISTED(accounts.length);
+        const { total } = output as { total: number };
+        return TOOL_MESSAGES.ACCOUNTS.LISTED(total);
       },
     }),
     defineTool({

@@ -33,15 +33,31 @@ export {
   calculateUnrealisedPL,
 } from "./calculations/investments";
 
+export { calculateXirr, type XirrCashFlow } from "./calculations/xirr";
+
+export {
+  calculateLoanEmi,
+  calculateLoanAmortization,
+  simulateLoanPrepayment,
+  type AmortizationRow,
+  type PrepaymentSimulationResult,
+} from "./calculations/loans";
+
 export {
   calculateFinancialHealthScore,
   calculateComponentScores,
+  mergeHealthConfig,
   type ComponentScore,
   type HealthInput,
 } from "./calculations/health";
 
 // ─── Formatters ──────────────────────────────────────────────────────────────
-export { formatINR, formatCurrencyShort, parseCurrencyValue } from "./formatters/currency";
+export {
+  formatINR,
+  formatMoney,
+  formatCurrencyShort,
+  parseCurrencyValue,
+} from "./formatters/currency";
 
 export { formatPercentage, formatChange } from "./formatters/percentage";
 

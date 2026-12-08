@@ -3,6 +3,7 @@ import { AgentChatRole, API_ENDPOINTS, MessageRole } from "@fin-ai/shared-types"
 import type { AiConversation, AiMessage } from "./useConversations";
 import { fetchConversationActions, type AgentActionHistoryItem } from "./agentActions";
 import type { AgentChatMessage, AgentConfirmation } from "./agentTypes";
+import { buildActionOutcomeSummary } from "../utils/actionOutcomeSummary";
 
 /**
  * Hydrates stored conversation messages with their corresponding action confirmation cards.
@@ -20,10 +21,14 @@ export function hydrateConversationMessages(
   const storedMessages: AiMessage[] = convo.messages ?? [];
   if (storedMessages.length === 0) return [];
 
-  const baseMessages: AgentChatMessage[] = storedMessages.map((m) => ({
-    role: m.role === MessageRole.USER ? AgentChatRole.USER : AgentChatRole.ASSISTANT,
-    text: m.content,
-  }));
+  const baseMessages: AgentChatMessage[] = storedMessages.map((m) => {
+    const metadata = m.metadata as { actionOutcomes?: string[] } | null | undefined;
+    return {
+      role: m.role === MessageRole.USER ? AgentChatRole.USER : AgentChatRole.ASSISTANT,
+      text: m.content,
+      ...(metadata?.actionOutcomes?.length ? { actionOutcomes: metadata.actionOutcomes } : {}),
+    };
+  });
 
   if (!actions || actions.length === 0) {
     return baseMessages;
@@ -44,9 +49,11 @@ export function hydrateConversationMessages(
   // If there's only 1 assistant message, all actions naturally belong to it
   if (assistantIndices.length === 1) {
     const targetIdx = assistantIndices[0];
+    const confirmations = actions.map(toAgentConfirmation);
     baseMessages[targetIdx] = {
       ...baseMessages[targetIdx],
-      confirmations: actions.map(toAgentConfirmation),
+      confirmations,
+      actionOutcomes: mergeOutcomes(baseMessages[targetIdx].actionOutcomes, confirmations),
     };
     return baseMessages;
   }
@@ -120,6 +127,10 @@ export function hydrateConversationMessages(
       baseMessages[turn.messageIndex] = {
         ...baseMessages[turn.messageIndex],
         confirmations: turn.confirmations,
+        actionOutcomes: mergeOutcomes(
+          baseMessages[turn.messageIndex].actionOutcomes,
+          turn.confirmations,
+        ),
       };
     }
   }
@@ -137,7 +148,23 @@ function toAgentConfirmation(action: AgentActionHistoryItem): AgentConfirmation 
       rows: action.card?.rows,
     },
     status: action.status,
+    result: action.result,
+    outcomeSummary: buildActionOutcomeSummary(action),
   };
+}
+
+function mergeOutcomes(
+  existing: string[] | undefined,
+  confirmations: AgentConfirmation[],
+): string[] {
+  return [
+    ...new Set([
+      ...(existing ?? []),
+      ...confirmations.flatMap((confirmation) =>
+        confirmation.outcomeSummary ? [confirmation.outcomeSummary] : [],
+      ),
+    ]),
+  ];
 }
 
 /**

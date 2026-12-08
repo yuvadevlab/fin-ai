@@ -94,6 +94,16 @@ export class InvestmentsController {
     return this.investmentsService.updateValue(id, userId, body.currentValue, workspaceId);
   }
 
+  @Post(":id/sync-nav")
+  @ApiOperation({ summary: "Sync mutual fund NAV from AMFI MFAPI" })
+  syncNav(
+    @CurrentUser("id") userId: string,
+    @CurrentWorkspace("id") workspaceId: string,
+    @Param("id") id: string,
+  ) {
+    return this.investmentsService.syncNav(id, userId, workspaceId);
+  }
+
   @Delete(":id")
   @ApiOperation({ summary: "Remove an investment" })
   remove(

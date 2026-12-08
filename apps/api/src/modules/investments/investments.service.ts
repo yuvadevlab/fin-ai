@@ -135,6 +135,37 @@ export class InvestmentsService {
     return updated;
   }
 
+  /** Syncs mutual fund NAV from AMFI MFAPI (`api.mfapi.in`) when `schemeCode` and `units` are set. */
+  async syncNav(id: string, userId: string, workspaceId?: string) {
+    const investment = await this.findOne(id, userId, workspaceId);
+    if (!investment.schemeCode) {
+      return { synced: false, reason: "Missing AMFI schemeCode on investment", investment };
+    }
+    const res = await fetch(
+      `https://api.mfapi.in/mf/${encodeURIComponent(investment.schemeCode)}`,
+      {
+        signal: AbortSignal.timeout(5_000),
+      },
+    );
+    if (!res.ok) {
+      throw new Error(`MFAPI lookup failed with HTTP ${res.status}`);
+    }
+    const payload = (await res.json()) as { data?: Array<{ nav?: string }> };
+    const latestNav = parseFloat(payload.data?.[0]?.nav ?? "");
+    if (!Number.isFinite(latestNav) || latestNav <= 0) {
+      return { synced: false, reason: "Invalid NAV returned by MFAPI", investment };
+    }
+    const nextValue =
+      investment.units && investment.units > 0
+        ? Math.round(investment.units * latestNav * 100) / 100
+        : investment.currentValue;
+    const updated = await this.prisma.client.investment.update({
+      where: { id: investment.id },
+      data: { currentValue: nextValue, lastSyncedAt: new Date() },
+    });
+    return { synced: true, latestNav, investment: updated };
+  }
+
   /** Deletes an investment. The investment must belong to the user (enforced by findOne). */
   async remove(id: string, userId: string, workspaceId?: string) {
     this.logger.info(
