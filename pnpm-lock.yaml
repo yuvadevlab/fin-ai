@@ -379,8 +379,8 @@ importers:
         specifier: ^0.4.1
         version: 0.4.1
       '@yuva-devlab/agent-ui':
-        specifier: ^3.0.1
-        version: 3.0.1(@types/react@19.2.17)(@yuva-devlab/agent-protocol@0.4.1)(@yuva-devlab/ui@5.2.1(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@2.3.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(supports-color@8.1.1))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(supports-color@8.1.1)
+        specifier: ^3.0.2
+        version: 3.0.2(@types/react@19.2.17)(@yuva-devlab/agent-protocol@0.4.1)(@yuva-devlab/ui@5.2.2(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@2.3.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(supports-color@8.1.1))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(supports-color@8.1.1)
       '@yuva-devlab/auth-client':
         specifier: ^1.7.0
         version: 1.7.0(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -600,8 +600,8 @@ importers:
         specifier: ^2.3.0
         version: 2.3.0
       '@yuva-devlab/ui':
-        specifier: ^5.2.1
-        version: 5.2.1(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@2.3.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(supports-color@8.1.1)
+        specifier: ^5.2.2
+        version: 5.2.2(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@2.3.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(supports-color@8.1.1)
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -4818,11 +4818,11 @@ packages:
   '@yuva-devlab/agent-protocol@0.4.1':
     resolution: {integrity: sha512-D+m1C1rJT7/RKB0sE4HOgso9h2zHV4rPxzrHhvG0YT+pfIYdX9XmomNsT1Oy0kI9feSbbv684VrCA0Q+/2e+Gw==}
 
-  '@yuva-devlab/agent-ui@3.0.1':
-    resolution: {integrity: sha512-MmHLVir4E+YVQCpf+ZEYZeHBGtRPq9AD1xwrFeuxzdKo5EiX/CHIOfSgg+PgC3URYiDlujMQE0ocSQKI9oan2A==}
+  '@yuva-devlab/agent-ui@3.0.2':
+    resolution: {integrity: sha512-CpF4qx+SOxc/Th9ujVWNL4+1Cz+pCTaN7BYJQj5tn4xkCvuz6JDliZUloQ668T7bUsX6oKS2kQOzPOVrwKpE2A==}
     peerDependencies:
       '@yuva-devlab/agent-protocol': ^0.4.1
-      '@yuva-devlab/ui': ^5.2.1
+      '@yuva-devlab/ui': ^5.2.2
       react: ^19.0.0
       react-dom: ^19.0.0
 
@@ -4850,8 +4850,8 @@ packages:
   '@yuva-devlab/tokens@2.3.0':
     resolution: {integrity: sha512-Qb37U27XyJUG4Da/A2Qdv117Fl1EIgk5LP/HjMcRpds6TAMdJlNbQ8x6XKBnWY5KYj09BPd5tltN8W5GglHvnQ==}
 
-  '@yuva-devlab/ui@5.2.1':
-    resolution: {integrity: sha512-JZ/gb4Neo27nQJMxMCtK8d5rcSZzs0Qdw3Jq3EnZvaOOo7N4gaGFpy+D+lQY3mSAKUhexF/AiSW7wn0o+HKjOg==}
+  '@yuva-devlab/ui@5.2.2':
+    resolution: {integrity: sha512-lsVvPqkrkDkakhea9AHYcu6ZaurtBWmnP2ZzYR1+xDi35LSr+acO4tD/7qMWGIcYbzB2dg0MRo/lvRUoPEp5ZA==}
     peerDependencies:
       '@yuva-devlab/tokens': '>=2.3.0'
       react: ^19.0.0
@@ -13871,10 +13871,10 @@ snapshots:
 
   '@yuva-devlab/agent-protocol@0.4.1': {}
 
-  '@yuva-devlab/agent-ui@3.0.1(@types/react@19.2.17)(@yuva-devlab/agent-protocol@0.4.1)(@yuva-devlab/ui@5.2.1(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@2.3.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(supports-color@8.1.1))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(supports-color@8.1.1)':
+  '@yuva-devlab/agent-ui@3.0.2(@types/react@19.2.17)(@yuva-devlab/agent-protocol@0.4.1)(@yuva-devlab/ui@5.2.2(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@2.3.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(supports-color@8.1.1))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(supports-color@8.1.1)':
     dependencies:
       '@yuva-devlab/agent-protocol': 0.4.1
-      '@yuva-devlab/ui': 5.2.1(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@2.3.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(supports-color@8.1.1)
+      '@yuva-devlab/ui': 5.2.2(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@2.3.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(supports-color@8.1.1)
       lucide-react: 0.575.0(react@19.2.7)
       react: 19.2.7
       react-dom: 19.2.7(react@19.2.7)
@@ -13915,7 +13915,7 @@ snapshots:
 
   '@yuva-devlab/tokens@2.3.0': {}
 
-  '@yuva-devlab/ui@5.2.1(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@2.3.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(supports-color@8.1.1)':
+  '@yuva-devlab/ui@5.2.2(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@2.3.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(supports-color@8.1.1)':
     dependencies:
       '@radix-ui/react-accordion': 1.3.1(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       '@radix-ui/react-alert-dialog': 1.2.1(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
