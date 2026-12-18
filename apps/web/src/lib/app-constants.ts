@@ -41,6 +41,7 @@ export const FEATURE_FLAGS = {
   GOALS: process.env.NEXT_PUBLIC_FEATURE_GOALS !== "false",
   HEALTH: process.env.NEXT_PUBLIC_FEATURE_HEALTH !== "false",
   INVESTMENTS: process.env.NEXT_PUBLIC_FEATURE_INVESTMENTS !== "false",
+  LOANS: process.env.NEXT_PUBLIC_FEATURE_LOANS === "true",
   NOTIFICATIONS: process.env.NEXT_PUBLIC_FEATURE_NOTIFICATIONS !== "false",
   REPORTS: process.env.NEXT_PUBLIC_FEATURE_REPORTS !== "false",
   SEARCH: process.env.NEXT_PUBLIC_FEATURE_SEARCH === "true",

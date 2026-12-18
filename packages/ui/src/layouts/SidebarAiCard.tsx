@@ -5,6 +5,7 @@ import { UI_COPY_CONSTANTS } from "../constants/ui-copy.constants";
 
 export interface SidebarAiCardProps {
   isRail: boolean;
+  href: string;
   onNavigate?: () => void;
   LinkComponent: React.ComponentType<{
     href: string;
@@ -18,6 +19,7 @@ export interface SidebarAiCardProps {
 
 export function SidebarAiCard({
   isRail,
+  href,
   onNavigate,
   LinkComponent: Link,
   className,
@@ -30,7 +32,7 @@ export function SidebarAiCard({
         <Tooltip>
           <TooltipTrigger asChild>
             <Link
-              href="/ai-advisor"
+              href={href}
               onClick={onNavigate}
               aria-label={copy.READY_ARIA}
               className="fn-sidebar-ai-rail-btn"
@@ -52,7 +54,7 @@ export function SidebarAiCard({
 
   return (
     <div className={cn("fn-sidebar-ai-card-wrap", className)}>
-      <Link href="/ai-advisor" onClick={onNavigate} className="fn-sidebar-ai-card">
+      <Link href={href} onClick={onNavigate} className="fn-sidebar-ai-card">
         <div className="fn-sidebar-ai-header">
           <div className="fn-sidebar-ai-title-wrap">
             <span className="fn-topbar-ping-wrap" aria-hidden="true">
