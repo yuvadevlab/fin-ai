@@ -20,6 +20,7 @@ export function useNotifications(limit = 20) {
     queryKey: notificationsQueryKey(),
     queryFn: () =>
       apiClient.get<NotificationItem[]>(`${API_ENDPOINTS.NOTIFICATIONS.BASE}?limit=${limit}`),
-    refetchInterval: 30_000,
+    refetchInterval: 120_000,
+    refetchIntervalInBackground: false,
   });
 }

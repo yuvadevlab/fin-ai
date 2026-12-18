@@ -8,6 +8,7 @@ export function useUnreadNotificationsCount() {
   return useQuery<{ count: number }>({
     queryKey: unreadNotificationsCountQueryKey(),
     queryFn: () => apiClient.get<{ count: number }>(API_ENDPOINTS.NOTIFICATIONS.UNREAD_COUNT),
-    refetchInterval: 30_000,
+    refetchInterval: 120_000,
+    refetchIntervalInBackground: false,
   });
 }
