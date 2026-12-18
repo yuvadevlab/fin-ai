@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { API_ENDPOINTS, QUERY_KEYS } from "@fin-ai/shared-types";
 import { apiClient } from "@/lib/api-client";
+import { NOTIFICATIONS_POLL_INTERVAL_MS } from "@/lib/app-constants";
 
 export interface NotificationItem {
   id: string;
@@ -20,7 +21,7 @@ export function useNotifications(limit = 20) {
     queryKey: notificationsQueryKey(),
     queryFn: () =>
       apiClient.get<NotificationItem[]>(`${API_ENDPOINTS.NOTIFICATIONS.BASE}?limit=${limit}`),
-    refetchInterval: 120_000,
+    refetchInterval: NOTIFICATIONS_POLL_INTERVAL_MS,
     refetchIntervalInBackground: false,
   });
 }

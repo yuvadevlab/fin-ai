@@ -4,10 +4,15 @@
  * @module @fin-ai/web/lib/app-constants
  */
 
-import { DEVLAB_CONFIG } from "@fin-ai/shared-types";
+import { DEVLAB_CONFIG, FINAI_TIMINGS } from "@fin-ai/shared-types";
 
 /** Application platform identifier consumed by DevLab auth and telemetry */
 export const APP_ID = process.env.NEXT_PUBLIC_APP_ID || DEVLAB_CONFIG.APP_ID;
+
+/** Env-configurable notifications polling interval (defaults to FINAI_TIMINGS.NOTIFICATIONS_POLL_INTERVAL_MS) */
+export const NOTIFICATIONS_POLL_INTERVAL_MS =
+  Number(process.env.NEXT_PUBLIC_FINAI_NOTIFICATIONS_POLL_MS) ||
+  FINAI_TIMINGS.NOTIFICATIONS_POLL_INTERVAL_MS;
 
 /** Fallback base API URL when NEXT_PUBLIC_API_URL environment variable is unset */
 export const DEFAULT_API_BASE_URL = DEVLAB_CONFIG.DEFAULT_API_BASE_URL;
