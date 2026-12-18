@@ -7,10 +7,10 @@ import { defineConfig } from "prisma/config";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Single Source of Truth: load from apps/api/.env, fallback to root or local if present
+// Single Source of Truth: load from app-level env files only (no root .env)
 const candidatePaths = [
   path.resolve(__dirname, "../../apps/api/.env"),
-  path.resolve(__dirname, "../../.env"),
+  path.resolve(__dirname, "../../apps/api/.env.local"),
   path.resolve(__dirname, ".env"),
 ];
 
