@@ -8,6 +8,7 @@ import { TransactionDialog } from "@/features/transactions/components";
 import { SearchDropdown } from "@/features/search/components/SearchDropdown";
 import { AppearanceSync, useWorkspace } from "@/providers";
 import { FEATURE_FLAGS } from "@/lib/app-constants";
+import { APP_ROUTES } from "@/lib/routes";
 import { ProfileMenu } from "@/components/ProfileMenu";
 import { NotificationsMenu } from "@/components/NotificationsMenu";
 import { PrivacyToggle } from "@/components/PrivacyToggle";
@@ -17,6 +18,7 @@ import { AIInsightFloatingWidget } from "@/features/ai-advisor/components";
 import { WorkspaceSwitcher } from "@/features/workspaces/components";
 import { APP_VERSION } from "@/lib/constants/version";
 import { UI_COPY } from "@/lib/ui-copy";
+import { useMenuItems } from "@/features/dashboard/api/getMenuItems";
 
 function CustomLinkComponent({
   href,
@@ -46,6 +48,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   const { isCollapsed, toggleCollapse } = useSidebarState();
   const { isReadOnly } = useWorkspace();
+  const { data: menuItems, isPending: menuItemsLoading, isError: menuItemsError } = useMenuItems();
+
+  const visibleMenuItems = useMemo(
+    () => (menuItems ?? []).filter((item) => FEATURE_FLAGS.LOANS || item.href !== APP_ROUTES.LOANS),
+    [menuItems],
+  );
 
   // Close mobile drawer on route transition during render
   if (prevPathname !== pathname) {
@@ -58,11 +66,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       <Sidebar
         pathname={pathname}
         LinkComponent={CustomLinkComponent}
+        menuItems={visibleMenuItems}
+        menuItemsLoading={menuItemsLoading}
+        menuItemsError={menuItemsError}
         collapsed={isCollapsed}
         version={APP_VERSION}
       />
     ),
-    [pathname, isCollapsed],
+    [pathname, visibleMenuItems, menuItemsLoading, menuItemsError, isCollapsed],
   );
 
   const topbar = useMemo(
@@ -98,6 +109,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <Sidebar
               pathname={pathname}
               LinkComponent={CustomLinkComponent}
+              menuItems={menuItems ?? []}
+              menuItemsLoading={menuItemsLoading}
+              menuItemsError={menuItemsError}
               isMobile
               version={APP_VERSION}
               onNavigate={() => setIsMobileMenuOpen(false)}

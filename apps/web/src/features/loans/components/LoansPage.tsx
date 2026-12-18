@@ -2,151 +2,201 @@
 
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Plus, Wallet } from "lucide-react";
 import {
   Button,
   ContentCard,
-  KPIGrid,
+  FormDialog,
   PageContainer,
   PageHeader,
   SectionHeader,
-  StatCard,
-  toast,
+  Show,
 } from "@fin-ai/ui";
-import { formatINR } from "@fin-ai/finance-engine";
 import { LoanType } from "@fin-ai/shared-types";
+import { createLoanSchema } from "@fin-ai/validation";
+import { EntityEmptyState, ReadOnlyWorkspaceBanner } from "@/components";
 import { apiClient } from "@/lib/api-client";
-
-interface LoanRecord {
-  id: string;
-  name: string;
-  lender?: string | null;
-  type: string;
-  principalAmount: number;
-  outstandingBalance: number;
-  interestRateAnnual: number;
-  tenureMonths: number;
-  emiAmount: number;
-  isActive: boolean;
-}
-
-interface LoansSummaryResponse {
-  loans: LoanRecord[];
-  totalOutstandingDebt: number;
-  totalReceivables: number;
-  monthlyEmiCommitment: number;
-}
+import { API_ROUTES } from "@/lib/routes";
+import { UI_COPY } from "@/lib/ui-copy";
+import { useWorkspace } from "@/providers";
+import { LoanForm } from "./LoanForm";
+import { LoanList } from "./LoanList";
+import { LoanSummaryCards } from "./LoanSummaryCards";
+import {
+  INITIAL_LOAN_FORM_VALUES,
+  type CreateLoanPayload,
+  type LoanFormValues,
+  type LoansSummaryResponse,
+} from "./loan-types";
 
 export function LoansPage() {
   const queryClient = useQueryClient();
-  const [name, setName] = useState("");
-  const [principal, setPrincipal] = useState("500000");
-  const [rate, setRate] = useState("9.5");
-  const [tenure, setTenure] = useState("60");
+  const { isReadOnly } = useWorkspace();
+  const [formOpen, setFormOpen] = useState(false);
+  const [formValues, setFormValues] = useState<LoanFormValues>(INITIAL_LOAN_FORM_VALUES);
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
-  const { data } = useQuery({
+  const { data, isPending, isFetching, isError, refetch } = useQuery({
     queryKey: ["loans"],
-    queryFn: () => apiClient.get<LoansSummaryResponse>("/loans"),
+    queryFn: () => apiClient.get<LoansSummaryResponse>(API_ROUTES.LOANS),
   });
 
   const createLoan = useMutation({
-    mutationFn: () =>
-      apiClient.post("/loans", {
-        name: name.trim() || "Personal Loan",
-        type: LoanType.BANK_PERSONAL_LOAN,
-        principalAmount: Number(principal) || 0,
-        interestRateAnnual: Number(rate) || 0,
-        tenureMonths: Number(tenure) || 12,
-      }),
-    onSuccess: () => {
-      setName("");
-      void queryClient.invalidateQueries({ queryKey: ["loans"] });
-      toast.success("Loan added");
-    },
-    onError: () => toast.error("Failed to create loan"),
+    mutationFn: (payload: CreateLoanPayload) => apiClient.post(API_ROUTES.LOANS, payload),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["loans"] }),
   });
 
   const loans = data?.loans ?? [];
+  const loanTypeOptions = Object.values(LoanType);
+
+  const handleFormOpenChange = (open: boolean) => {
+    if (open) {
+      setFormValues(INITIAL_LOAN_FORM_VALUES);
+      setFormErrors({});
+      createLoan.reset();
+    }
+    setFormOpen(open);
+  };
+
+  const handleFormChange = (fieldName: string, value: string) => {
+    switch (fieldName) {
+      case "name":
+        setFormValues((previous) => ({ ...previous, name: value }));
+        break;
+      case "type": {
+        const loanType = loanTypeOptions.find((option) => option === value);
+        if (!loanType) throw new Error("Unexpected loan type value");
+        setFormValues((previous) => ({ ...previous, type: loanType }));
+        break;
+      }
+      case "principalAmount":
+        setFormValues((previous) => ({ ...previous, principalAmount: value }));
+        break;
+      case "interestRateAnnual":
+        setFormValues((previous) => ({ ...previous, interestRateAnnual: value }));
+        break;
+      case "tenureMonths":
+        setFormValues((previous) => ({ ...previous, tenureMonths: value }));
+        break;
+      default:
+        throw new Error(`Unexpected loan form field: ${fieldName}`);
+    }
+    setFormErrors((previous) => {
+      const next = { ...previous };
+      delete next[fieldName];
+      delete next.root;
+      return next;
+    });
+  };
+
+  const handleCreateLoan = async (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const result = createLoanSchema.safeParse({
+      name: formValues.name,
+      type: formValues.type,
+      principalAmount: Number(formValues.principalAmount),
+      interestRateAnnual: Number(formValues.interestRateAnnual),
+      tenureMonths: Number(formValues.tenureMonths),
+    });
+    if (!result.success) {
+      const errors: Record<string, string> = {};
+      result.error.issues.forEach((issue) => {
+        const fieldName = issue.path[0];
+        if (typeof fieldName === "string") errors[fieldName] = issue.message;
+      });
+      setFormErrors(errors);
+      return;
+    }
+
+    try {
+      await createLoan.mutateAsync(result.data);
+      setFormValues(INITIAL_LOAN_FORM_VALUES);
+      setFormErrors({});
+      handleFormOpenChange(false);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : UI_COPY.LOANS.FORM.CREATE_FAILED;
+      setFormErrors({ root: message });
+    }
+  };
 
   return (
     <PageContainer>
       <PageHeader
-        title="Loans & Liabilities"
-        description="Track EMIs, outstanding principal, credit card installments, and prepayments."
+        title={UI_COPY.LOANS.PAGE_TITLE}
+        description={UI_COPY.LOANS.PAGE_DESCRIPTION}
+        actions={
+          isReadOnly ? undefined : (
+            <Button
+              size="sm"
+              onClick={() => handleFormOpenChange(true)}
+              className="fn-header-action-btn"
+            >
+              <Plus className="fn-icon-md" aria-hidden="true" />
+              {UI_COPY.LOANS.ADD_LOAN}
+            </Button>
+          )
+        }
       />
 
-      <KPIGrid>
-        <StatCard
-          label="Total Outstanding Debt"
-          value={formatINR(data?.totalOutstandingDebt ?? 0)}
-        />
-        <StatCard
-          label="Monthly EMI Commitment"
-          value={formatINR(data?.monthlyEmiCommitment ?? 0)}
-        />
-        <StatCard label="Lent / Receivables" value={formatINR(data?.totalReceivables ?? 0)} />
-        <StatCard label="Active Loans" value={String(loans.filter((l) => l.isActive).length)} />
-      </KPIGrid>
+      <Show when={isReadOnly}>
+        <ReadOnlyWorkspaceBanner />
+      </Show>
 
-      <ContentCard>
-        <SectionHeader title="Add Loan" />
-        <div className="fn-form-row">
-          <input
-            className="fn-input"
-            placeholder="Loan name (e.g., Home Loan)"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-          <input
-            className="fn-input"
-            type="number"
-            placeholder="Principal"
-            value={principal}
-            onChange={(e) => setPrincipal(e.target.value)}
-          />
-          <input
-            className="fn-input"
-            type="number"
-            step="0.1"
-            placeholder="Interest %"
-            value={rate}
-            onChange={(e) => setRate(e.target.value)}
-          />
-          <input
-            className="fn-input"
-            type="number"
-            placeholder="Tenure (months)"
-            value={tenure}
-            onChange={(e) => setTenure(e.target.value)}
-          />
-          <Button onClick={() => createLoan.mutate()} disabled={createLoan.isPending}>
-            Add Loan
-          </Button>
+      <LoanSummaryCards data={data} isLoading={isPending} isError={isError} />
+
+      <SectionHeader title={UI_COPY.LOANS.LOAN_LIST_TITLE} />
+      {isPending ? (
+        <div className="fn-entity-loading-state" role="status" aria-live="polite" aria-busy="true">
+          <p className="fn-entity-loading-text">{UI_COPY.LOANS.LOADING}</p>
         </div>
-      </ContentCard>
+      ) : isError ? (
+        <ContentCard className="fn-loans-load-error" role="alert">
+          <p>{UI_COPY.LOANS.LOAD_FAILED}</p>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void refetch()}
+            disabled={isFetching}
+            aria-busy={isFetching}
+          >
+            {isFetching ? UI_COPY.LOANS.RETRYING : UI_COPY.LOANS.RETRY}
+          </Button>
+        </ContentCard>
+      ) : loans.length === 0 ? (
+        <EntityEmptyState
+          icon={<Wallet className="fn-entity-empty-icon-svg" aria-hidden="true" />}
+          title={UI_COPY.LOANS.EMPTY_TITLE}
+          description={UI_COPY.LOANS.EMPTY_DESCRIPTION}
+          actionLabel={UI_COPY.LOANS.ADD_FIRST_LOAN}
+          onAction={() => handleFormOpenChange(true)}
+          isReadOnly={isReadOnly}
+        />
+      ) : (
+        <LoanList loans={loans} />
+      )}
 
-      <ContentCard>
-        <SectionHeader title="Active & Closed Loans" />
-        {loans.length === 0 ? (
-          <p className="fn-muted-text">No loans tracked yet.</p>
-        ) : (
-          <div className="fn-list-stack">
-            {loans.map((loan) => (
-              <div key={loan.id} className="fn-list-row">
-                <div>
-                  <strong>{loan.name}</strong>
-                  <p className="fn-muted-text">
-                    {loan.type} • {loan.interestRateAnnual}% p.a. • EMI {formatINR(loan.emiAmount)}
-                  </p>
-                </div>
-                <div>
-                  <strong>{formatINR(loan.outstandingBalance)}</strong>
-                  <p className="fn-muted-text">of {formatINR(loan.principalAmount)}</p>
-                </div>
-              </div>
-            ))}
+      {!isReadOnly && (
+        <FormDialog
+          open={formOpen}
+          onOpenChange={handleFormOpenChange}
+          title={UI_COPY.LOANS.FORM.TITLE}
+          description={UI_COPY.LOANS.FORM.DESCRIPTION}
+          submitLabel={UI_COPY.LOANS.FORM.CREATE}
+          loading={createLoan.isPending}
+          onCancel={() => handleFormOpenChange(false)}
+          onSubmit={handleCreateLoan}
+        >
+          {formErrors.root && (
+            <div className="fn-form-banner-error" role="alert">
+              {formErrors.root}
+            </div>
+          )}
+          <div className="fn-form-fields-container">
+            <LoanForm values={formValues} errors={formErrors} onChange={handleFormChange} />
           </div>
-        )}
-      </ContentCard>
+        </FormDialog>
+      )}
     </PageContainer>
   );
 }

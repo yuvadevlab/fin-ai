@@ -81,6 +81,8 @@ export {
   type ContributeAmountInput,
 } from "./schemas/contribute.schema";
 
+export { createLoanSchema, type CreateLoanInput } from "./schemas/loan.schema";
+
 export { agentChatSchema, type AgentChatInput } from "./schemas/agent.schema";
 
 export {

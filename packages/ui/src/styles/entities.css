@@ -12,6 +12,23 @@
     gap: clamp(0.75rem, 2vw, 1rem);
   }
 
+  .fn-entity-loading-state {
+    display: flex;
+    min-height: 18.75rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+    border-radius: var(--radius-2xl, 1rem);
+    background-color: var(--card);
+    box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
+  }
+
+  .fn-entity-loading-text {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--text-sm, 0.875rem);
+  }
+
   @media (min-width: 640px) {
     .fn-entity-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));

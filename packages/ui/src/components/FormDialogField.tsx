@@ -61,11 +61,7 @@ export function FormDialogField({ field, value, onChange, error }: FormDialogFie
 
   return (
     <div className="fn-form-dialog-field">
-      <Label htmlFor={field.name}>
-        {field.label}
-
-        {field.required && <span className="fn-required-indicator">*</span>}
-      </Label>
+      <Label htmlFor={field.name}>{field.label}</Label>
 
       {field.type === "textarea" ? (
         <Textarea
