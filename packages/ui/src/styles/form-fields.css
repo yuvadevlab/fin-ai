@@ -12,11 +12,6 @@
     gap: var(--space-2, 0.5rem);
   }
 
-  .fn-required-indicator {
-    color: var(--destructive);
-    margin-inline-start: 0.25rem;
-  }
-
   .fn-field-error {
     color: var(--destructive);
     font-size: var(--text-sm, 0.875rem);

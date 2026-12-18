@@ -10,9 +10,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@yuva-devlab/ui";
-import { SidebarItem } from "./SidebarItem";
-import { SidebarAiCard } from "./SidebarAiCard";
-import { IconMap, primaryNav, advancedNav, type DbMenuItem } from "./sidebarNavItems";
+import { SidebarItem, type NavItem } from "./SidebarItem";
+import { IconMap, type DbMenuItem } from "./sidebarNavItems";
 import { FinAILogo } from "../components/FinAILogo";
 import { UI_COPY_CONSTANTS } from "../constants/ui-copy.constants";
 
@@ -28,7 +27,9 @@ export interface SidebarProps extends React.HTMLAttributes<HTMLElement> {
     "aria-current"?: "page";
     "aria-label"?: string;
   }>;
-  menuItems?: DbMenuItem[];
+  menuItems: DbMenuItem[];
+  menuItemsLoading?: boolean;
+  menuItemsError?: boolean;
   onNavigate?: () => void;
   isMobile?: boolean;
   collapsed?: boolean;
@@ -57,6 +58,8 @@ export function Sidebar({
   pathname,
   LinkComponent: Link = DefaultLink,
   menuItems,
+  menuItemsLoading = false,
+  menuItemsError = false,
   onNavigate,
   isMobile = false,
   collapsed = false,
@@ -67,36 +70,31 @@ export function Sidebar({
 }: SidebarProps) {
   const isRail = !isMobile && collapsed;
 
-  // Compute navigation lists dynamically if menuItems are loaded, otherwise use built-in nav
-  const visiblePrimaryNav = React.useMemo(() => {
-    if (menuItems && menuItems.length > 0) {
-      const filtered = menuItems
-        .filter((item) => item.group.toUpperCase() === "OVERVIEW" && item.isActive)
-        .map((item) => ({
-          href: item.href,
-          label: item.label,
-          icon: IconMap[item.icon] ?? primaryNav[0].icon,
-        }));
-      if (filtered.length > 0) return filtered;
-    }
-    return primaryNav;
-  }, [menuItems]);
+  const menuGroups = React.useMemo(() => {
+    const groups = new Map<string, { label: string; items: NavItem[] }>();
 
-  const visibleAdvancedNav = React.useMemo(() => {
-    if (menuItems && menuItems.length > 0) {
-      const filtered = menuItems
-        .filter((item) => item.group.toUpperCase() === "INTELLIGENCE" && item.isActive)
-        .map((item) => ({
-          href: item.href,
-          label: item.label,
-          icon: IconMap[item.icon] ?? advancedNav[0].icon,
-        }));
-      if (filtered.length > 0) return filtered;
+    for (const item of [...menuItems].sort((left, right) => left.order - right.order)) {
+      const groupName = item.group.trim();
+      if (!item.isActive || !groupName) continue;
+
+      const groupKey = groupName.toUpperCase();
+      const group = groups.get(groupKey) ?? {
+        label: formatGroupLabel(groupName),
+        items: [],
+      };
+      group.items.push({
+        href: item.href,
+        label: item.label,
+        icon: IconMap[item.icon] ?? IconMap.LayoutDashboard,
+      });
+      groups.set(groupKey, group);
     }
-    return advancedNav;
+
+    return Array.from(groups, ([key, group]) => ({ key, ...group }));
   }, [menuItems]);
 
   const copy = UI_COPY_CONSTANTS.SIDEBAR;
+  const homeHref = menuGroups[0]?.items[0]?.href;
 
   return (
     <TooltipProvider delayDuration={150}>
@@ -116,58 +114,40 @@ export function Sidebar({
       >
         {/* Header / Brand */}
         <div className={cn("fn-sidebar-header", isRail && "fn-sidebar-header--collapsed")}>
-          <Link
-            href="/dashboard"
-            onClick={onNavigate}
-            aria-label={copy.BRAND_HOME_ARIA}
-            className="fn-sidebar-brand-link"
-          >
-            <FinAILogo compact showName={!isRail} />
-          </Link>
+          {homeHref ? (
+            <Link
+              href={homeHref}
+              onClick={onNavigate}
+              aria-label={copy.BRAND_ARIA}
+              className="fn-sidebar-brand fn-sidebar-brand--link"
+            >
+              <FinAILogo compact showName={!isRail} />
+            </Link>
+          ) : (
+            <div className="fn-sidebar-brand" role="img" aria-label={copy.BRAND_ARIA}>
+              <FinAILogo compact showName={!isRail} />
+            </div>
+          )}
         </div>
 
         {/* Navigation Links */}
         <nav
           aria-label={copy.MAIN_NAV_ARIA}
+          aria-busy={menuItemsLoading}
           className={cn("fn-sidebar-nav", isRail && "fn-sidebar-nav--collapsed")}
         >
-          <div className="fn-sidebar-nav-group">
-            {!isRail ? (
-              <div className="fn-sidebar-nav-heading" id="nav-overview-heading">
-                {copy.OVERVIEW_HEADING}
-              </div>
-            ) : (
-              <Separator className="fn-sidebar-separator" />
-            )}
-
-            {visiblePrimaryNav.map((item) => (
-              <SidebarItem
-                key={item.href}
-                item={item}
-                pathname={pathname}
-                isRail={isRail}
-                onNavigate={onNavigate}
-                LinkComponent={Link}
-              />
-            ))}
-          </div>
-
-          {visibleAdvancedNav.length > 0 && (
+          {menuGroups.map((group, index) => (
             <div
-              className={cn(
-                "fn-sidebar-nav-group fn-sidebar-nav-group--advanced",
-                !isRail && "is-expanded",
-              )}
+              key={group.key}
+              className={cn("fn-sidebar-nav-group", index > 0 && "fn-sidebar-nav-group--secondary")}
             >
               {!isRail ? (
-                <div className="fn-sidebar-nav-heading" id="nav-intelligence-heading">
-                  {copy.INTELLIGENCE_HEADING}
-                </div>
+                <div className="fn-sidebar-nav-heading">{group.label}</div>
               ) : (
                 <Separator className="fn-sidebar-separator" />
               )}
 
-              {visibleAdvancedNav.map((item) => (
+              {group.items.map((item) => (
                 <SidebarItem
                   key={item.href}
                   item={item}
@@ -178,11 +158,18 @@ export function Sidebar({
                 />
               ))}
             </div>
+          ))}
+          {!menuGroups.length && !menuItemsError && (
+            <p className="fn-sidebar-nav-status" aria-live="polite">
+              {menuItemsLoading ? copy.NAV_LOADING : copy.NAV_EMPTY}
+            </p>
+          )}
+          {menuItemsError && (
+            <p className="fn-sidebar-nav-status fn-sidebar-nav-status--error" role="alert">
+              {copy.NAV_LOAD_ERROR}
+            </p>
           )}
         </nav>
-
-        {/* Bottom AI Status Card */}
-        <SidebarAiCard isRail={isRail} onNavigate={onNavigate} LinkComponent={Link} />
 
         {/* Legal & Attribution Footer */}
         {!isRail && (
@@ -232,4 +219,12 @@ export function Sidebar({
       </aside>
     </TooltipProvider>
   );
+}
+
+function formatGroupLabel(groupName: string): string {
+  return groupName
+    .split(/[_\s-]+/)
+    .filter(Boolean)
+    .map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1).toLowerCase()}`)
+    .join(" ");
 }

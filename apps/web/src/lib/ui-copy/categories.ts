@@ -9,6 +9,7 @@ export const CATEGORIES_COPY = {
   ACTIONS_FOR: (name: string): string => `Actions for ${name}`,
   EDIT: "Edit",
   DELETE: "Delete",
+  LOADING: "Loading categories…",
   NAME_REQUIRED: "Please enter a category name first",
   EMOJI_LOADING: "Asking AI for an emoji suggestion...",
   EMOJI_SUCCESS: "Emoji suggested!",

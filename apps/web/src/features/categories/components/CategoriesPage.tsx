@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Plus, Pencil, Trash2, Loader2, MoreVertical } from "lucide-react";
+import { Plus, Pencil, Trash2, MoreVertical } from "lucide-react";
 import {
   PageContainer,
   PageHeader,
@@ -111,8 +111,13 @@ export function CategoriesPage() {
       <Show
         when={!isLoading}
         fallback={
-          <div className="fn-loading-center">
-            <Loader2 className="fn-loading-spinner" />
+          <div
+            className="fn-entity-loading-state"
+            role="status"
+            aria-live="polite"
+            aria-busy="true"
+          >
+            <p className="fn-entity-loading-text">{UI_COPY.CATEGORIES.LOADING}</p>
           </div>
         }
       >

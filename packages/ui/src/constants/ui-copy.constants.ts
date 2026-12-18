@@ -42,9 +42,10 @@ export const UI_COPY_CONSTANTS = {
   SIDEBAR: {
     NAV_ARIA: "Sidebar navigation",
     MAIN_NAV_ARIA: "Main Navigation",
-    BRAND_HOME_ARIA: "FinAI Home",
-    OVERVIEW_HEADING: "Overview",
-    INTELLIGENCE_HEADING: "Intelligence",
+    BRAND_ARIA: "FinAI",
+    NAV_LOADING: "Loading navigation...",
+    NAV_EMPTY: "No navigation items are configured.",
+    NAV_LOAD_ERROR: "Navigation items could not be loaded.",
     COLLAPSE_ARIA: "Collapse sidebar (Cmd+B)",
     EXPAND_ARIA: "Expand sidebar (Cmd+B)",
     COLLAPSE_TEXT: "Collapse Sidebar",

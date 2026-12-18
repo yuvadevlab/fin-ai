@@ -82,6 +82,14 @@ const MENU_ITEMS = [
     isActive: true,
   },
   {
+    label: "Loans & Liabilities",
+    href: "/loans",
+    icon: "Wallet",
+    group: "OVERVIEW",
+    order: 55,
+    isActive: true,
+  },
+  {
     label: "Financial Health",
     href: "/health",
     icon: "HeartPulse",
