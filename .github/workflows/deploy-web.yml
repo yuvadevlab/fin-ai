@@ -1,5 +1,5 @@
 name: ▲ Deploy FinAI Web to Vercel
-run-name: "▲ Deploy FinAI Web [Staging → Prod] — ${{ github.sha }}"
+run-name: "▲ Deploy FinAI Web [Staging] — ${{ github.sha }}"
 
 on:
   push:
