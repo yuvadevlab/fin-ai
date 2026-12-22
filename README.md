@@ -163,19 +163,31 @@ fin-ai/
 
 ## Quickstart Commands
 
+### Prerequisites
+
+- Node.js `>=24.x` and `pnpm@12.5.1`
+- [Infisical CLI](https://infisical.com/docs/cli/overview) (`brew install infisical/get-cli/infisical && infisical login`) — repo is pre-linked via `.infisical.json`
+
 ```bash
 # 1. Install all monorepo dependencies
 pnpm install
 
-# 2. Generate Prisma Client
+# 2. Authenticate with Infisical (one-time per machine; zero .env secrets on disk)
+infisical login
+
+# 3. Generate Prisma Client
 pnpm db:generate
 
-# 3. Start development environment (Turbo pipeline)
+# 4. Start services with live dev secrets from Infisical
+pnpm dev:api  # FinAI API (:4001)
+pnpm dev:web  # FinAI Web (:3001)
+
+# Or run with local .env files copied from .env.example:
 pnpm dev
 
-# 4. Run linting, typechecking & unit tests across workspace
+# 5. Run linting, typechecking & unit tests across workspace
 pnpm check
 
-# 5. Build production workspace artifacts
+# 6. Build production workspace artifacts
 pnpm build
 ```
