@@ -20,57 +20,13 @@ concurrency:
 
 jobs:
   promote-prod:
-    name: 🚀 Promote FinAI API to Prod (us-east1)
-    environment: production
-    runs-on: ubuntu-latest
-    steps:
-      - name: Authenticate to Google Cloud via WIF
-        uses: google-github-actions/auth@v2
-        with:
-          workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
-          service_account: ${{ secrets.WIF_SERVICE_ACCOUNT }}
-
-      - name: Set up Cloud SDK
-        uses: google-github-actions/setup-gcloud@v2
-
-      - name: Fetch Prod API Secrets from Infisical
-        uses: Infisical/secrets-action@v1
-        with:
-          method: universal
-          client-id: ${{ secrets.INFISICAL_CLIENT_ID }}
-          client-secret: ${{ secrets.INFISICAL_CLIENT_SECRET }}
-          project-slug: fin-ai-b-hwl
-          env-slug: prod
-          secret-path: /api
-
-      - name: Deploy Production to Cloud Run
-        run: |
-          TAG="${{ inputs.image_tag || 'latest' }}"
-          gcloud run deploy "finai-api" \
-            --image "us-east1-docker.pkg.dev/project-cbe181a6-46e7-4c7c-8e8/cloud-run-source-deploy/finai-api:${TAG}" \
-            --region us-east1 \
-            --allow-unauthenticated \
-            --port 4001 \
-            --memory 512Mi \
-            --cpu 1 \
-            --cpu-boost \
-            --min-instances 0 \
-            --max-instances 5 \
-            --cpu-throttling \
-            --concurrency 80 \
-            --startup-probe=httpGet.path=/api/v1/health,httpGet.port=4001,initialDelaySeconds=0,periodSeconds=10,timeoutSeconds=5,failureThreshold=3 \
-            --liveness-probe=httpGet.path=/api/v1/health,httpGet.port=4001,initialDelaySeconds=0,periodSeconds=30,timeoutSeconds=5,failureThreshold=3 \
-            --set-env-vars "^;;^\
-          NODE_ENV=${NODE_ENV:-production};;\
-          DATABASE_URL=${DATABASE_URL};;\
-          JWT_SECRET=${JWT_SECRET};;\
-          DEVLAB_PORTAL_API_URL=${DEVLAB_PORTAL_API_URL};;\
-          STUDIO_GATEWAY_URL=${STUDIO_GATEWAY_URL};;\
-          WEB_URL=${WEB_URL};;\
-          CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS}" \
-            --quiet
-
-      - name: Smoke Check Prod Health
-        run: |
-          PROD_URL=$(gcloud run services describe "finai-api" --region us-east1 --format 'value(status.url)')
-          curl -fsS --retry 3 --retry-delay 5 "${PROD_URL}/api/v1/health"
+    uses: yuvadevlab/.github/.github/workflows/reusable-promote-cloudrun.yml@main
+    with:
+      service-name: finai-api
+      image-tag: ${{ inputs.image_tag || 'latest' }}
+      port: 4001
+      max-instances: 5
+      infisical-project-slug: fin-ai-b-hwl
+      infisical-secret-path: /api
+      env-var-keys: "NODE_ENV,DATABASE_URL,JWT_SECRET,DEVLAB_PORTAL_API_URL,STUDIO_GATEWAY_URL,WEB_URL,CORS_ALLOWED_ORIGINS"
+    secrets: inherit
