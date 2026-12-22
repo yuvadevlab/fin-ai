@@ -1,0 +1,21 @@
+name: 🚀 Promote FinAI Web to Production
+run-name: "🚀 Promote FinAI Web → Prod"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promote-web-finai
+  cancel-in-progress: false
+
+jobs:
+  promote-prod:
+    uses: yuvadevlab/.github/.github/workflows/reusable-promote-vercel.yml@main
+    with:
+      vercel-org-id: "team_fW0qyZrycvNcoUp9wonfwATQ"
+      vercel-project-id: "prj_XmFQICir3sZetSo2UVz91f9HHmlL"
+      node-version: "24"
+    secrets: inherit
