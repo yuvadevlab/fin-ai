@@ -14,6 +14,7 @@
   },
   "scripts": {
     "dev": "turbo dev",
+    "dev:infisical": "turbo dev:infisical",
     "dev:api": "infisical run --env=dev --path=/api -- pnpm --filter @fin-ai/api dev",
     "dev:web": "infisical run --env=dev --path=/web -- pnpm --filter @fin-ai/web dev",
     "build": "turbo build",
