@@ -45,13 +45,13 @@ export function Pagination({
   const copy = UI_COPY_CONSTANTS.PAGINATION;
 
   return (
-    <nav aria-label={copy.NAV_ARIA} className={cn("finai-pagination", className)} {...props}>
-      <div className="finai-pagination-left">
-        <span className="finai-pagination-info" aria-current="page">
-          {copy.PAGE} <span className="finai-pagination-current">{currentPage}</span> {copy.OF}{" "}
-          <span className="finai-pagination-current">{totalPages || 1}</span>
+    <nav aria-label={copy.NAV_ARIA} className={cn("fin-ai-pagination", className)} {...props}>
+      <div className="fin-ai-pagination-left">
+        <span className="fin-ai-pagination-info" aria-current="page">
+          {copy.PAGE} <span className="fin-ai-pagination-current">{currentPage}</span> {copy.OF}{" "}
+          <span className="fin-ai-pagination-current">{totalPages || 1}</span>
           {totalItems !== undefined && (
-            <span className="finai-pagination-items-total">
+            <span className="fin-ai-pagination-items-total">
               ({startItem > 0 ? `${startItem}–${endItem} ${copy.OF} ` : ""}
               {totalItems} {copy.ITEMS})
             </span>
@@ -59,11 +59,11 @@ export function Pagination({
         </span>
 
         {showPageSize && onPageSizeChange && pageSize !== undefined && (
-          <div className="finai-pagination-size">
-            <span className="finai-pagination-size-label">{copy.PER_PAGE}</span>
+          <div className="fin-ai-pagination-size">
+            <span className="fin-ai-pagination-size-label">{copy.PER_PAGE}</span>
             <Select value={String(pageSize)} onValueChange={(val) => onPageSizeChange(Number(val))}>
               <SelectTrigger
-                className="finai-pagination-size-trigger"
+                className="fin-ai-pagination-size-trigger"
                 aria-label={copy.ROWS_PER_PAGE_ARIA}
               >
                 <SelectValue placeholder={String(pageSize)} />
@@ -73,7 +73,7 @@ export function Pagination({
                   <SelectItem
                     key={option}
                     value={String(option)}
-                    className="finai-pagination-size-item"
+                    className="fin-ai-pagination-size-item"
                   >
                     {option}
                   </SelectItem>
@@ -84,16 +84,16 @@ export function Pagination({
         )}
       </div>
 
-      <div className="finai-pagination-controls">
+      <div className="fin-ai-pagination-controls">
         <Button
           variant="outline"
           size="sm"
           disabled={isFirstPage}
           onClick={() => onPageChange(currentPage - 1)}
-          className="finai-pagination-btn"
+          className="fin-ai-pagination-btn"
           aria-label={copy.PREV_ARIA}
         >
-          <ChevronLeft className="finai-pagination-btn-icon" aria-hidden="true" />
+          <ChevronLeft className="fin-ai-pagination-btn-icon" aria-hidden="true" />
           <span>{copy.PREV}</span>
         </Button>
         <Button
@@ -101,11 +101,11 @@ export function Pagination({
           size="sm"
           disabled={isLastPage}
           onClick={() => onPageChange(currentPage + 1)}
-          className="finai-pagination-btn"
+          className="fin-ai-pagination-btn"
           aria-label={copy.NEXT_ARIA}
         >
           <span>{copy.NEXT}</span>
-          <ChevronRight className="finai-pagination-btn-icon" aria-hidden="true" />
+          <ChevronRight className="fin-ai-pagination-btn-icon" aria-hidden="true" />
         </Button>
       </div>
     </nav>

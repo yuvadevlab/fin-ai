@@ -81,22 +81,22 @@ export function InvestmentsPage() {
       {
         header: UI_COPY.INVESTMENTS.ASSET,
         accessor: (a: Investment) => (
-          <div className="finai-table-cell--asset">
+          <div className="fin-ai-table-cell--asset">
             <p className="fn-asset-name">{a.name}</p>
             <p className="fn-asset-class">{ASSET_CLASS_LABELS[a.assetClass]}</p>
           </div>
         ),
-        className: "finai-table-cell--asset",
+        className: "fin-ai-table-cell--asset",
       },
       {
         header: UI_COPY.INVESTMENTS.INVESTED,
         accessor: (a: Investment) => <PrivacyMoney value={a.investedAmount ?? 0} />,
-        className: "finai-table-cell--right finai-table-cell--nowrap",
+        className: "fin-ai-table-cell--right fin-ai-table-cell--nowrap",
       },
       {
         header: UI_COPY.INVESTMENTS.CURRENT_VALUE,
         accessor: (a: Investment) => <PrivacyMoney value={a.currentValue ?? 0} />,
-        className: "finai-table-cell--right finai-table-cell--nowrap",
+        className: "fin-ai-table-cell--right fin-ai-table-cell--nowrap",
       },
       {
         header: UI_COPY.INVESTMENTS.PL,
@@ -106,8 +106,8 @@ export function InvestmentsPage() {
           return (
             <span
               className={cn(
-                "finai-table-cell--number finai-table-cell--nowrap",
-                pl >= 0 ? "finai-table-cell--positive" : "finai-table-cell--negative",
+                "fin-ai-table-cell--number fin-ai-table-cell--nowrap",
+                pl >= 0 ? "fin-ai-table-cell--positive" : "fin-ai-table-cell--negative",
               )}
             >
               {pl >= 0 ? "+" : ""}
@@ -115,7 +115,7 @@ export function InvestmentsPage() {
             </span>
           );
         },
-        className: "finai-table-cell--right finai-table-cell--nowrap",
+        className: "fin-ai-table-cell--right fin-ai-table-cell--nowrap",
       },
       {
         header: UI_COPY.INVESTMENTS.ACTIONS,
@@ -136,7 +136,7 @@ export function InvestmentsPage() {
             />
           </div>
         ),
-        className: "finai-table-cell--right finai-table-cell--nowrap",
+        className: "fin-ai-table-cell--right fin-ai-table-cell--nowrap",
       },
     ];
     return isReadOnly ? cols.filter((c) => c.header !== UI_COPY.INVESTMENTS.ACTIONS) : cols;

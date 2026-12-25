@@ -80,7 +80,7 @@ export function TopBar({
   const copy = UI_COPY_CONSTANTS.TOPBAR;
 
   return (
-    <header role="banner" className={cn("finai-topbar", className)} {...props}>
+    <header role="banner" className={cn("fin-ai-topbar", className)} {...props}>
       {isMobileSearchOpen ? (
         <div className="fn-topbar-mobile-search-bar" role="search">
           <div className="fn-topbar-mobile-search-input-wrap">

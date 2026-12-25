@@ -27,6 +27,6 @@ export default defineConfig({
     url:
       process.env.DIRECT_URL ||
       process.env.DATABASE_URL ||
-      "postgresql://postgres:postgres@localhost:5432/finai",
+      "postgresql://postgres:postgres@localhost:5432/fin-ai",
   },
 });

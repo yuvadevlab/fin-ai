@@ -12,7 +12,7 @@ import { APP_ID } from "./app-constants";
  *  1. Add `dark` class to <html> from localStorage if user prefers dark theme
  *  2. Add `data-privacy="on"` attribute to <html> if privacy mode is enabled
  *  3. Add `density-compact` to <body> if compact density is saved
- *  4. Add `finai-no-transition` class for the first frame so the dark-class
+ *  4. Add `fin-ai-no-transition` class for the first frame so the dark-class
  *     toggle is instant (no colour-animation flash on sidebar active item),
  *     then remove it via double requestAnimationFrame after first paint.
  *

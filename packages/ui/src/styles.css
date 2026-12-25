@@ -10,7 +10,7 @@
 
 /* ── 1. Canonical Design Tokens & Themes ──────────────────────────────────── */
 @import "@yuva-devlab/ui/preset.css";
-@import "@yuva-devlab/ui/themes/finai.css";
+@import "@yuva-devlab/ui/themes/fin-ai.css";
 
 /* ── 2. Structural Layout Tokens, Keyframes, Components & Platform Utilities ─────────── */
 @import "./styles/reset.css";
@@ -113,9 +113,9 @@
 
 /* ── Unlayered Token Normalization ────────────────────────────────────────── */
 :root,
-[data-brand="finai"],
-[data-theme="finai"],
-[data-theme="finai-light"] {
+[data-brand="fin-ai"],
+[data-theme="fin-ai"],
+[data-theme="fin-ai-light"] {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --theme-font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
@@ -125,7 +125,7 @@
 /* ── 4. App Utilities & Privacy Mask ──────────────────────────────────────── */
 @layer dl-app {
   /* Theme-init transition suppressor */
-  .finai-no-transition * {
+  .fin-ai-no-transition * {
     transition: none !important;
     animation: none !important;
   }

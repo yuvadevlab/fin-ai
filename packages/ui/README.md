@@ -18,7 +18,7 @@ packages/ui/
 │   │   ├── PageContainer.tsx     # Standardized page wrapper
 │   │   └── PageHeader.tsx        # Title, description, and action button bar
 │   ├── layouts/                  # AppShell, Sidebar, TopBar navigation layouts
-│   ├── styles.css                # Imports @yuva-devlab/ui preset & finai theme
+│   ├── styles.css                # Imports @yuva-devlab/ui preset & fin-ai theme
 │   └── index.ts                  # Re-exports domain components + @yuva-devlab/ui primitives
 ```
 

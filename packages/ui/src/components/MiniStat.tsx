@@ -11,13 +11,13 @@ interface MiniStatProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export function MiniStat({ label, value, sub, icon, className, ...props }: MiniStatProps) {
   return (
-    <ContentCard className={cn("finai-ministat", className)} {...props}>
-      <div className="finai-ministat-body">
-        <p className="finai-ministat-label">{label}</p>
-        <p className="finai-ministat-value">{value}</p>
-        {sub && <p className="finai-ministat-sub">{sub}</p>}
+    <ContentCard className={cn("fin-ai-ministat", className)} {...props}>
+      <div className="fin-ai-ministat-body">
+        <p className="fin-ai-ministat-label">{label}</p>
+        <p className="fin-ai-ministat-value">{value}</p>
+        {sub && <p className="fin-ai-ministat-sub">{sub}</p>}
       </div>
-      {icon && <div className="finai-ministat-icon">{icon}</div>}
+      {icon && <div className="fin-ai-ministat-icon">{icon}</div>}
     </ContentCard>
   );
 }

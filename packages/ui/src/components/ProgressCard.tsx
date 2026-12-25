@@ -54,35 +54,35 @@ export function ProgressCard({
       });
 
   return (
-    <ContentCard className={cn("finai-progress-card", className)} {...props}>
-      <div className="finai-progress-card-top">
+    <ContentCard className={cn("fin-ai-progress-card", className)} {...props}>
+      <div className="fin-ai-progress-card-top">
         <div>
-          <p className="finai-progress-card-title">{title}</p>
-          {subtitle && <p className="finai-progress-card-sub">{subtitle}</p>}
+          <p className="fin-ai-progress-card-title">{title}</p>
+          {subtitle && <p className="fin-ai-progress-card-sub">{subtitle}</p>}
         </div>
-        <div className="finai-progress-card-badges">
+        <div className="fin-ai-progress-card-badges">
           {statusBadge}
           {actions}
         </div>
       </div>
-      <div className="finai-progress-card-values">
-        <span className="finai-progress-card-val">
+      <div className="fin-ai-progress-card-values">
+        <span className="fin-ai-progress-card-val">
           {unit}
           {formattedValue}
         </span>
-        <span className="finai-progress-card-target">
+        <span className="fin-ai-progress-card-target">
           {UI_COPY_CONSTANTS.PROGRESS_CARD.OF} {unit}
           {formattedTarget}
         </span>
       </div>
       <Progress
         value={Math.min(percentage, 100)}
-        className={cn("finai-progress-card-bar", progressColorClass)}
+        className={cn("fin-ai-progress-card-bar", progressColorClass)}
       />
       {(footerLeft || footerRight) && (
-        <div className="finai-progress-card-footer">
+        <div className="fin-ai-progress-card-footer">
           <span>{footerLeft}</span>
-          <span className="finai-progress-card-footer-right">{footerRight}</span>
+          <span className="fin-ai-progress-card-footer-right">{footerRight}</span>
         </div>
       )}
     </ContentCard>

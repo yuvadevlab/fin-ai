@@ -15,14 +15,14 @@ permissions:
   id-token: write
 
 concurrency:
-  group: promote-prod-finai-api
+  group: promote-prod-fin-ai-api
   cancel-in-progress: false
 
 jobs:
   promote-prod:
     uses: yuvadevlab/.github/.github/workflows/reusable-promote-cloudrun.yml@main
     with:
-      service-name: finai-api
+      service-name: fin-ai-api
       image-tag: ${{ inputs.image_tag || 'latest' }}
       port: 4001
       max-instances: 5

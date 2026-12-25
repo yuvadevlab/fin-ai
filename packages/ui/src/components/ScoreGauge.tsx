@@ -32,14 +32,14 @@ export function ScoreGauge({
   const strokeDashoffset = circumference - normalizedPercentage * circumference;
 
   const getScoreColor = (val: number) => {
-    if (val >= 80) return "finai-score-gauge--excellent";
-    if (val >= 60) return "finai-score-gauge--good";
-    return "finai-score-gauge--poor";
+    if (val >= 80) return "fin-ai-score-gauge--excellent";
+    if (val >= 60) return "fin-ai-score-gauge--good";
+    return "fin-ai-score-gauge--poor";
   };
 
   return (
     <div
-      className={cn("finai-score-gauge", className)}
+      className={cn("fin-ai-score-gauge", className)}
       role="progressbar"
       aria-valuenow={clampedScore}
       aria-valuemin={0}
@@ -47,8 +47,8 @@ export function ScoreGauge({
       aria-label={`${UI_COPY_CONSTANTS.SCORE_GAUGE.SCORE_PREFIX} ${clampedScore} ${label}`}
       {...props}
     >
-      <div className="finai-score-gauge-ring-wrap" style={{ width: size, height: size }}>
-        <svg viewBox="0 0 120 120" className="finai-score-gauge-svg" aria-hidden="true">
+      <div className="fin-ai-score-gauge-ring-wrap" style={{ width: size, height: size }}>
+        <svg viewBox="0 0 120 120" className="fin-ai-score-gauge-svg" aria-hidden="true">
           {/* Track background circle */}
           <circle
             cx="60"
@@ -69,19 +69,19 @@ export function ScoreGauge({
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={strokeDashoffset}
-            className={cn("finai-score-gauge-arc", getScoreColor(clampedScore))}
+            className={cn("fin-ai-score-gauge-arc", getScoreColor(clampedScore))}
           />
         </svg>
 
         {/* Center label */}
-        <div className="finai-score-gauge-center">
-          <span className="finai-score-gauge-value">{clampedScore}</span>
-          <span className="finai-score-gauge-label">{label}</span>
+        <div className="fin-ai-score-gauge-center">
+          <span className="fin-ai-score-gauge-value">{clampedScore}</span>
+          <span className="fin-ai-score-gauge-label">{label}</span>
         </div>
       </div>
 
       {showRating && rating && (
-        <p className={cn("finai-score-gauge-rating", getScoreColor(clampedScore))}>{rating}</p>
+        <p className={cn("fin-ai-score-gauge-rating", getScoreColor(clampedScore))}>{rating}</p>
       )}
     </div>
   );

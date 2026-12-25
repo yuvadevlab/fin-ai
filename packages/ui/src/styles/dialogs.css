@@ -27,7 +27,7 @@
     }
   }
 
-  .finai-dialog-content {
+  .fin-ai-dialog-content {
     display: flex;
     flex-direction: column;
     width: var(--dialog-max-width, calc(100vw - 2rem));
@@ -39,7 +39,7 @@
     z-index: var(--z-modal, 60);
   }
 
-  .finai-dialog-form {
+  .fin-ai-dialog-form {
     display: flex;
     flex-direction: column;
     max-height: var(--dialog-max-height, 90dvh);
@@ -47,18 +47,18 @@
     -webkit-overflow-scrolling: touch;
   }
 
-  .finai-dialog-header {
+  .fin-ai-dialog-header {
     padding: 1rem;
     padding-bottom: 0.5rem;
   }
   @media (min-width: 640px) {
-    .finai-dialog-header {
+    .fin-ai-dialog-header {
       padding: 1.5rem;
       padding-bottom: 0.5rem;
     }
   }
 
-  .finai-dialog-body {
+  .fin-ai-dialog-body {
     padding-inline: 1rem;
     padding-block: 0.5rem;
     display: flex;
@@ -66,12 +66,12 @@
     gap: 1rem;
   }
   @media (min-width: 640px) {
-    .finai-dialog-body {
+    .fin-ai-dialog-body {
       padding-inline: 1.5rem;
     }
   }
 
-  .finai-dialog-footer {
+  .fin-ai-dialog-footer {
     display: flex;
     flex-direction: column-reverse;
     gap: 0.5rem;
@@ -79,7 +79,7 @@
     padding-top: 0.5rem;
   }
   @media (min-width: 640px) {
-    .finai-dialog-footer {
+    .fin-ai-dialog-footer {
       flex-direction: row;
       justify-content: flex-end;
       padding: 1.5rem;

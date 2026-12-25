@@ -4,6 +4,8 @@
  * @module @fin-ai/shared-types/enums
  */
 
+import { DEVLAB_CONFIG } from "./endpoints";
+
 /**
  * Types of financial accounts a user can link.
  */
@@ -176,14 +178,14 @@ export type ExecutionPhase = (typeof ExecutionPhase)[keyof typeof ExecutionPhase
 
 /** Browser local and session storage keys used across client applications */
 export const StorageKey = {
-  TOKEN: "finai_token",
-  USER: "finai_user",
-  WORKSPACE_ID: "finai_workspace_id",
-  THEME: "finai_theme",
-  APPEARANCE: "finai_appearance",
-  SIDEBAR: "finai_sidebar_collapsed",
-  CHAT_CACHE_PREFIX: "finai_chat_cache_",
-  ACTIVE_CONVERSATION: "finai_active_conversation_id",
+  TOKEN: `${DEVLAB_CONFIG.APP_ID}_token`,
+  USER: `${DEVLAB_CONFIG.APP_ID}_user`,
+  WORKSPACE_ID: `${DEVLAB_CONFIG.APP_ID}_workspace_id`,
+  THEME: `${DEVLAB_CONFIG.APP_ID}_theme`,
+  APPEARANCE: `${DEVLAB_CONFIG.APP_ID}_appearance`,
+  SIDEBAR: `${DEVLAB_CONFIG.APP_ID}_sidebar_collapsed`,
+  CHAT_CACHE_PREFIX: `${DEVLAB_CONFIG.APP_ID}_chat_cache_`,
+  ACTIVE_CONVERSATION: `${DEVLAB_CONFIG.APP_ID}_active_conversation_id`,
   DEVLAB_ACCESS_TOKEN: "devlab_access_token",
   DEVLAB_AUTH_TOKEN: "devlab_auth_token",
   DEVLAB_AUTH_USER: "devlab_auth_user",

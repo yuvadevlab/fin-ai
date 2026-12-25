@@ -189,7 +189,7 @@ pnpm typecheck
 | Variable                            |  Type  |     Default / Local     | Required | Description                                                         |
 | :---------------------------------- | :----: | :---------------------: | :------: | :------------------------------------------------------------------ |
 | `PORT`                              | Number |         `4001`          |   Yes    | NestJS API listening port (`4001` locally, Cloud Run `8080`).       |
-| `DATABASE_URL`                      | String |            —            |   Yes    | PostgreSQL connection string (`finai` database on Neon).            |
+| `DATABASE_URL`                      | String |            —            |   Yes    | PostgreSQL connection string (`fin-ai` database on Neon).           |
 | `DEVLAB_PORTAL_API_URL`             | String | `http://localhost:4000` |   Yes    | DevLab Portal API URL for OIDC and JWKS verification.               |
 | `NEXT_PUBLIC_DEVLAB_PORTAL_WEB_URL` | String | `http://localhost:3000` |   Yes    | DevLab Portal Web UI URL for browser SSO login and redirects.       |
 | `NEXT_PUBLIC_DEVLAB_PORTAL_API_URL` | String | `http://localhost:4000` |   Yes    | DevLab Portal API URL for app status checks.                        |

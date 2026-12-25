@@ -11,8 +11,8 @@ export interface InfoButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEl
 export const InfoButton = React.forwardRef<HTMLButtonElement, InfoButtonProps>(
   ({ tooltip, className, type = "button", ...props }, ref) => {
     const button = (
-      <button ref={ref} type={type} className={cn("finai-info-btn", className)} {...props}>
-        <Info className="finai-info-btn-icon" aria-hidden="true" />
+      <button ref={ref} type={type} className={cn("fin-ai-info-btn", className)} {...props}>
+        <Info className="fin-ai-info-btn-icon" aria-hidden="true" />
       </button>
     );
 

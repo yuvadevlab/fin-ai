@@ -6,9 +6,9 @@
 
 @layer dl-tokens {
   :root,
-  [data-brand="finai"],
-  [data-theme="finai"],
-  [data-theme="finai-light"] {
+  [data-brand="fin-ai"],
+  [data-theme="fin-ai"],
+  [data-theme="fin-ai-light"] {
     /* ── Typography & Baseline Theme Tokens ───────────────────────────────── */
     --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
     --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;

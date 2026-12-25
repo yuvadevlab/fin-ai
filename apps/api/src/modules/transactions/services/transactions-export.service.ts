@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { Logger } from "@yuva-devlab/logger";
+import { DEVLAB_CONFIG } from "@fin-ai/shared-types";
 import { Prisma } from "@fin-ai/database";
 import { PrismaService } from "@/modules/prisma/prisma.service";
 import { resolveWorkspaceMemberIds } from "@/common/utils/workspace.util";
@@ -118,7 +119,7 @@ export class TransactionsExportService {
       });
     }
 
-    await wsRef.protect("finai_ref_protected", {
+    await wsRef.protect(`${DEVLAB_CONFIG.APP_ID}_ref_protected`, {
       selectLockedCells: true,
       selectUnlockedCells: true,
     });

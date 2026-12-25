@@ -7,7 +7,7 @@
 services:
   # ─── FinAI Backend API ──────────────────────────────────────────────────────
   - type: web
-    name: finai-api
+    name: fin-ai-api
     runtime: docker
     dockerfilePath: ./Dockerfile.api
     dockerContext: .
@@ -38,7 +38,7 @@ services:
 
   # ─── FinAI Web Frontend ─────────────────────────────────────────────────────
   - type: web
-    name: finai-web
+    name: fin-ai-web
     runtime: docker
     dockerfilePath: ./Dockerfile.web
     dockerContext: .
@@ -53,7 +53,7 @@ services:
       - key: NEXT_PUBLIC_API_URL
         fromService:
           type: web
-          name: finai-api
+          name: fin-ai-api
           property: host
       - key: NEXT_PUBLIC_DEVLAB_PORTAL_WEB_URL
         sync: false

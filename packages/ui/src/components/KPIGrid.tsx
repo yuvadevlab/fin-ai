@@ -7,7 +7,7 @@ interface KPIGridProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export function KPIGrid({ children, className, ...props }: KPIGridProps) {
   return (
-    <section className={cn("finai-kpi-grid", className)} {...props}>
+    <section className={cn("fin-ai-kpi-grid", className)} {...props}>
       {children}
     </section>
   );

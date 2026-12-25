@@ -2,7 +2,7 @@
 
 **Author:** `yuva.devlab@gmail.com`  
 **Scope:** Production & Dev Deployment (Vercel + Google Cloud Run + Neon)  
-**Stack:** Next.js 15 Web, NestJS 11 API, Neon PostgreSQL 16 (`finai`), DevLab Portal SSO, DevLab AI Studio Gateway
+**Stack:** Next.js 15 Web, NestJS 11 API, Neon PostgreSQL 16 (`fin-ai`), DevLab Portal SSO, DevLab AI Studio Gateway
 
 ---
 
@@ -14,8 +14,8 @@ FinAI operates on a modular, decoupled three-tier architecture:
 flowchart TD
     Client["User Browser / Client"]
     Web["Frontend: FinAI Web (Next.js 15)<br/>dev: fin-ai-dev-yuvadevlab.vercel.app<br/>prod: fin-ai-yuvadevlab.vercel.app"]
-    API["Backend: FinAI API (Cloud Run asia-southeast1)<br/>dev: finai-api-dev-3vk6wlo5vq-as.a.run.app<br/>prod: finai-api-3vk6wlo5vq-as.a.run.app"]
-    DB["Database: Neon PostgreSQL (devlab-ecosystem)<br/>dev: development / finai · prod: production / finai"]
+    API["Backend: FinAI API (Cloud Run asia-southeast1)<br/>dev: fin-ai-api-dev-3vk6wlo5vq-as.a.run.app<br/>prod: fin-ai-api-3vk6wlo5vq-as.a.run.app"]
+    DB["Database: Neon PostgreSQL (devlab-ecosystem)<br/>dev: development / fin-ai · prod: production / fin-ai"]
     AI["AI Gateway: DevLab AI Studio Gateway<br/>dev: devlab-ai-studio-gateway-dev · prod: devlab-ai-studio-gateway"]
     Portal["IAM Authority: DevLab Portal<br/>dev: devlab-portal-api-dev · prod: devlab-portal-api"]
 
@@ -51,7 +51,7 @@ flowchart TD
    ```
 3. Set your connection string in the environment:
    ```bash
-   export DATABASE_URL="postgresql://user:password@host:5432/finai?sslmode=require"
+   export DATABASE_URL="postgresql://user:password@host:5432/fin-ai?sslmode=require"
    ```
 4. Run Prisma database migrations to apply the schema:
    ```bash
@@ -95,11 +95,11 @@ Build and deploy the backend container using [Dockerfile.api](../Dockerfile.api)
 
 ```bash
 # Build container image
-docker build -t finai-api -f Dockerfile.api .
+docker build -t fin-ai-api -f Dockerfile.api .
 
 # Deploy to Google Cloud Run
-gcloud run deploy finai-api \
-  --image gcr.io/YOUR_PROJECT_ID/finai-api \
+gcloud run deploy fin-ai-api \
+  --image gcr.io/YOUR_PROJECT_ID/fin-ai-api \
   --platform managed \
   --region us-central1 \
   --allow-unauthenticated \
@@ -135,15 +135,14 @@ Deploy directly using the [render.yaml](../render.yaml) specification in the rep
    - `NEXT_PUBLIC_API_URL`: Backend API base URL
    - `NEXT_PUBLIC_DEVLAB_PORTAL_WEB_URL`: Portal Web URL for SSO login
    - `NEXT_PUBLIC_DEVLAB_PORTAL_API_URL`: Portal API URL
-   - `NEXT_PUBLIC_APP_ID`: `finai`
 
 #### Option B: Standalone Container Deployment
 
 Build and run using [Dockerfile.web](../Dockerfile.web):
 
 ```bash
-docker build -t finai-web -f Dockerfile.web .
-docker run -p 3001:3001 -e NEXT_PUBLIC_API_URL=https://api.yourdomain.com finai-web
+docker build -t fin-ai-web -f Dockerfile.web .
+docker run -p 3001:3001 -e NEXT_PUBLIC_API_URL=https://api.yourdomain.com fin-ai-web
 ```
 
 ---

@@ -38,20 +38,20 @@ export function DataTable<T>({
   ...props
 }: DataTableProps<T>) {
   const tableContent = (
-    <table className={cn("finai-table", tableClassName)}>
-      <thead className={cn("finai-table-thead", fillViewport && "finai-table-thead--sticky")}>
+    <table className={cn("fin-ai-table", tableClassName)}>
+      <thead className={cn("fin-ai-table-thead", fillViewport && "fin-ai-table-thead--sticky")}>
         <tr>
           {columns.map((col, index) => (
-            <th key={index} scope="col" className={cn("finai-table-th", col.className)}>
+            <th key={index} scope="col" className={cn("fin-ai-table-th", col.className)}>
               {col.header}
             </th>
           ))}
         </tr>
       </thead>
-      <tbody className="finai-table-tbody">
+      <tbody className="fin-ai-table-tbody">
         {data.length === 0 ? (
           <tr>
-            <td colSpan={columns.length} className="finai-table-empty" aria-live="polite">
+            <td colSpan={columns.length} className="fin-ai-table-empty" aria-live="polite">
               No data available
             </td>
           </tr>
@@ -72,10 +72,10 @@ export function DataTable<T>({
               }
               tabIndex={onRowClick ? 0 : undefined}
               role={onRowClick ? "button" : undefined}
-              className={cn(onRowClick && "finai-table-row--interactive")}
+              className={cn(onRowClick && "fin-ai-table-row--interactive")}
             >
               {columns.map((col, colIndex) => (
-                <td key={colIndex} className={cn("finai-table-td", col.className)}>
+                <td key={colIndex} className={cn("fin-ai-table-td", col.className)}>
                   {col.accessor(item)}
                 </td>
               ))}
@@ -88,12 +88,12 @@ export function DataTable<T>({
 
   return (
     <div
-      className={cn("finai-table-shell", fillViewport && "finai-table-shell--fill", className)}
+      className={cn("fin-ai-table-shell", fillViewport && "fin-ai-table-shell--fill", className)}
       {...props}
     >
-      <div className="finai-table-scroll-area">{tableContent}</div>
+      <div className="fin-ai-table-scroll-area">{tableContent}</div>
       {pagination && (
-        <div className="finai-table-pagination-footer">
+        <div className="fin-ai-table-pagination-footer">
           <Pagination {...pagination} />
         </div>
       )}

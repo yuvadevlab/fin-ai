@@ -25,14 +25,14 @@ export function StatusBadge({
   const isWarn = status === BudgetStatus.NEAR_LIMIT || status === "near";
 
   const getBadgeVariantClass = () => {
-    if (isOver) return "finai-badge--over";
-    if (isAtLimit) return "finai-badge--at-limit";
-    if (isWarn) return "finai-badge--near-limit";
-    return "finai-badge--on-track";
+    if (isOver) return "fin-ai-badge--over";
+    if (isAtLimit) return "fin-ai-badge--at-limit";
+    if (isWarn) return "fin-ai-badge--near-limit";
+    return "fin-ai-badge--on-track";
   };
 
   return (
-    <span className={cn("finai-badge", getBadgeVariantClass(), className)} {...props}>
+    <span className={cn("fin-ai-badge", getBadgeVariantClass(), className)} {...props}>
       {(isOver || isAtLimit) && <AlertTriangle className="fn-icon-xs" />}
       {isOver ? overText : isAtLimit ? limitText : isWarn ? warnText : trackText}
     </span>

@@ -156,9 +156,9 @@ export type DevLabConfigCatalog = typeof DEVLAB_CONFIG;
  * Canonical DevLab AI Studio profile slugs consumed by FinAI frontend and backend.
  */
 export enum StudioProfileSlug {
-  ADVISOR = "finai-advisor",
-  INSIGHT = "finai-insight",
-  EMOJI = "finai-emoji",
+  ADVISOR = "fin-ai-advisor",
+  INSIGHT = "fin-ai-insight",
+  EMOJI = "fin-ai-emoji",
 }
 
 /**

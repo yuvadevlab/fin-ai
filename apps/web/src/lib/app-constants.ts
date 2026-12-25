@@ -7,7 +7,7 @@
 import { DEVLAB_CONFIG, FINAI_TIMINGS } from "@fin-ai/shared-types";
 
 /** Application platform identifier consumed by DevLab auth and telemetry */
-export const APP_ID = process.env.NEXT_PUBLIC_APP_ID || DEVLAB_CONFIG.APP_ID;
+export const APP_ID = DEVLAB_CONFIG.APP_ID;
 
 /** Env-configurable notifications polling interval (defaults to FINAI_TIMINGS.NOTIFICATIONS_POLL_INTERVAL_MS) */
 export const NOTIFICATIONS_POLL_INTERVAL_MS =
