@@ -8,7 +8,7 @@
 @import "@fontsource-variable/jetbrains-mono/wght.css";
 @import "@fin-ai/ui/styles.css";
 @import "@yuva-devlab/agent-ui/styles.css";
-@import "../styles/finai-agent-chat.css";
+@import "../styles/fin-ai-agent-chat.css";
 @import "../styles/loans.css";
 @import "@yuva-devlab/agent-ui/styles.css";
 @import "../styles/marketing/marketing-shell.css";
@@ -25,10 +25,9 @@
 :root,
 html,
 body,
-[data-brand="finai"],
-[data-theme="finai"],
 [data-brand="fin-ai"],
-[data-theme="fin-ai"] {
+[data-theme="fin-ai"],
+[data-theme="fin-ai-light"] {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 }
@@ -45,8 +44,8 @@ body {
 }
 
 /* Guard: Fixed viewport constraint applied only when the desktop app shell is mounted */
-html:has(.finai-app-shell),
-body:has(.finai-app-shell) {
+html:has(.fin-ai-app-shell),
+body:has(.fin-ai-app-shell) {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;

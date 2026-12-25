@@ -6,7 +6,7 @@
  */
 
 @layer dl-components {
-  .finai-pagination {
+  .fin-ai-pagination {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -20,67 +20,67 @@
   }
 
   @media (min-width: 640px) {
-    .finai-pagination {
+    .fin-ai-pagination {
       gap: 1rem;
       padding-inline: 1.5rem;
       padding-block: 0.875rem;
     }
   }
 
-  .finai-pagination-left {
+  .fin-ai-pagination-left {
     display: flex;
     align-items: center;
     gap: 1rem;
   }
 
-  .finai-pagination-info {
+  .fin-ai-pagination-info {
     font-weight: 500;
   }
 
-  .finai-pagination-current {
+  .fin-ai-pagination-current {
     font-weight: 600;
     color: var(--foreground);
   }
 
-  .finai-pagination-items-total {
+  .fin-ai-pagination-items-total {
     margin-left: 0.25rem;
     font-weight: 400;
     color: var(--muted-foreground);
   }
 
-  .finai-pagination-size {
+  .fin-ai-pagination-size {
     display: flex;
     align-items: center;
     gap: 0.5rem;
   }
 
-  .finai-pagination-size-label {
+  .fin-ai-pagination-size-label {
     display: none;
   }
 
   @media (min-width: 640px) {
-    .finai-pagination-size-label {
+    .fin-ai-pagination-size-label {
       display: inline;
     }
   }
 
-  .finai-pagination-size-trigger {
+  .fin-ai-pagination-size-trigger {
     height: 2rem;
     width: 4.375rem;
     font-size: 0.75rem;
   }
 
-  .finai-pagination-size-item {
+  .fin-ai-pagination-size-item {
     font-size: 0.75rem;
   }
 
-  .finai-pagination-controls {
+  .fin-ai-pagination-controls {
     display: flex;
     align-items: center;
     gap: 0.5rem;
   }
 
-  .finai-pagination-btn {
+  .fin-ai-pagination-btn {
     height: 2rem;
     display: inline-flex;
     align-items: center;
@@ -89,7 +89,7 @@
     font-size: 0.75rem;
   }
 
-  .finai-pagination-btn-icon {
+  .fin-ai-pagination-btn-icon {
     width: 0.875rem;
     height: 0.875rem;
   }

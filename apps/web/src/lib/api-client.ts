@@ -71,7 +71,9 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
       localStorage.getItem(StorageKey.DEVLAB_AUTH_TOKEN);
 
     if (!token && typeof document !== "undefined") {
-      const match = document.cookie.match(/(?:^|;\s*)(?:finai_token|devlab_access_token)=([^;]+)/);
+      const match = document.cookie.match(
+        new RegExp(`(?:^|;\\s*)(?:${StorageKey.TOKEN}|${StorageKey.DEVLAB_ACCESS_TOKEN})=([^;]+)`),
+      );
       if (match?.[1]) {
         token = decodeURIComponent(match[1]);
         localStorage.setItem(StorageKey.TOKEN, token);

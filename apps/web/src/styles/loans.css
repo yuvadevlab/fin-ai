@@ -18,16 +18,16 @@
     color: var(--muted-foreground);
   }
 
-  .fn-loan-progress-card .finai-progress-card-top > div:first-child {
+  .fn-loan-progress-card .fin-ai-progress-card-top > div:first-child {
     min-inline-size: 0;
   }
 
-  .fn-loan-progress-card .finai-progress-card-title,
-  .fn-loan-progress-card .finai-progress-card-sub {
+  .fn-loan-progress-card .fin-ai-progress-card-title,
+  .fn-loan-progress-card .fin-ai-progress-card-sub {
     overflow-wrap: anywhere;
   }
 
-  .fn-loan-progress-card .finai-progress-card-footer {
+  .fn-loan-progress-card .fin-ai-progress-card-footer {
     flex-wrap: wrap;
     gap: 0.5rem;
   }

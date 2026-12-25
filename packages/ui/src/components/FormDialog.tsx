@@ -59,17 +59,17 @@ export function FormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
 
-      <DialogContent className={cn("finai-dialog-content", className)}>
-        <form onSubmit={onSubmit} className="finai-dialog-form">
-          <DialogHeader className="finai-dialog-header">
+      <DialogContent className={cn("fin-ai-dialog-content", className)}>
+        <form onSubmit={onSubmit} className="fin-ai-dialog-form">
+          <DialogHeader className="fin-ai-dialog-header">
             <DialogTitle>{title}</DialogTitle>
 
             {description ? <DialogDescription>{description}</DialogDescription> : null}
           </DialogHeader>
 
-          <DialogBody className="finai-dialog-body">{children}</DialogBody>
+          <DialogBody className="fin-ai-dialog-body">{children}</DialogBody>
 
-          <DialogFooter className="finai-dialog-footer">
+          <DialogFooter className="fin-ai-dialog-footer">
             <Button type="button" variant="ghost" onClick={onCancel} disabled={loading}>
               {cancelLabel || copy.CANCEL}
             </Button>

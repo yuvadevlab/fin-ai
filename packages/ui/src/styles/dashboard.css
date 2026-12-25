@@ -143,7 +143,7 @@
   }
 
   /* ── Score Gauge Component ──────────────────────────────────────────────── */
-  .finai-score-gauge {
+  .fin-ai-score-gauge {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -151,36 +151,36 @@
     text-align: center;
   }
 
-  .finai-score-gauge-ring-wrap {
+  .fin-ai-score-gauge-ring-wrap {
     position: relative;
   }
 
-  .finai-score-gauge-arc {
+  .fin-ai-score-gauge-arc {
     transition: stroke-dashoffset 800ms ease-out;
   }
 
-  .finai-score-gauge--excellent {
+  .fin-ai-score-gauge--excellent {
     color: var(--primary);
     stroke: var(--primary);
   }
 
-  .finai-score-gauge--good {
+  .fin-ai-score-gauge--good {
     color: var(--warning, #f59e0b);
     stroke: var(--warning, #f59e0b);
   }
 
-  .finai-score-gauge--poor {
+  .fin-ai-score-gauge--poor {
     color: var(--destructive);
     stroke: var(--destructive);
   }
 
-  .finai-score-gauge-svg {
+  .fin-ai-score-gauge-svg {
     width: 100%;
     height: 100%;
     transform: rotate(-90deg);
   }
 
-  .finai-score-gauge-center {
+  .fin-ai-score-gauge-center {
     position: absolute;
     inset: 0;
     display: flex;
@@ -189,7 +189,7 @@
     justify-content: center;
   }
 
-  .finai-score-gauge-value {
+  .fin-ai-score-gauge-value {
     font-size: 2.25rem;
     font-weight: 700;
     letter-spacing: -0.025em;
@@ -197,7 +197,7 @@
     line-height: 1;
   }
 
-  .finai-score-gauge-label {
+  .fin-ai-score-gauge-label {
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.05em;
@@ -206,7 +206,7 @@
     margin-top: 0.25rem;
   }
 
-  .finai-score-gauge-rating {
+  .fin-ai-score-gauge-rating {
     margin-top: 1rem;
     font-size: 0.875rem;
     font-weight: 700;

@@ -8,7 +8,7 @@ export interface ServerAuth {
 
 /**
  * Reads the auth token and active workspace from request cookies.
- * Supports both finai-native token and DevLab platform access token.
+ * Supports both fin-ai-native token and DevLab platform access token.
  * Returns null when token cookie is missing (unauthenticated request).
  */
 export async function getServerAuth(): Promise<ServerAuth | null> {

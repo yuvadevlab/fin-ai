@@ -113,7 +113,7 @@ This is not a component library. It is a **design language with architectural di
 
 ### FinAI Repository Audit
 
-**Location:** `/Users/yuvarajpattabi/Yuva/yuva-devlab/Repos/finai`
+**Location:** `/Users/yuvarajpattabi/Yuva/yuva-devlab/Repos/fin-ai`
 **Package Manager:** pnpm
 **Frontend:** Next.js 15.x (App Router)
 **CSS Architecture:** **Platform Design Tokens & CSS Utilities**

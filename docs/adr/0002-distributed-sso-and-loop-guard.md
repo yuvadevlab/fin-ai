@@ -32,4 +32,4 @@ We implemented a multi-layered authentication resilience architecture:
 
 ### Negative / Tradeoffs
 
-- Requires coordinated redirect parameter standards (`?app=finai&redirect=...`) across all consumer applications.
+- Requires coordinated redirect parameter standards (`?app=fin-ai&redirect=...`) across all consumer applications.

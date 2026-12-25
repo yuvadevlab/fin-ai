@@ -28,8 +28,8 @@
     min-height: 100%;
   }
 
-  html:has(.finai-app-shell),
-  body:has(.finai-app-shell) {
+  html:has(.fin-ai-app-shell),
+  body:has(.fin-ai-app-shell) {
     height: 100%;
     overflow: hidden;
     overscroll-behavior: none;

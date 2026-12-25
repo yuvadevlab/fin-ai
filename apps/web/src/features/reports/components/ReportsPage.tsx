@@ -81,7 +81,7 @@ export function ReportsPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `finai-report-${monthLabel.toLowerCase().replace(/\s+/g, "-")}.csv`;
+    link.download = `fin-ai-report-${monthLabel.toLowerCase().replace(/\s+/g, "-")}.csv`;
     link.click();
     URL.revokeObjectURL(url);
     toast.success(UI_COPY.REPORTS.CSV_READY);

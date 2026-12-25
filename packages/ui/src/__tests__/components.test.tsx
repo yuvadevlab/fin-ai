@@ -51,13 +51,13 @@ describe("UI Component Library (Unit Tests)", () => {
       // The color is applied to the circle and the rating.
       // We'll check the rating text color.
       rerender(<ScoreGauge score={85} showRating rating="Excellent" />);
-      expect(screen.getByText("Excellent")).toHaveClass("finai-score-gauge--excellent");
+      expect(screen.getByText("Excellent")).toHaveClass("fin-ai-score-gauge--excellent");
 
       rerender(<ScoreGauge score={70} showRating rating="Good" />);
-      expect(screen.getByText("Good")).toHaveClass("finai-score-gauge--good");
+      expect(screen.getByText("Good")).toHaveClass("fin-ai-score-gauge--good");
 
       rerender(<ScoreGauge score={40} showRating rating="Poor" />);
-      expect(screen.getByText("Poor")).toHaveClass("finai-score-gauge--poor");
+      expect(screen.getByText("Poor")).toHaveClass("fin-ai-score-gauge--poor");
     });
 
     it("should have correct accessibility attributes", () => {

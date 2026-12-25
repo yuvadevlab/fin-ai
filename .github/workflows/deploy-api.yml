@@ -36,8 +36,8 @@ jobs:
     needs: [validate]
     uses: yuvadevlab/.github/.github/workflows/reusable-deploy-cloudrun.yml@main
     with:
-      service-name: finai-api-staging
-      image-name: finai-api
+      service-name: fin-ai-api-staging
+      image-name: fin-ai-api
       dockerfile: Dockerfile.api
       port: 4001
       infisical-project-slug: fin-ai-b-hwl

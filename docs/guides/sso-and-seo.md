@@ -131,7 +131,7 @@ Follow these sequential steps when connecting the deployed FinAI production doma
    ```
    https://fin-ai-yuvadevlab.vercel.app
    ```
-   _(Or the custom domain if mapped, e.g., `https://finai.yuvadevlab.com`)_.
+   _(Or the custom domain if mapped, e.g., `https://fin-ai.yuvadevlab.com`)_.
 4. Choose verification method:
    - **Recommended (HTML Tag)**: Copy the verification tag `content` string (e.g., `google-site-verification=XYZ...`) and add it to `FINAI_METADATA.GOOGLE_VERIFICATION` in `seo.constants.ts` or as an environment variable `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`.
    - **Alternative (DNS TXT)**: If using a custom root domain, add the Google TXT record to your DNS provider.

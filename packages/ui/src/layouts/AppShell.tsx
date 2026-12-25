@@ -10,15 +10,15 @@ interface AppShellProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export function AppShell({ sidebar, topbar, children, className, ...props }: AppShellProps) {
   return (
-    <div className={cn("finai-app-shell", className)} {...props}>
+    <div className={cn("fin-ai-app-shell", className)} {...props}>
       {sidebar}
-      <div className="finai-app-shell-main">
+      <div className="fin-ai-app-shell-main">
         {topbar}
         {/* id="main-content" is the target for the skip-to-content link in layout.tsx */}
         <main
           id="main-content"
           aria-label={UI_COPY_CONSTANTS.APP_SHELL.MAIN_ARIA}
-          className="finai-main-content"
+          className="fin-ai-main-content"
           tabIndex={-1}
         >
           {children}

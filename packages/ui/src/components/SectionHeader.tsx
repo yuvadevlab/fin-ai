@@ -8,7 +8,7 @@ interface SectionHeaderProps extends React.HTMLAttributes<HTMLHeadingElement> {
 
 export function SectionHeader({ title, className, ...props }: SectionHeaderProps) {
   return (
-    <h3 className={cn("finai-section-header", className)} {...props}>
+    <h3 className={cn("fin-ai-section-header", className)} {...props}>
       {title}
     </h3>
   );

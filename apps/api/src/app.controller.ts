@@ -1,7 +1,7 @@
 import { Controller, Get } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Logger } from "@yuva-devlab/logger";
-import { API_ENDPOINTS, ServiceStatus } from "@fin-ai/shared-types";
+import { API_ENDPOINTS, DEVLAB_CONFIG, ServiceStatus } from "@fin-ai/shared-types";
 import { API_VERSION, BUILD_METADATA } from "./version";
 
 @ApiTags("Health")
@@ -18,7 +18,7 @@ export class AppController {
     return {
       status: ServiceStatus.OK,
       timestamp: new Date().toISOString(),
-      service: "finai-api",
+      service: `${DEVLAB_CONFIG.APP_ID}-api`,
       version: API_VERSION,
       build: BUILD_METADATA,
       uptime: process.uptime(),

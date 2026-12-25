@@ -9,7 +9,7 @@ export function useTheme(): Theme {
     const updateTheme = () => {
       const isDark =
         document.documentElement.classList.contains("dark") ||
-        document.documentElement.getAttribute("data-theme") === "finai-dark";
+        document.documentElement.getAttribute("data-theme") === "fin-ai-dark";
       setTheme(isDark ? "dark" : "light");
     };
 

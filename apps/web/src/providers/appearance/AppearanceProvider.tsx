@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { StorageKey } from "@fin-ai/shared-types";
+import { APP_ID } from "@/lib/app-constants";
 import { AppearanceContext, AppearancePrefs } from "./appearance-context";
 
 const STORAGE_KEY = StorageKey.APPEARANCE;
@@ -57,7 +58,7 @@ function applyTheme(theme: string) {
   const resolved = resolveTheme(theme);
   const isDark = resolved === "dark";
   document.documentElement.classList.toggle("dark", isDark);
-  document.documentElement.setAttribute("data-theme", isDark ? "finai-dark" : "finai");
+  document.documentElement.setAttribute("data-theme", isDark ? `${APP_ID}-dark` : APP_ID);
 }
 
 function applyDensity(density: string) {
