@@ -104,7 +104,7 @@
   }
 
   /* ── Universal Info Trigger Button ─────────────────────────────────────── */
-  .finai-info-btn {
+  .fin-ai-info-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -123,28 +123,28 @@
       transform 150ms ease;
   }
 
-  .finai-info-btn:hover {
+  .fin-ai-info-btn:hover {
     color: var(--foreground);
     background-color: color-mix(in srgb, var(--secondary) 60%, transparent);
   }
 
-  .finai-info-btn:active {
+  .fin-ai-info-btn:active {
     transform: scale(0.95);
   }
 
-  .finai-info-btn-icon {
+  .fin-ai-info-btn-icon {
     width: 0.875rem;
     height: 0.875rem;
   }
 
   /* ── Brand Logo Component ──────────────────────────────────────────────── */
-  .finai-brand-logo {
+  .fin-ai-brand-logo {
     display: flex;
     align-items: center;
     gap: 0.5rem;
   }
 
-  .finai-brand-logo-mark {
+  .fin-ai-brand-logo-mark {
     display: flex;
     flex-shrink: 0;
     align-items: center;
@@ -158,7 +158,7 @@
     outline: 4px solid color-mix(in srgb, var(--primary) 20%, transparent);
   }
 
-  .finai-brand-logo-mark--compact {
+  .fin-ai-brand-logo-mark--compact {
     width: 2rem;
     height: 2rem;
     border-radius: var(--radius-lg, 0.5rem);
@@ -166,17 +166,17 @@
     outline: none;
   }
 
-  .finai-brand-logo-icon {
+  .fin-ai-brand-logo-icon {
     width: 1.25rem;
     height: 1.25rem;
   }
 
-  .finai-brand-logo-icon--compact {
+  .fin-ai-brand-logo-icon--compact {
     width: 1rem;
     height: 1rem;
   }
 
-  .finai-brand-logo-text {
+  .fin-ai-brand-logo-text {
     font-size: 1rem;
     font-weight: 700;
     letter-spacing: -0.025em;

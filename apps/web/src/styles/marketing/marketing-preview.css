@@ -85,14 +85,14 @@
   }
 
   :root.dark .fn-mkt-preview-img--dark,
-  :root[data-theme="finai-dark"] .fn-mkt-preview-img--dark,
-  [data-theme="finai-dark"] .fn-mkt-preview-img--dark {
+  :root[data-theme="fin-ai-dark"] .fn-mkt-preview-img--dark,
+  [data-theme="fin-ai-dark"] .fn-mkt-preview-img--dark {
     display: block;
   }
 
   :root.dark .fn-mkt-preview-img--light,
-  :root[data-theme="finai-dark"] .fn-mkt-preview-img--light,
-  [data-theme="finai-dark"] .fn-mkt-preview-img--light {
+  :root[data-theme="fin-ai-dark"] .fn-mkt-preview-img--light,
+  [data-theme="fin-ai-dark"] .fn-mkt-preview-img--light {
     display: none;
   }
 

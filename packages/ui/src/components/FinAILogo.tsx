@@ -19,21 +19,21 @@ export function FinAILogo({
   ...props
 }: FinAILogoProps) {
   return (
-    <div className={cn("finai-brand-logo", className)} {...props}>
+    <div className={cn("fin-ai-brand-logo", className)} {...props}>
       <div
         className={cn(
-          "finai-brand-logo-mark",
-          compact && "finai-brand-logo-mark--compact",
+          "fin-ai-brand-logo-mark",
+          compact && "fin-ai-brand-logo-mark--compact",
           markClassName,
         )}
         aria-hidden="true"
       >
         <ChartNoAxesCombined
-          className={cn("finai-brand-logo-icon", compact && "finai-brand-logo-icon--compact")}
+          className={cn("fin-ai-brand-logo-icon", compact && "fin-ai-brand-logo-icon--compact")}
           aria-hidden="true"
         />
       </div>
-      {showName && <span className="finai-brand-logo-text">{UI_COPY_CONSTANTS.BRAND.NAME}</span>}
+      {showName && <span className="fin-ai-brand-logo-text">{UI_COPY_CONSTANTS.BRAND.NAME}</span>}
     </div>
   );
 }

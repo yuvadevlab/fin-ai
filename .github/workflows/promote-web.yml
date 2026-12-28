@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: promote-web-finai
+  group: promote-web-fin-ai
   cancel-in-progress: false
 
 jobs:

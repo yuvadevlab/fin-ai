@@ -4,10 +4,12 @@
  * @module @fin-ai/api/mcp
  */
 
+import { DEVLAB_CONFIG } from "@fin-ai/shared-types";
+
 export const MCP_PROTOCOL_VERSION = "2024-11-05";
 
 export const MCP_SERVER_INFO = {
-  name: "fin-ai-mcp",
+  name: `${DEVLAB_CONFIG.APP_ID}-mcp`,
   version: "1.0.0",
 } as const;
 

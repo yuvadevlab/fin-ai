@@ -6,7 +6,7 @@
 
 @layer dl-components {
   /* ── Table Page Container ───────────────────────────────────────────────── */
-  .finai-table-page-container {
+  .fin-ai-table-page-container {
     display: flex;
     flex-direction: column;
     min-height: 100%;
@@ -16,7 +16,7 @@
   }
 
   @media (min-width: 768px) {
-    .finai-table-page-container {
+    .fin-ai-table-page-container {
       flex: 1;
       height: 100%;
       min-height: 0;
@@ -24,7 +24,7 @@
     }
   }
 
-  .finai-table-page-header {
+  .fin-ai-table-page-header {
     flex-shrink: 0;
     padding-top: var(--page-padding-y);
     display: flex;
@@ -33,12 +33,12 @@
   }
 
   @media (min-width: 640px) {
-    .finai-table-page-header {
+    .fin-ai-table-page-header {
       gap: var(--space-4, 1rem);
     }
   }
 
-  .finai-table-page-body {
+  .fin-ai-table-page-body {
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -49,13 +49,13 @@
   }
 
   @media (min-width: 768px) {
-    .finai-table-page-body {
+    .fin-ai-table-page-body {
       min-height: 0;
     }
   }
 
   /* ── Table Card & Shell ─────────────────────────────────────────────────── */
-  .finai-table-shell {
+  .fin-ai-table-shell {
     background-color: var(--card);
     border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
     border-radius: var(--card-radius, 1rem);
@@ -68,12 +68,12 @@
     max-width: 100%;
   }
 
-  .finai-table-shell--fill {
+  .fin-ai-table-shell--fill {
     height: 100%;
     min-height: 0;
   }
 
-  .finai-table-scroll-area {
+  .fin-ai-table-scroll-area {
     width: 100%;
     min-width: 0;
     max-width: 100%;
@@ -85,7 +85,7 @@
   }
 
   /* ── Native Table Structure ─────────────────────────────────────────────── */
-  .finai-table {
+  .fin-ai-table {
     width: 100%;
     min-width: var(--table-min-width, 35rem);
     border-collapse: collapse;
@@ -93,7 +93,7 @@
     font-size: 0.875rem;
   }
 
-  .finai-table-thead {
+  .fin-ai-table-thead {
     background-color: var(--card);
     color: var(--muted-foreground);
     font-size: 0.6875rem;
@@ -103,42 +103,42 @@
     text-transform: uppercase;
   }
 
-  .finai-table-thead--sticky {
+  .fin-ai-table-thead--sticky {
     position: sticky;
     top: 0;
     z-index: var(--z-sticky-table, 10);
     box-shadow: 0 1px 0 0 var(--border);
   }
 
-  .finai-table-th {
+  .fin-ai-table-th {
     padding-inline: var(--table-cell-padding-x, 1rem);
     padding-block: var(--table-cell-padding-y, 0.75rem);
   }
 
-  .finai-table-tbody {
+  .fin-ai-table-tbody {
     border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
   }
 
-  .finai-table-tbody tr {
+  .fin-ai-table-tbody tr {
     border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
     transition: background-color 150ms ease;
   }
 
-  .finai-table-tbody tr:hover {
+  .fin-ai-table-tbody tr:hover {
     background-color: color-mix(in srgb, var(--secondary) 40%, transparent);
   }
 
-  .finai-table-row--interactive {
+  .fin-ai-table-row--interactive {
     cursor: pointer;
   }
 
-  .finai-table-td {
+  .fin-ai-table-td {
     padding-inline: var(--table-cell-padding-x, 1rem);
     padding-block: var(--table-cell-padding-y, 0.75rem);
     font-weight: 500;
   }
 
-  .finai-table-empty {
+  .fin-ai-table-empty {
     padding-inline: 1.5rem;
     padding-block: 2.5rem;
     text-align: center;
@@ -146,41 +146,41 @@
   }
 
   /* ── Pagination Footer ──────────────────────────────────────────────────── */
-  .finai-table-pagination-footer {
+  .fin-ai-table-pagination-footer {
     flex-shrink: 0;
     border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
     background-color: var(--card);
   }
 
   /* ── Semantic Cell Modifiers ────────────────────────────────────────────── */
-  .finai-table-cell--right {
+  .fin-ai-table-cell--right {
     text-align: right;
   }
 
-  .finai-table-cell--nowrap {
+  .fin-ai-table-cell--nowrap {
     white-space: nowrap;
   }
 
-  .finai-table-cell--asset {
+  .fin-ai-table-cell--asset {
     min-width: 10rem;
   }
 
   @media (min-width: 640px) {
-    .finai-table-cell--asset {
+    .fin-ai-table-cell--asset {
       min-width: 12rem;
     }
   }
 
-  .finai-table-cell--number {
+  .fin-ai-table-cell--number {
     font-variant-numeric: tabular-nums;
   }
 
-  .finai-table-cell--positive {
+  .fin-ai-table-cell--positive {
     color: var(--primary);
     font-weight: 700;
   }
 
-  .finai-table-cell--negative {
+  .fin-ai-table-cell--negative {
     color: var(--destructive);
     font-weight: 700;
   }

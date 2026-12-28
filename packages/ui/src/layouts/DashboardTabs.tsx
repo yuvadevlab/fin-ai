@@ -26,7 +26,7 @@ export function DashboardTabs({
   ...props
 }: DashboardTabsProps) {
   return (
-    <div className={cn("finai-dashboard-tabs", className)} {...props}>
+    <div className={cn("fin-ai-dashboard-tabs", className)} {...props}>
       {tabs.map((t) => {
         // Handle exact matching for home, and prefix matching for sub routes
         const active = t.href === "/" ? pathname === "/" : pathname.startsWith(t.href);
@@ -37,8 +37,8 @@ export function DashboardTabs({
             key={t.href}
             href={t.href}
             className={cn(
-              "finai-dashboard-tab",
-              active ? "finai-dashboard-tab--active" : "finai-dashboard-tab--inactive",
+              "fin-ai-dashboard-tab",
+              active ? "fin-ai-dashboard-tab--active" : "fin-ai-dashboard-tab--inactive",
             )}
           >
             {t.label}

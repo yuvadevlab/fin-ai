@@ -8,18 +8,18 @@ services:
   # ─── Production PostgreSQL 16 (pgvector enabled) ───────────────────────────
   postgres:
     image: pgvector/pgvector:pg16
-    container_name: finai-prod-postgres
+    container_name: fin-ai-prod-postgres
     restart: unless-stopped
     ports:
       - "5432:5432"
     environment:
-      POSTGRES_USER: finai_admin
+      POSTGRES_USER: fin-ai_admin
       POSTGRES_PASSWORD: FinAiSecurePass2026!
-      POSTGRES_DB: finai
+      POSTGRES_DB: fin-ai
     volumes:
-      - finai_prod_pgdata:/var/lib/postgresql/data
+      - fin-ai_prod_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U finai_admin -d finai"]
+      test: ["CMD-SHELL", "pg_isready -U fin-ai_admin -d fin-ai"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -29,7 +29,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.api
-    container_name: finai-prod-api
+    container_name: fin-ai-prod-api
     restart: unless-stopped
     depends_on:
       postgres:
@@ -39,7 +39,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 4001
-      DATABASE_URL: postgresql://finai_admin:FinAiSecurePass2026!@postgres:5432/finai?schema=public
+      DATABASE_URL: postgresql://fin-ai_admin:FinAiSecurePass2026!@postgres:5432/fin-ai?schema=public
       JWT_SECRET: SuperSecretProductionJwtKey2026FinAi!
       JWT_EXPIRY: 7d
       WEB_URL: http://localhost:3001
@@ -56,7 +56,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.web
-    container_name: finai-prod-web
+    container_name: fin-ai-prod-web
     restart: unless-stopped
     depends_on:
       - api
@@ -68,8 +68,7 @@ services:
       NEXT_PUBLIC_API_URL: http://localhost:4001
       NEXT_PUBLIC_DEVLAB_PORTAL_WEB_URL: http://localhost:3000
       NEXT_PUBLIC_DEVLAB_PORTAL_API_URL: http://localhost:4000
-      NEXT_PUBLIC_APP_ID: finai
 
 volumes:
-  finai_prod_pgdata:
+  fin-ai_prod_pgdata:
     driver: local

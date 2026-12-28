@@ -23,25 +23,25 @@ export function StatCard({
   ...props
 }: StatCardProps) {
   return (
-    <ContentCard className={cn("finai-card--stat", className)} {...props}>
+    <ContentCard className={cn("fin-ai-card--stat", className)} {...props}>
       <div>
-        <span className="finai-stat-label">{label}</span>
-        <div className="finai-stat-value">{value}</div>
+        <span className="fin-ai-stat-label">{label}</span>
+        <div className="fin-ai-stat-value">{value}</div>
       </div>
-      <div className="finai-stat-footer">
+      <div className="fin-ai-stat-footer">
         {trend && (
           <span
             className={cn(
-              "finai-stat-trend",
-              trend.kind === "up" && "finai-stat-trend--up",
-              trend.kind === "down" && "finai-stat-trend--down",
-              trend.kind === "flat" && "finai-stat-trend--flat",
+              "fin-ai-stat-trend",
+              trend.kind === "up" && "fin-ai-stat-trend--up",
+              trend.kind === "down" && "fin-ai-stat-trend--down",
+              trend.kind === "flat" && "fin-ai-stat-trend--flat",
             )}
           >
             {trend.value}
           </span>
         )}
-        {hint && <span className="finai-stat-hint">{hint}</span>}
+        {hint && <span className="fin-ai-stat-hint">{hint}</span>}
         {children}
       </div>
     </ContentCard>

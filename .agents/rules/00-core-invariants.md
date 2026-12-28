@@ -18,7 +18,7 @@
 FinAI is organized into strict package boundaries. Never leak side-effects across package boundaries:
 
 ```text
-finai/
+fin-ai/
 ├── apps/
 │   ├── web/                     # Next.js 15 App Router Frontend
 │   └── api/                     # NestJS 10 REST API Backend & Ollama Agent Loop

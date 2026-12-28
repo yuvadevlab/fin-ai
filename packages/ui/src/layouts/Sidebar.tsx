@@ -101,13 +101,13 @@ export function Sidebar({
       <aside
         aria-label={copy.NAV_ARIA}
         className={cn(
-          "finai-sidebar",
+          "fin-ai-sidebar",
           !isMobile
             ? [
-                "finai-sidebar--desktop",
-                isRail ? "finai-sidebar--collapsed" : "finai-sidebar--expanded",
+                "fin-ai-sidebar--desktop",
+                isRail ? "fin-ai-sidebar--collapsed" : "fin-ai-sidebar--expanded",
               ]
-            : "finai-sidebar--mobile",
+            : "fin-ai-sidebar--mobile",
           className,
         )}
         {...props}

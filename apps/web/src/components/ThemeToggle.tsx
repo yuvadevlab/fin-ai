@@ -43,7 +43,7 @@ export function ThemeToggle({
   const handleToggle = () => {
     const currentlyDark =
       document.documentElement.classList.contains("dark") ||
-      document.documentElement.getAttribute("data-theme") === "finai-dark";
+      document.documentElement.getAttribute("data-theme") === "fin-ai-dark";
     apply({ theme: currentlyDark ? "Light" : "Dark" });
   };
 

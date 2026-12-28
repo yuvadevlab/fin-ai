@@ -35,7 +35,7 @@ graph TD
     end
 
     subgraph Persistence Layer
-        DB[("Neon PostgreSQL (finai)")]
+        DB[("Neon PostgreSQL (fin-ai)")]
         Prisma[("Prisma ORM Layer")]
     end
 

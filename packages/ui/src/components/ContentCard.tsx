@@ -7,7 +7,7 @@ interface ContentCardProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export function ContentCard({ children, className, ...props }: ContentCardProps) {
   return (
-    <div className={cn("finai-card", className)} {...props}>
+    <div className={cn("fin-ai-card", className)} {...props}>
       {children}
     </div>
   );

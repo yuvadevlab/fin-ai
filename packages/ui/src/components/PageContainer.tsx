@@ -16,8 +16,8 @@ export function PageContainer({
   return (
     <div
       className={cn(
-        "finai-page-container",
-        fillViewport && "finai-page-container--fill",
+        "fin-ai-page-container",
+        fillViewport && "fin-ai-page-container--fill",
         className,
       )}
       {...props}

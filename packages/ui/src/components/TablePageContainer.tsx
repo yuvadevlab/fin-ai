@@ -34,12 +34,12 @@ interface TablePageContainerProps {
  */
 export function TablePageContainer({ header, children, className }: TablePageContainerProps) {
   return (
-    <div className={cn("finai-table-page-container", className)}>
+    <div className={cn("fin-ai-table-page-container", className)}>
       {/* Header section — pinned on desktop, natural scroll on mobile */}
-      <div className="finai-table-page-header">{header}</div>
+      <div className="fin-ai-table-page-header">{header}</div>
 
       {/* Table container — fills remaining height on desktop, natural height on mobile */}
-      <div className="finai-table-page-body">{children}</div>
+      <div className="fin-ai-table-page-body">{children}</div>
     </div>
   );
 }
