@@ -1,4 +1,4 @@
-name: 🚀 Promote FinAI API to Production
+name: 🚀 Promote FinAI API → Prod
 run-name: "🚀 Promote FinAI API → Prod (${{ inputs.image_tag }})"
 
 on:
