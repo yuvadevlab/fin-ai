@@ -3,16 +3,17 @@
 import React from "react";
 import {
   Button,
-  Label,
   Input,
+  Label,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
+  Text,
 } from "@fin-ai/ui";
 import { Filter } from "lucide-react";
 import { UI_COPY } from "@/lib/ui-copy";
@@ -68,7 +69,7 @@ export function TransactionFiltersPopover({
       </PopoverTrigger>
       <PopoverContent align="end" className="fn-transactions-filter-popover">
         <div className="fn-filter-header">
-          <p className="fn-filter-title">{UI_COPY.TRANSACTIONS.FILTER_TITLE}</p>
+          <Text className="fn-filter-title">{UI_COPY.TRANSACTIONS.FILTER_TITLE}</Text>
           {activeFilterCount > 0 ? (
             <button type="button" className="fn-filter-reset" onClick={clearFilters}>
               {UI_COPY.TRANSACTIONS.RESET_FILTERS}

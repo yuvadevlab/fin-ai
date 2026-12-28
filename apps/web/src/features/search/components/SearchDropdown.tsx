@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, Receipt, Wallet, Target, SearchX } from "lucide-react";
-import { cn } from "@fin-ai/ui";
+import { Text, cn } from "@fin-ai/ui";
 import { PrivacyMoney } from "@/components";
 import { TransactionType } from "@fin-ai/shared-types";
 import { APP_ROUTES } from "@/lib";
@@ -37,14 +37,14 @@ export function SearchDropdown({ query, onClose }: SearchDropdownProps) {
       {!isFetching && !hasResults && (
         <div className="fn-search-empty-wrap">
           <SearchX className="fn-search-empty-icon" />
-          <p className="fn-search-empty-text">{UI_COPY.SEARCH.NO_RESULTS(query)}</p>
+          <Text className="fn-search-empty-text">{UI_COPY.SEARCH.NO_RESULTS(query)}</Text>
         </div>
       )}
 
       {/* Transactions */}
       {(data?.transactions?.length ?? 0) > 0 && (
         <section className="fn-search-section">
-          <p className="fn-search-section-title">{UI_COPY.SEARCH.TRANSACTIONS}</p>
+          <Text className="fn-search-section-title">{UI_COPY.SEARCH.TRANSACTIONS}</Text>
           {data!.transactions.map((t) => (
             <Link
               key={t.id}
@@ -56,10 +56,10 @@ export function SearchDropdown({ query, onClose }: SearchDropdownProps) {
                 <Receipt className="fn-icon-sm" />
               </span>
               <div className="fn-search-item-info">
-                <p className="fn-search-item-title">{t.notes ?? t.categoryName}</p>
-                <p className="fn-search-item-meta">
+                <Text className="fn-search-item-title">{t.notes ?? t.categoryName}</Text>
+                <Text className="fn-search-item-meta">
                   {t.accountName} · {new Date(t.date).toLocaleDateString("en-IN")}
-                </p>
+                </Text>
               </div>
               <span
                 className={cn(
@@ -79,7 +79,7 @@ export function SearchDropdown({ query, onClose }: SearchDropdownProps) {
         <section
           className={cn("fn-search-section", (data?.transactions?.length ?? 0) > 0 && "has-border")}
         >
-          <p className="fn-search-section-title">{UI_COPY.SEARCH.ACCOUNTS}</p>
+          <Text className="fn-search-section-title">{UI_COPY.SEARCH.ACCOUNTS}</Text>
           {data!.accounts.map((a) => (
             <Link
               key={a.id}
@@ -91,10 +91,10 @@ export function SearchDropdown({ query, onClose }: SearchDropdownProps) {
                 <Wallet className="fn-icon-sm" />
               </span>
               <div className="fn-search-item-info">
-                <p className="fn-search-item-title">{a.name}</p>
-                <p className="fn-search-item-meta is-capitalize">
+                <Text className="fn-search-item-title">{a.name}</Text>
+                <Text className="fn-search-item-meta is-capitalize">
                   {a.type.toLowerCase().replace("_", " ")}
-                </p>
+                </Text>
               </div>
               <PrivacyMoney value={a.balance} className="fn-search-amount" />
             </Link>
@@ -111,7 +111,7 @@ export function SearchDropdown({ query, onClose }: SearchDropdownProps) {
               "has-border",
           )}
         >
-          <p className="fn-search-section-title">{UI_COPY.SEARCH.GOALS}</p>
+          <Text className="fn-search-section-title">{UI_COPY.SEARCH.GOALS}</Text>
           {data!.goals.map((g) => {
             const pct = Math.min(100, Math.round((g.currentAmount / g.targetAmount) * 100));
             return (
@@ -120,7 +120,7 @@ export function SearchDropdown({ query, onClose }: SearchDropdownProps) {
                   <Target className="fn-icon-sm" />
                 </span>
                 <div className="fn-search-item-info">
-                  <p className="fn-search-item-title">{g.name}</p>
+                  <Text className="fn-search-item-title">{g.name}</Text>
                   <div className="fn-search-goal-progress">
                     <div className="fn-search-goal-bar">
                       <div className="fn-search-goal-fill" style={{ width: `${pct}%` }} />

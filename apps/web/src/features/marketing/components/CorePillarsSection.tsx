@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { Badge } from "@fin-ai/ui";
+import { Badge, Heading, Text } from "@fin-ai/ui";
 import {
   ArrowLeftRight,
   PiggyBank,
@@ -29,10 +29,10 @@ export function CorePillarsSection(): React.JSX.Element {
       <div className="fn-mkt-container">
         <div className="fn-mkt-section-header">
           <Badge className="fn-mkt-badge">{copy.SECTION_BADGE}</Badge>
-          <h2 id="features-heading" className="fn-mkt-section-title">
+          <Heading as="h2" id="features-heading" className="fn-mkt-section-title">
             {copy.TITLE}
-          </h2>
-          <p className="fn-mkt-section-sub">{copy.SUBTITLE}</p>
+          </Heading>
+          <Text className="fn-mkt-section-sub">{copy.SUBTITLE}</Text>
         </div>
 
         <div className="fn-mkt-grid-3">
@@ -48,8 +48,10 @@ export function CorePillarsSection(): React.JSX.Element {
                 <div className="fn-mkt-card-icon" aria-hidden="true">
                   <Icon className="fn-icon-md" />
                 </div>
-                <h3 className="fn-mkt-card-title">{item.title}</h3>
-                <p className="fn-mkt-card-desc">{item.description}</p>
+                <Heading as="h3" className="fn-mkt-card-title">
+                  {item.title}
+                </Heading>
+                <Text className="fn-mkt-card-desc">{item.description}</Text>
                 <div className="fn-mkt-card-action" aria-hidden="true">
                   <span>{copy.EXPLORE_ACTION}</span>
                   <ArrowRight className="fn-mkt-card-action-icon" />

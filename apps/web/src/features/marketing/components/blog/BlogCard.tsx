@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Clock, Calendar } from "lucide-react";
 import type { BlogPost } from "../../data/blog-posts.types";
 import { UI_COPY } from "@/lib/ui-copy";
+import { Heading, Text } from "@fin-ai/ui";
 
 export interface BlogCardProps {
   post: BlogPost;
@@ -29,8 +30,10 @@ export function BlogCard({ post }: BlogCardProps): React.JSX.Element {
           </span>
         </div>
       </div>
-      <h2 className="fn-mkt-blog-title">{post.title}</h2>
-      <p className="fn-mkt-blog-desc">{post.description}</p>
+      <Heading as="h2" className="fn-mkt-blog-title">
+        {post.title}
+      </Heading>
+      <Text className="fn-mkt-blog-desc">{post.description}</Text>
       <div className="fn-mkt-blog-read-more">
         <span>{readMoreText}</span>
         <ArrowRight className="fn-icon-xs" />

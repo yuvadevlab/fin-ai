@@ -4,6 +4,7 @@ import { ArrowLeft, Clock, Calendar, User } from "lucide-react";
 import type { BlogPost } from "../../data/blog-posts.types";
 import { APP_ROUTES } from "@/lib/routes";
 import { UI_COPY } from "@/lib/ui-copy";
+import { Heading, Text } from "@fin-ai/ui";
 
 export interface ArticleHeroProps {
   post: BlogPost;
@@ -23,9 +24,11 @@ export function ArticleHero({ post }: ArticleHeroProps): React.JSX.Element {
 
         <div className="fn-mkt-badge">{post.category}</div>
 
-        <h1 className="fn-mkt-hero-headline">{post.title}</h1>
+        <Heading as="h1" className="fn-mkt-hero-headline">
+          {post.title}
+        </Heading>
 
-        <p className="fn-mkt-hero-sub">{post.description}</p>
+        <Text className="fn-mkt-hero-sub">{post.description}</Text>
 
         <div className="fn-mkt-article-meta-row">
           <span className="fn-mkt-meta-pill">

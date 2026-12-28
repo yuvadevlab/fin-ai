@@ -2,7 +2,7 @@
 
 import React from "react";
 import { User, Users, Check, Crown, Shield } from "lucide-react";
-import { Button, Badge } from "@fin-ai/ui";
+import { Badge, Button, Text } from "@fin-ai/ui";
 import { WorkspaceType, WorkspaceRole, type WorkspaceWithRole } from "@fin-ai/shared-types";
 import { UI_COPY } from "@/lib";
 import { useWorkspace } from "@/providers";
@@ -66,8 +66,8 @@ export function WorkspaceListCard() {
                 )}
               </div>
               <div className="fn-workspace-item-details">
-                <p className="fn-workspace-item-name">{ws.name}</p>
-                <p className="fn-workspace-item-meta">{memberMeta}</p>
+                <Text className="fn-workspace-item-name">{ws.name}</Text>
+                <Text className="fn-workspace-item-meta">{memberMeta}</Text>
               </div>
             </div>
 

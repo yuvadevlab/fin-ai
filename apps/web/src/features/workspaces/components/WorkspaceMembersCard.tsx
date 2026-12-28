@@ -2,7 +2,15 @@
 
 import React, { useState } from "react";
 import { UserPlus, LogOut, Trash2, Crown, ShieldCheck, User2 } from "lucide-react";
-import { Button, Badge, Avatar, AvatarFallback, AvatarImage, ConfirmDialog } from "@fin-ai/ui";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Badge,
+  Button,
+  ConfirmDialog,
+  Text,
+} from "@fin-ai/ui";
 import { WorkspaceRole, WorkspaceMember } from "@fin-ai/shared-types";
 import { UI_COPY } from "@/lib";
 import { useWorkspaceMembers, useRemoveMember } from "../api";
@@ -71,8 +79,10 @@ export function WorkspaceMembersCard({
         {/* Header */}
         <div className="fn-workspace-members-header">
           <div>
-            <p className="fn-workspace-members-title">{UI_COPY.WORKSPACES.MEMBERS}</p>
-            <p className="fn-workspace-members-desc">{UI_COPY.WORKSPACES.MEMBERS_DESCRIPTION}</p>
+            <Text className="fn-workspace-members-title">{UI_COPY.WORKSPACES.MEMBERS}</Text>
+            <Text className="fn-workspace-members-desc">
+              {UI_COPY.WORKSPACES.MEMBERS_DESCRIPTION}
+            </Text>
           </div>
           {isOwnerOrAdmin && (
             <Button
@@ -113,16 +123,16 @@ export function WorkspaceMembersCard({
                   </Avatar>
                   <div className="fn-workspace-member-content">
                     <div className="fn-workspace-member-name-row">
-                      <p className="fn-workspace-member-name">
+                      <Text className="fn-workspace-member-name">
                         {member.user?.name ?? UI_COPY.COMMON.PROFILE_MENU.FALLBACK_USER}
-                      </p>
+                      </Text>
                       {isSelf && (
                         <span className="fn-workspace-member-self-badge">
                           {UI_COPY.WORKSPACES.YOU_BADGE}
                         </span>
                       )}
                     </div>
-                    <p className="fn-workspace-member-email">{member.user?.email}</p>
+                    <Text className="fn-workspace-member-email">{member.user?.email}</Text>
                   </div>
                 </div>
 

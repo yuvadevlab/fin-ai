@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { AlertTriangle, MessagesSquare, Zap } from "lucide-react";
-import { cn } from "@fin-ai/ui";
+import { Text, cn } from "@fin-ai/ui";
 import { MarkdownMessage } from "./MarkdownMessage";
 import { ActivityTimeline } from "./ActivityTimeline";
 import { FinancialInsight } from "./FinancialInsight";
@@ -100,9 +100,9 @@ export function AgentRun({
           <div className="fn-chat-error-layout">
             <AlertTriangle className="fn-chat-error-icon" aria-hidden="true" />
             <div className="fn-chat-error-body">
-              <p className="fn-chat-error-title">{UI_COPY.ADVISOR.ERROR_TITLE}</p>
-              <p className="fn-chat-error-message">{error}</p>
-              <p className="fn-chat-error-description">{UI_COPY.ADVISOR.ERROR_DESCRIPTION}</p>
+              <Text className="fn-chat-error-title">{UI_COPY.ADVISOR.ERROR_TITLE}</Text>
+              <Text className="fn-chat-error-message">{error}</Text>
+              <Text className="fn-chat-error-description">{UI_COPY.ADVISOR.ERROR_DESCRIPTION}</Text>
             </div>
           </div>
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { Landmark, PiggyBank, ListChecks } from "lucide-react";
-import { cn } from "@fin-ai/ui";
+import { Text, cn } from "@fin-ai/ui";
 import { AccountType } from "@fin-ai/shared-types";
 import { PrivacyMoney } from "@/components";
 import { UI_COPY } from "@/lib";
@@ -42,7 +42,7 @@ export function FinancialSnapshot() {
         className="fn-snapshot-stat-val"
       />
       <div className="fn-snapshot-card">
-        <p className="fn-snapshot-card-title">{UI_COPY.ADVISOR.SNAPSHOT.THIS_MONTH}</p>
+        <Text className="fn-snapshot-card-title">{UI_COPY.ADVISOR.SNAPSHOT.THIS_MONTH}</Text>
         <div className="fn-snapshot-rows">
           <SnapshotRow
             label={UI_COPY.ADVISOR.SNAPSHOT.INCOME}
@@ -63,7 +63,7 @@ export function FinancialSnapshot() {
         </div>
       </div>
       <div className="fn-snapshot-card">
-        <p className="fn-snapshot-card-title">{UI_COPY.ADVISOR.SNAPSHOT.NET_WORTH}</p>
+        <Text className="fn-snapshot-card-title">{UI_COPY.ADVISOR.SNAPSHOT.NET_WORTH}</Text>
         {hasStats ? (
           <PrivacyMoney value={stats?.netWorth ?? 0} className="fn-snapshot-net-worth" />
         ) : (
@@ -73,7 +73,7 @@ export function FinancialSnapshot() {
 
       {/* Current context counts */}
       <div className="fn-snapshot-card">
-        <p className="fn-snapshot-card-title">{UI_COPY.ADVISOR.SNAPSHOT.CURRENT_CONTEXT}</p>
+        <Text className="fn-snapshot-card-title">{UI_COPY.ADVISOR.SNAPSHOT.CURRENT_CONTEXT}</Text>
         <ul className="fn-snapshot-context-list">
           <ContextCount
             icon={Landmark}
@@ -88,12 +88,12 @@ export function FinancialSnapshot() {
           <ContextCount icon={PiggyBank} label={UI_COPY.ADVISOR.SNAPSHOT.GOALS} value={goalCount} />
         </ul>
         {accounts && (
-          <p className="fn-snapshot-default-account">
+          <Text className="fn-snapshot-default-account">
             {UI_COPY.ADVISOR.SNAPSHOT.DEFAULT_ACCOUNT}{" "}
             <span className="fn-snapshot-default-name">
               {accounts.find((a) => a.isDefault)?.name ?? UI_COPY.ADVISOR.SNAPSHOT.NONE_SET}
             </span>
-          </p>
+          </Text>
         )}
       </div>
     </div>
@@ -113,7 +113,7 @@ function SnapshotStat({
 }) {
   return (
     <div>
-      <p className="fn-snapshot-card-title">{label}</p>
+      <Text className="fn-snapshot-card-title">{label}</Text>
       {loading ? (
         <div className="fn-snapshot-pulse-lg" aria-hidden="true" />
       ) : (

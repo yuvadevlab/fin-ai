@@ -2,6 +2,7 @@ import React from "react";
 import Image from "next/image";
 import { Sparkles, ShieldCheck } from "lucide-react";
 import { UI_COPY } from "@/lib/ui-copy";
+import { Heading, Text } from "@fin-ai/ui";
 
 export function DashboardPreviewSection(): React.JSX.Element {
   const copy = UI_COPY.MARKETING.PREVIEW;
@@ -11,8 +12,10 @@ export function DashboardPreviewSection(): React.JSX.Element {
       <div className="fn-mkt-container">
         <div className="fn-mkt-section-header">
           <div className="fn-mkt-badge">{copy.BADGE}</div>
-          <h2 className="fn-mkt-section-title">{copy.TITLE}</h2>
-          <p className="fn-mkt-section-sub">{copy.SUBTITLE}</p>
+          <Heading as="h2" className="fn-mkt-section-title">
+            {copy.TITLE}
+          </Heading>
+          <Text className="fn-mkt-section-sub">{copy.SUBTITLE}</Text>
         </div>
 
         <div className="fn-mkt-preview-frame">

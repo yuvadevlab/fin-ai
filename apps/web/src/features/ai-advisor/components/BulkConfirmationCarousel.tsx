@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { Check, ChevronDown, ChevronUp, Layers, Loader2, X } from "lucide-react";
-import { Button, cn } from "@fin-ai/ui";
+import { Button, Text, cn } from "@fin-ai/ui";
 import { formatINR } from "@fin-ai/finance-engine";
 import { usePrivacyMode } from "@/hooks";
 import { useWorkspace } from "@/providers";
@@ -103,15 +103,15 @@ export function BulkConfirmationCarousel({
             <Layers className="fn-bulk-confirm-header-icon" aria-hidden="true" />
           </div>
           <div>
-            <p className="fn-bulk-confirm-header-title">
+            <Text className="fn-bulk-confirm-header-title">
               {!isAllResolved
                 ? UI_COPY.ADVISOR.CONFIRMATION_CAROUSEL.RECORD_TRANSACTIONS(pendingCount)
                 : UI_COPY.ADVISOR.CONFIRMATION_CAROUSEL.BATCH_TRANSACTIONS}
-            </p>
-            <p className="fn-bulk-confirm-header-subtitle">
+            </Text>
+            <Text className="fn-bulk-confirm-header-subtitle">
               {UI_COPY.ADVISOR.CONFIRMATION_CAROUSEL.TOTAL}{" "}
               <span className="fn-bulk-confirm-total-val">{maskedTotal}</span>
-            </p>
+            </Text>
           </div>
         </div>
 
@@ -208,11 +208,11 @@ export function BulkConfirmationCarousel({
 
       {/* Footer hint */}
       {!isAllResolved && (
-        <p className={cn("fn-bulk-confirm-footer-hint", isReadOnly && "is-error")}>
+        <Text className={cn("fn-bulk-confirm-footer-hint", isReadOnly && "is-error")}>
           {isReadOnly
             ? UI_COPY.WORKSPACES.READ_ONLY_BANNER
             : UI_COPY.ADVISOR.CONFIRMATION_CAROUSEL.FOOTER_HINT}
-        </p>
+        </Text>
       )}
     </div>
   );

@@ -1,14 +1,15 @@
 "use client";
 
 import {
+  Avatar,
+  AvatarFallback,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  Avatar,
-  AvatarFallback,
+  Text,
 } from "@fin-ai/ui";
 import { LogOut, Settings, User } from "lucide-react";
 import Link from "next/link";
@@ -49,8 +50,8 @@ export function ProfileMenu() {
       <DropdownMenuContent align="end" className="fn-profile-dropdown">
         <DropdownMenuLabel className="fn-profile-label">
           <div className="fn-profile-user-info">
-            <p className="fn-profile-user-name">{name}</p>
-            {email && <p className="fn-profile-user-email">{email}</p>}
+            <Text className="fn-profile-user-name">{name}</Text>
+            {email && <Text className="fn-profile-user-email">{email}</Text>}
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

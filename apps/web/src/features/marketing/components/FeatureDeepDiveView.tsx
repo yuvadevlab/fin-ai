@@ -8,7 +8,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Button, Badge } from "@fin-ai/ui";
+import { Badge, Button, Heading, Text } from "@fin-ai/ui";
 import { CheckCircle2, ArrowRight } from "lucide-react";
 import { CtaBannerSection } from "./CtaBannerSection";
 import { APP_ROUTES } from "@/lib/routes";
@@ -48,10 +48,10 @@ export function FeatureDeepDiveView({
         <div className="fn-mkt-hero-glow" aria-hidden="true" />
         <div className="fn-mkt-container fn-mkt-hero-content">
           <Badge className="fn-mkt-badge">{badge}</Badge>
-          <h1 id="feature-hero-title" className="fn-mkt-hero-headline">
+          <Heading as="h1" id="feature-hero-title" className="fn-mkt-hero-headline">
             {title}
-          </h1>
-          <p className="fn-mkt-hero-sub">{description}</p>
+          </Heading>
+          <Text className="fn-mkt-hero-sub">{description}</Text>
           <div className="fn-mkt-hero-actions">
             <Button size="lg" onClick={openModal}>
               {copy.PRIMARY_CTA}
@@ -78,9 +78,11 @@ export function FeatureDeepDiveView({
                     {copy.STEP_PREFIX}
                     {idx + 1}
                   </span>
-                  <h2 className="fn-mkt-card-title">{cap.title}</h2>
+                  <Heading as="h2" className="fn-mkt-card-title">
+                    {cap.title}
+                  </Heading>
                 </div>
-                <p className="fn-mkt-card-desc">{cap.description}</p>
+                <Text className="fn-mkt-card-desc">{cap.description}</Text>
                 <ul
                   className="fn-mkt-benefits-list fn-mkt-unstyled-list"
                   role="list"
@@ -109,10 +111,10 @@ export function FeatureDeepDiveView({
         >
           <div className="fn-mkt-container">
             <div className="fn-mkt-section-header">
-              <h2 id="related-features-heading" className="fn-mkt-section-title">
+              <Heading as="h2" id="related-features-heading" className="fn-mkt-section-title">
                 {copy.RELATED_TITLE}
-              </h2>
-              <p className="fn-mkt-section-sub">{copy.RELATED_SUBTITLE}</p>
+              </Heading>
+              <Text className="fn-mkt-section-sub">{copy.RELATED_SUBTITLE}</Text>
             </div>
             <div className="fn-mkt-grid-3">
               {relatedLinks.map((link) => (
@@ -122,8 +124,10 @@ export function FeatureDeepDiveView({
                   className="fn-mkt-card"
                   aria-label={`${link.title}: ${link.description}`}
                 >
-                  <h3 className="fn-mkt-card-title">{link.title}</h3>
-                  <p className="fn-mkt-card-desc">{link.description}</p>
+                  <Heading as="h3" className="fn-mkt-card-title">
+                    {link.title}
+                  </Heading>
+                  <Text className="fn-mkt-card-desc">{link.description}</Text>
                   <div className="fn-mkt-card-action" aria-hidden="true">
                     <span>{copy.LEARN_MORE}</span>
                     <ArrowRight className="fn-mkt-card-action-icon" />

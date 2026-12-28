@@ -3,7 +3,7 @@
 import React, { useMemo } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { ChartCard, ScoreGauge, Progress, cn } from "@fin-ai/ui";
+import { ChartCard, Progress, ScoreGauge, Text, cn } from "@fin-ai/ui";
 import { APP_ROUTES } from "@/lib";
 import { useHealthScore } from "../api/getHealthScore";
 import { UI_COPY } from "@/lib/ui-copy";
@@ -49,7 +49,9 @@ export function DashboardHealthCard() {
               rating={healthData?.rating ?? "—"}
               showRating
             />
-            <p className="fn-health-gauge-desc">{UI_COPY.DASHBOARD.HEALTH_CARD.DESCRIPTION}</p>
+            <Text className="fn-health-gauge-desc">
+              {UI_COPY.DASHBOARD.HEALTH_CARD.DESCRIPTION}
+            </Text>
           </div>
 
           {metrics.length > 0 && (

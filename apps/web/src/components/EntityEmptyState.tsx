@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Plus } from "lucide-react";
-import { Button, Show } from "@fin-ai/ui";
+import { Button, Heading, Show, Text } from "@fin-ai/ui";
 
 export interface EntityEmptyStateProps {
   /** Leading icon element rendered inside the empty-state badge. */
@@ -33,8 +33,10 @@ export function EntityEmptyState({
   return (
     <div className="fn-entity-empty">
       <div className="fn-entity-empty-icon">{icon}</div>
-      <h3 className="fn-entity-empty-title">{title}</h3>
-      <p className="fn-entity-empty-desc">{description}</p>
+      <Heading as="h3" className="fn-entity-empty-title">
+        {title}
+      </Heading>
+      <Text className="fn-entity-empty-desc">{description}</Text>
       <Show when={!isReadOnly && Boolean(actionLabel) && Boolean(onAction)}>
         <Button size="sm" onClick={onAction} className="fn-entity-empty-btn">
           <Plus className="fn-icon-md" /> {actionLabel}

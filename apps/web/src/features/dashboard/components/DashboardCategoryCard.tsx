@@ -3,7 +3,7 @@
 import React, { useMemo } from "react";
 import Link from "next/link";
 import { ArrowUpRight, PieChart as PieIcon } from "lucide-react";
-import { ChartCard, CategoryPie, CHART_COLORS } from "@fin-ai/ui";
+import { CHART_COLORS, CategoryPie, ChartCard, Text } from "@fin-ai/ui";
 import { PrivacyMoney } from "@/components";
 import { APP_ROUTES } from "@/lib";
 import type { CategoryBreakdownItem } from "../api";
@@ -95,10 +95,12 @@ export function DashboardCategoryCard({ categoryBreakdown }: DashboardCategoryCa
           <div className="fn-category-empty-icon-wrap">
             <PieIcon className="fn-category-empty-icon" aria-hidden="true" />
           </div>
-          <p className="fn-category-empty-title">{UI_COPY.DASHBOARD.CATEGORY_CARD.EMPTY_TITLE}</p>
-          <p className="fn-category-empty-desc">
+          <Text className="fn-category-empty-title">
+            {UI_COPY.DASHBOARD.CATEGORY_CARD.EMPTY_TITLE}
+          </Text>
+          <Text className="fn-category-empty-desc">
             {UI_COPY.DASHBOARD.CATEGORY_CARD.EMPTY_DESCRIPTION}
-          </p>
+          </Text>
         </div>
       )}
     </ChartCard>

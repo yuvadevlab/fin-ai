@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { StorageKey, AuthQueryParamKey, AuthPrompt } from "@fin-ai/shared-types";
 import { DEVLAB_PORTAL_ROUTES } from "@/lib";
 import { UI_COPY } from "@/lib/ui-copy";
+import { Heading, Text } from "@fin-ai/ui";
 
 /**
  * Client view for FinAI authentication.
@@ -68,8 +69,10 @@ export function LoginView() {
           </svg>
         </div>
 
-        <h1 className="fn-auth-title">{UI_COPY.AUTH.LOGIN.TITLE}</h1>
-        <p className="fn-auth-desc">{UI_COPY.AUTH.LOGIN.DESCRIPTION}</p>
+        <Heading as="h1" className="fn-auth-title">
+          {UI_COPY.AUTH.LOGIN.TITLE}
+        </Heading>
+        <Text className="fn-auth-desc">{UI_COPY.AUTH.LOGIN.DESCRIPTION}</Text>
 
         <div className="fn-auth-actions">
           <button type="button" onClick={handleManualRedirect} className="fn-auth-button">

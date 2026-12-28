@@ -9,6 +9,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  Text,
 } from "@fin-ai/ui";
 import { UI_COPY } from "@/lib/ui-copy";
 
@@ -97,23 +98,23 @@ export function TrendCalculationDialog({ type, onOpenChange }: TrendCalculationD
           {content.items.map((item) => (
             <div key={item.label} className="fn-health-guide-item">
               <div className="fn-health-guide-header">
-                <p className="fn-health-guide-label">{item.label}</p>
+                <Text className="fn-health-guide-label">{item.label}</Text>
                 <span className="fn-health-guide-target">{item.badge}</span>
               </div>
-              <p className="fn-health-guide-explanation">{item.explanation}</p>
-              <p className="fn-health-guide-counts">
+              <Text className="fn-health-guide-explanation">{item.explanation}</Text>
+              <Text className="fn-health-guide-counts">
                 <span className="fn-font-semibold">{UI_COPY.HEALTH.WHAT_COUNTS}</span> {item.counts}
-              </p>
-              <p className="fn-health-guide-improvement">
+              </Text>
+              <Text className="fn-health-guide-improvement">
                 <span className="fn-font-semibold">{UI_COPY.HEALTH.CALCULATION_NOTE}</span>{" "}
                 {item.note}
-              </p>
+              </Text>
             </div>
           ))}
         </DialogBody>
 
         <DialogFooter className="fn-dialog-footer--start">
-          <p className="fn-health-guide-footer-text">{content.footer}</p>
+          <Text className="fn-health-guide-footer-text">{content.footer}</Text>
         </DialogFooter>
       </DialogContent>
     </Dialog>

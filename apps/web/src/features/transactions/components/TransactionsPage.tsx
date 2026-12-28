@@ -3,12 +3,13 @@
 import { useState, useMemo, useCallback } from "react";
 import { Plus, X } from "lucide-react";
 import {
-  TablePageContainer,
-  PageHeader,
-  DataTable,
-  SearchBar,
-  FilterChips,
   Button,
+  DataTable,
+  FilterChips,
+  PageHeader,
+  SearchBar,
+  TablePageContainer,
+  Text,
 } from "@fin-ai/ui";
 import { TransactionFilterInput } from "@fin-ai/validation";
 import { TransactionType } from "@fin-ai/shared-types";
@@ -198,11 +199,11 @@ export function TransactionsPage() {
     >
       {isLoading ? (
         <div className="fn-table-empty-state">
-          <p className="fn-table-empty-text">{UI_COPY.TRANSACTIONS.LOADING}</p>
+          <Text className="fn-table-empty-text">{UI_COPY.TRANSACTIONS.LOADING}</Text>
         </div>
       ) : transactionsList.length === 0 ? (
         <div className="fn-table-empty-state">
-          <p className="fn-table-empty-text">{UI_COPY.TRANSACTIONS.EMPTY}</p>
+          <Text className="fn-table-empty-text">{UI_COPY.TRANSACTIONS.EMPTY}</Text>
         </div>
       ) : (
         <DataTable

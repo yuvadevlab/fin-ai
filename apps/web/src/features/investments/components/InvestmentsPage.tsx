@@ -3,17 +3,18 @@
 import React, { useMemo } from "react";
 import { Plus, Pencil } from "lucide-react";
 import {
-  PageContainer,
-  PageHeader,
-  StatCard,
+  Button,
+  CHART_COLORS,
+  CategoryPie,
   ContentCard,
   DataTable,
+  PageContainer,
+  PageHeader,
   SectionHeader,
-  CategoryPie,
-  CHART_COLORS,
-  cn,
-  Button,
   Show,
+  StatCard,
+  Text,
+  cn,
 } from "@fin-ai/ui";
 import { PrivacyMoney, ReadOnlyWorkspaceBanner } from "@/components";
 
@@ -82,8 +83,8 @@ export function InvestmentsPage() {
         header: UI_COPY.INVESTMENTS.ASSET,
         accessor: (a: Investment) => (
           <div className="finai-table-cell--asset">
-            <p className="fn-asset-name">{a.name}</p>
-            <p className="fn-asset-class">{ASSET_CLASS_LABELS[a.assetClass]}</p>
+            <Text className="fn-asset-name">{a.name}</Text>
+            <Text className="fn-asset-class">{ASSET_CLASS_LABELS[a.assetClass]}</Text>
           </div>
         ),
         className: "finai-table-cell--asset",

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Users, User, Shield, Crown, Plus, LogOut } from "lucide-react";
-import { Button, Badge, ConfirmDialog } from "@fin-ai/ui";
+import { Badge, Button, ConfirmDialog, Text } from "@fin-ai/ui";
 import { WorkspaceType, WorkspaceRole } from "@fin-ai/shared-types";
 import { UI_COPY } from "@/lib";
 import { useWorkspace } from "@/providers";
@@ -70,12 +70,12 @@ export function WorkspaceSettings() {
               )}
             </div>
             <div>
-              <p className="fn-workspace-name">
+              <Text className="fn-workspace-name">
                 {activeWorkspace?.name ?? UI_COPY.WORKSPACES.PERSONAL_TITLE}
-              </p>
-              <p className="fn-workspace-type">
+              </Text>
+              <Text className="fn-workspace-type">
                 {isShared ? UI_COPY.WORKSPACES.SHARED_TITLE : UI_COPY.WORKSPACES.PERSONAL_TITLE}
-              </p>
+              </Text>
             </div>
           </div>
 
@@ -104,7 +104,7 @@ export function WorkspaceSettings() {
 
       {/* ── All workspaces list ── */}
       <section className="fn-workspace-section">
-        <p className="fn-workspace-section-title">{UI_COPY.WORKSPACES.ALL_WORKSPACES}</p>
+        <Text className="fn-workspace-section-title">{UI_COPY.WORKSPACES.ALL_WORKSPACES}</Text>
         <WorkspaceListCard />
       </section>
 
@@ -116,8 +116,8 @@ export function WorkspaceSettings() {
               <Plus className="fn-notifications-action-icon" />
             </div>
             <div>
-              <p className="fn-workspace-name">{UI_COPY.WORKSPACES.CREATE_SHARED}</p>
-              <p className="fn-workspace-type">{UI_COPY.WORKSPACES.CREATE_DESCRIPTION}</p>
+              <Text className="fn-workspace-name">{UI_COPY.WORKSPACES.CREATE_SHARED}</Text>
+              <Text className="fn-workspace-type">{UI_COPY.WORKSPACES.CREATE_DESCRIPTION}</Text>
             </div>
           </div>
           <Button
@@ -135,7 +135,7 @@ export function WorkspaceSettings() {
 
       {/* ── Pending invitations ── */}
       <section className="fn-workspace-section">
-        <p className="fn-workspace-section-title">{UI_COPY.WORKSPACES.PENDING_INVITATIONS}</p>
+        <Text className="fn-workspace-section-title">{UI_COPY.WORKSPACES.PENDING_INVITATIONS}</Text>
         <WorkspaceInvitationCard showEmptyState />
       </section>
 

@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import type { BlogPost } from "../../data/blog-posts.types";
 import { ArticleTakeaways } from "./ArticleTakeaways";
+import { Heading, Text } from "@fin-ai/ui";
 
 export interface ArticleBodyProps {
   post: BlogPost;
@@ -47,11 +48,13 @@ export function ArticleBody({ post }: ArticleBodyProps): React.JSX.Element {
           <div className="fn-mkt-article-content">
             {post.sections.map((section) => (
               <section key={section.heading} className="fn-mkt-article-section">
-                <h2 className="fn-mkt-article-h2">{section.heading}</h2>
+                <Heading as="h2" className="fn-mkt-article-h2">
+                  {section.heading}
+                </Heading>
                 {section.paragraphs.map((p, idx) => (
-                  <p key={idx} className="fn-mkt-article-p">
+                  <Text key={idx} className="fn-mkt-article-p">
                     {renderParagraphWithLinks(p)}
-                  </p>
+                  </Text>
                 ))}
               </section>
             ))}

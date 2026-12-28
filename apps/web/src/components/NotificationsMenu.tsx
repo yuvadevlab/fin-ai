@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Bell, Users, Sparkles, AlertCircle, CheckCheck } from "lucide-react";
-import { Button, Badge, Popover, PopoverTrigger, PopoverContent } from "@fin-ai/ui";
+import { Badge, Button, Popover, PopoverContent, PopoverTrigger, Text } from "@fin-ai/ui";
 import { NotificationType, InvitationAction } from "@fin-ai/shared-types";
 import { UI_COPY } from "@/lib";
 import {
@@ -111,11 +111,11 @@ export function NotificationsMenu() {
                         {invite.role}
                       </Badge>
                     </div>
-                    <p className="fn-notifications-invitation-desc">
+                    <Text className="fn-notifications-invitation-desc">
                       {invite.inviter?.name
                         ? UI_COPY.WORKSPACES.INVITED_BY(invite.inviter.name)
                         : UI_COPY.WORKSPACES.INVITATION_CARD_DESC}
-                    </p>
+                    </Text>
                   </div>
                 </div>
 
@@ -165,10 +165,10 @@ export function NotificationsMenu() {
               <div className="fn-notifications-item-icon">{getIcon(item.type)}</div>
               <div className="fn-notifications-item-content">
                 <div className="fn-notifications-item-header">
-                  <p className="fn-notifications-item-title">{item.title}</p>
+                  <Text className="fn-notifications-item-title">{item.title}</Text>
                   {!item.read && <span className="fn-notifications-unread-indicator" />}
                 </div>
-                <p className="fn-notifications-item-body">{item.body}</p>
+                <Text className="fn-notifications-item-body">{item.body}</Text>
               </div>
             </div>
           ))}
@@ -178,8 +178,12 @@ export function NotificationsMenu() {
               <div className="fn-notifications-empty-icon">
                 <Bell className="fn-notifications-empty-bell" />
               </div>
-              <p className="fn-notifications-empty-title">{UI_COPY.NOTIFICATIONS.ALL_CAUGHT_UP}</p>
-              <p className="fn-notifications-empty-desc">{UI_COPY.NOTIFICATIONS.EMPTY_DESC}</p>
+              <Text className="fn-notifications-empty-title">
+                {UI_COPY.NOTIFICATIONS.ALL_CAUGHT_UP}
+              </Text>
+              <Text className="fn-notifications-empty-desc">
+                {UI_COPY.NOTIFICATIONS.EMPTY_DESC}
+              </Text>
             </div>
           )}
         </div>
