@@ -2,7 +2,15 @@
 
 import React, { useMemo, useState } from "react";
 import { HEALTH_RATINGS } from "@fin-ai/shared-types";
-import { ContentCard, InfoButton, PageContainer, PageHeader, ScoreGauge } from "@fin-ai/ui";
+import {
+  ContentCard,
+  Heading,
+  InfoButton,
+  PageContainer,
+  PageHeader,
+  ScoreGauge,
+  Text,
+} from "@fin-ai/ui";
 import { useHealthScore } from "@/features/dashboard/api/getHealthScore";
 import { HealthGuideDialog } from "./HealthGuideDialog";
 import { HealthMetricCard } from "./HealthMetricCard";
@@ -49,9 +57,9 @@ export function HealthPage() {
             rating={healthData?.rating ?? HEALTH_RATINGS.NEEDS_ATTENTION}
             showRating
           />
-          <p className="fn-health-score-summary">
+          <Text className="fn-health-score-summary">
             {healthData?.summary ?? UI_COPY.HEALTH.ANALYZING}
-          </p>
+          </Text>
         </ContentCard>
 
         <div className="fn-health-insights-col">
@@ -105,8 +113,10 @@ export function HealthPage() {
 
       <section className="fn-health-breakdown-section">
         <div>
-          <h2 className="fn-health-breakdown-title">{UI_COPY.HEALTH.PAGE_TITLE}</h2>
-          <p className="fn-health-breakdown-subtitle">{UI_COPY.HEALTH.PAGE_DESCRIPTION}</p>
+          <Heading as="h2" className="fn-health-breakdown-title">
+            {UI_COPY.HEALTH.PAGE_TITLE}
+          </Heading>
+          <Text className="fn-health-breakdown-subtitle">{UI_COPY.HEALTH.PAGE_DESCRIPTION}</Text>
         </div>
 
         <div className="fn-health-cards-grid">

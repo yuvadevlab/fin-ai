@@ -3,16 +3,18 @@
 import React, { useState, useMemo } from "react";
 import { Plus, Pencil, Trash2, MoreVertical } from "lucide-react";
 import {
-  PageContainer,
-  PageHeader,
   Button,
   ConfirmDialog,
-  Show,
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  Heading,
+  PageContainer,
+  PageHeader,
+  Show,
+  Text,
 } from "@fin-ai/ui";
 import { Category, useCategories, useDeleteCategory } from "../api";
 import { CategoryDialog } from "./CategoryDialog";
@@ -117,7 +119,7 @@ export function CategoriesPage() {
             aria-live="polite"
             aria-busy="true"
           >
-            <p className="fn-entity-loading-text">{UI_COPY.CATEGORIES.LOADING}</p>
+            <Text className="fn-entity-loading-text">{UI_COPY.CATEGORIES.LOADING}</Text>
           </div>
         }
       >
@@ -127,7 +129,9 @@ export function CategoriesPage() {
 
             return (
               <div key={groupName} className="fn-category-group">
-                <h3 className="fn-category-group-title">{groupName}</h3>
+                <Heading as="h3" className="fn-category-group-title">
+                  {groupName}
+                </Heading>
 
                 <div className="fn-entity-grid">
                   {cats.map((cat) => (
@@ -135,7 +139,7 @@ export function CategoriesPage() {
                       <div className="fn-category-info">
                         <div className="fn-category-icon">{cat.icon || "🏷️"}</div>
                         <div>
-                          <p className="fn-category-name">{cat.name}</p>
+                          <Text className="fn-category-name">{cat.name}</Text>
                           {cat.isDefault && (
                             <span className="fn-category-default-badge">
                               {UI_COPY.CATEGORIES.DEFAULT}

@@ -1,6 +1,6 @@
 "use client";
 
-import { FormDialogField, FormField, cn } from "@fin-ai/ui";
+import { FormDialogField, FormField, Text, cn } from "@fin-ai/ui";
 import { Star } from "lucide-react";
 import { UI_COPY } from "@/lib/ui-copy";
 
@@ -77,7 +77,7 @@ export function AccountForm({
         />
       ))}
       {editMode && (
-        <p className="fn-account-form-note">{UI_COPY.ACCOUNTS.FORM.EDIT_RESTRICTIONS}</p>
+        <Text className="fn-account-form-note">{UI_COPY.ACCOUNTS.FORM.EDIT_RESTRICTIONS}</Text>
       )}
 
       {/* Default account toggle — only shown when there are multiple accounts or in create mode */}
@@ -91,12 +91,14 @@ export function AccountForm({
         >
           <Star className={cn("fn-account-star-toggle-icon", isDefault && "is-active")} />
           <div>
-            <p className="fn-account-default-toggle-title">
+            <Text className="fn-account-default-toggle-title">
               {isDefault
                 ? UI_COPY.ACCOUNTS.FORM.DEFAULT_ACCOUNT
                 : UI_COPY.ACCOUNTS.FORM.SET_DEFAULT}
-            </p>
-            <p className="fn-account-default-toggle-desc">{UI_COPY.ACCOUNTS.FORM.AUTO_SELECTED}</p>
+            </Text>
+            <Text className="fn-account-default-toggle-desc">
+              {UI_COPY.ACCOUNTS.FORM.AUTO_SELECTED}
+            </Text>
           </div>
         </button>
       )}

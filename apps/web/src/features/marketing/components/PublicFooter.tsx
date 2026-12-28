@@ -6,7 +6,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { FinAILogo } from "@fin-ai/ui";
+import { FinAILogo, Heading, Text } from "@fin-ai/ui";
 import { UI_COPY } from "@/lib/ui-copy";
 import { APP_ROUTES } from "@/lib/routes";
 
@@ -22,14 +22,14 @@ export function PublicFooter(): React.JSX.Element {
             <Link href={APP_ROUTES.HOME} className="fn-sidebar-brand-link" aria-label="FinAI Home">
               <FinAILogo compact showName />
             </Link>
-            <p className="fn-mkt-footer-desc">{copy.BRAND_TAGLINE}</p>
+            <Text className="fn-mkt-footer-desc">{copy.BRAND_TAGLINE}</Text>
           </div>
 
           {/* Product Directory */}
           <nav aria-labelledby="footer-product-heading">
-            <h2 id="footer-product-heading" className="fn-mkt-footer-heading">
+            <Heading as="h2" id="footer-product-heading" className="fn-mkt-footer-heading">
               {copy.SECTIONS.PRODUCT.TITLE}
-            </h2>
+            </Heading>
             <ul className="fn-mkt-footer-list" role="list">
               {copy.SECTIONS.PRODUCT.LINKS.map((link) => (
                 <li key={link.href}>
@@ -43,9 +43,9 @@ export function PublicFooter(): React.JSX.Element {
 
           {/* Resources Directory */}
           <nav aria-labelledby="footer-resources-heading">
-            <h2 id="footer-resources-heading" className="fn-mkt-footer-heading">
+            <Heading as="h2" id="footer-resources-heading" className="fn-mkt-footer-heading">
               {copy.SECTIONS.RESOURCES.TITLE}
-            </h2>
+            </Heading>
             <ul className="fn-mkt-footer-list" role="list">
               {copy.SECTIONS.RESOURCES.LINKS.map((link) => (
                 <li key={link.href}>
@@ -59,9 +59,9 @@ export function PublicFooter(): React.JSX.Element {
 
           {/* Legal Directory */}
           <nav aria-labelledby="footer-legal-heading">
-            <h2 id="footer-legal-heading" className="fn-mkt-footer-heading">
+            <Heading as="h2" id="footer-legal-heading" className="fn-mkt-footer-heading">
               {copy.SECTIONS.LEGAL.TITLE}
-            </h2>
+            </Heading>
             <ul className="fn-mkt-footer-list" role="list">
               {copy.SECTIONS.LEGAL.LINKS.map((link) => (
                 <li key={link.href}>
@@ -76,7 +76,7 @@ export function PublicFooter(): React.JSX.Element {
 
         {/* Bottom Attribution & Legal Disclaimer */}
         <div className="fn-mkt-footer-bottom">
-          <p className="fn-mkt-footer-disclaimer">{copy.DISCLAIMER}</p>
+          <Text className="fn-mkt-footer-disclaimer">{copy.DISCLAIMER}</Text>
           <div>{copy.COPYRIGHT}</div>
         </div>
       </div>

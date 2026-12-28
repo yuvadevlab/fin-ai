@@ -5,10 +5,11 @@ import { Pencil, Trash2, Star, MoreVertical, CreditCard } from "lucide-react";
 import {
   Button,
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  Text,
   cn,
 } from "@fin-ai/ui";
 import { UI_COPY } from "@/lib/ui-copy";
@@ -55,7 +56,7 @@ export function AccountCard({
           <div className="fn-account-avatar">{a.name.slice(0, 2).toUpperCase()}</div>
           <div>
             <div className="fn-account-title-wrap">
-              <p className="fn-account-name">{a.name}</p>
+              <Text className="fn-account-name">{a.name}</Text>
               {a.isDefault && (
                 <span className="fn-account-default-badge">
                   <Star className="fn-account-star-icon" />
@@ -63,7 +64,7 @@ export function AccountCard({
                 </span>
               )}
             </div>
-            <p className="fn-account-type">{getAccountTypeLabel(a.type)}</p>
+            <Text className="fn-account-type">{getAccountTypeLabel(a.type)}</Text>
           </div>
         </div>
 
@@ -121,9 +122,9 @@ export function AccountCard({
                 : UI_COPY.ACCOUNTS.CREDIT_CARD_PREPAID}
           </span>
         )}
-        <p className="fn-account-balance-val">
+        <Text className="fn-account-balance-val">
           <PrivacyMoney value={a.balance} className={cn(a.balance < 0 && "is-negative")} />
-        </p>
+        </Text>
       </div>
 
       {/* Status Footer */}

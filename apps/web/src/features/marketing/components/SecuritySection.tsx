@@ -1,5 +1,5 @@
 import React from "react";
-import { Badge } from "@fin-ai/ui";
+import { Badge, Heading, Text } from "@fin-ai/ui";
 import { ShieldCheck, Lock, EyeOff } from "lucide-react";
 import { UI_COPY } from "@/lib/ui-copy";
 
@@ -13,10 +13,10 @@ export function SecuritySection(): React.JSX.Element {
       <div className="fn-mkt-container">
         <div className="fn-mkt-section-header">
           <Badge className="fn-mkt-badge">{copy.BADGE}</Badge>
-          <h2 id="security-heading" className="fn-mkt-section-title">
+          <Heading as="h2" id="security-heading" className="fn-mkt-section-title">
             {copy.TITLE}
-          </h2>
-          <p className="fn-mkt-section-sub">{copy.SUBTITLE}</p>
+          </Heading>
+          <Text className="fn-mkt-section-sub">{copy.SUBTITLE}</Text>
         </div>
 
         <ul className="fn-mkt-grid-3 fn-mkt-unstyled-list" role="list">
@@ -27,8 +27,10 @@ export function SecuritySection(): React.JSX.Element {
                 <div className="fn-mkt-card-icon" aria-hidden="true">
                   <Icon className="fn-icon-md" />
                 </div>
-                <h3 className="fn-mkt-card-title">{point.title}</h3>
-                <p className="fn-mkt-card-desc">{point.desc}</p>
+                <Heading as="h3" className="fn-mkt-card-title">
+                  {point.title}
+                </Heading>
+                <Text className="fn-mkt-card-desc">{point.desc}</Text>
               </li>
             );
           })}

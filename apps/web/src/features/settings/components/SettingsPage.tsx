@@ -4,15 +4,16 @@ import React, { useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { User, Palette, Users, type LucideIcon } from "lucide-react";
 import {
+  Button,
   PageContainer,
   PageHeader,
   Sheet,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
-  SheetFooter,
-  Button,
+  Text,
 } from "@fin-ai/ui";
 import { ProfileSettings } from "./ProfileSettings";
 import { AppearanceSettings } from "./AppearanceSettings";
@@ -71,8 +72,8 @@ export function SettingsPage() {
               <s.icon className="fn-settings-icon-svg" />
             </div>
             <div>
-              <p className="fn-settings-label">{s.label}</p>
-              <p className="fn-settings-desc">{s.desc}</p>
+              <Text className="fn-settings-label">{s.label}</Text>
+              <Text className="fn-settings-desc">{s.desc}</Text>
             </div>
             <span className="fn-settings-arrow">→</span>
           </button>

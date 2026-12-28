@@ -8,7 +8,15 @@
 
 import React from "react";
 import { Moon, Sun } from "lucide-react";
-import { Button, cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@fin-ai/ui";
+import {
+  Button,
+  Text,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+  cn,
+} from "@fin-ai/ui";
 import { useAppearance, useIsClient, useTheme } from "@/hooks";
 import { UI_COPY } from "@/lib/ui-copy";
 
@@ -58,7 +66,7 @@ export function ThemeToggle({
           </Button>
         </TooltipTrigger>
         <TooltipContent side="bottom">
-          <p className="fn-theme-toggle-tooltip">{toggleLabel}</p>
+          <Text className="fn-theme-toggle-tooltip">{toggleLabel}</Text>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

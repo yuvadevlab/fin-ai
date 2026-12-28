@@ -12,7 +12,7 @@ import {
   Sparkles,
   Terminal,
 } from "lucide-react";
-import { cn, Shimmer } from "@fin-ai/ui";
+import { Shimmer, Text, cn } from "@fin-ai/ui";
 import type { AgentActivity, AgentRunLogEntry } from "../api/agentTypes";
 import { deriveRunState, formatDuration, standbyLabel } from "../utils/deriveRunState";
 import { ActivityStepRow } from "./ActivityStepRow";
@@ -221,7 +221,7 @@ export function ActivityTimeline({
                       )}
                     </span>
                   </div>
-                  <p className="fn-timeline-reasoning-text">{reasoning}</p>
+                  <Text className="fn-timeline-reasoning-text">{reasoning}</Text>
                 </div>
               )}
 

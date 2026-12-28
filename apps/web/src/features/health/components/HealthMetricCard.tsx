@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ContentCard, Progress, cn } from "@fin-ai/ui";
+import { ContentCard, Progress, Text, cn } from "@fin-ai/ui";
 import { UI_COPY } from "@/lib/ui-copy";
 
 export interface HealthMetricCardProps {
@@ -65,13 +65,13 @@ export function HealthMetricCard({
     <ContentCard className={cn("fn-health-card", className)}>
       <div className="fn-health-card-header">
         <div>
-          <p className="fn-health-card-title">{title}</p>
-          <p className="fn-health-card-subtitle">{subtitle}</p>
+          <Text className="fn-health-card-title">{title}</Text>
+          <Text className="fn-health-card-subtitle">{subtitle}</Text>
         </div>
         {score != null && (
           <div className="fn-health-card-score-box">
             <span className={cn("fn-health-card-score", scoreClass(score))}>{score}</span>
-            {status && <p className="fn-health-card-status">{statusLabel(status)}</p>}
+            {status && <Text className="fn-health-card-status">{statusLabel(status)}</Text>}
           </div>
         )}
       </div>
@@ -90,9 +90,9 @@ export function HealthMetricCard({
       )}
 
       {nextAction && (
-        <p className="fn-health-card-action">
+        <Text className="fn-health-card-action">
           {UI_COPY.HEALTH.NEXT_PREFIX} {nextAction}
-        </p>
+        </Text>
       )}
     </ContentCard>
   );

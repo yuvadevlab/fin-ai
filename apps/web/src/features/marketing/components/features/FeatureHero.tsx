@@ -8,7 +8,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Button, Badge } from "@fin-ai/ui";
+import { Badge, Button, Heading, Text } from "@fin-ai/ui";
 import { ArrowRight } from "lucide-react";
 import { APP_ROUTES } from "@/lib/routes";
 import { UI_COPY } from "@/lib/ui-copy";
@@ -29,10 +29,10 @@ export function FeatureHero({ badge, title, description }: FeatureHeroProps): Re
       <div className="fn-mkt-hero-glow" aria-hidden="true" />
       <div className="fn-mkt-container fn-mkt-hero-content">
         <Badge className="fn-mkt-badge">{badge}</Badge>
-        <h1 id="feature-hero-heading" className="fn-mkt-hero-headline">
+        <Heading as="h1" id="feature-hero-heading" className="fn-mkt-hero-headline">
           {title}
-        </h1>
-        <p className="fn-mkt-hero-sub">{description}</p>
+        </Heading>
+        <Text className="fn-mkt-hero-sub">{description}</Text>
         <div className="fn-mkt-hero-actions">
           <Button size="lg" onClick={openModal}>
             {copy.PRIMARY_CTA}

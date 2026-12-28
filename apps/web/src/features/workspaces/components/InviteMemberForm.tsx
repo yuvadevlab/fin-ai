@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { FormDialogField, FormField } from "@fin-ai/ui";
+import { FormDialogField, FormField, Text } from "@fin-ai/ui";
 import { WorkspaceRole } from "@fin-ai/shared-types";
 import { UI_COPY } from "@/lib";
 
@@ -42,7 +42,7 @@ export function InviteMemberForm({ values, errors, onChange }: InviteMemberFormP
           onChange={onChange}
         />
       ))}
-      <p className="fn-form-helper-text">{UI_COPY.WORKSPACES.INVITE_DESCRIPTION}</p>
+      <Text className="fn-form-helper-text">{UI_COPY.WORKSPACES.INVITE_DESCRIPTION}</Text>
     </>
   );
 }

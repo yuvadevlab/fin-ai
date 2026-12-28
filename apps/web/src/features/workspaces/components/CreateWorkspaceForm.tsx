@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { FormDialogField, FormField } from "@fin-ai/ui";
+import { FormDialogField, FormField, Text } from "@fin-ai/ui";
 import { UI_COPY } from "@/lib";
 
 export interface CreateWorkspaceFormProps {
@@ -32,7 +32,7 @@ export function CreateWorkspaceForm({ values, errors, onChange }: CreateWorkspac
           onChange={onChange}
         />
       ))}
-      <p className="fn-form-helper-text">{UI_COPY.WORKSPACES.CREATE_DESCRIPTION}</p>
+      <Text className="fn-form-helper-text">{UI_COPY.WORKSPACES.CREATE_DESCRIPTION}</Text>
     </>
   );
 }

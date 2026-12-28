@@ -2,7 +2,15 @@
 
 import React from "react";
 import { Eye, EyeOff } from "lucide-react";
-import { Button, cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@fin-ai/ui";
+import {
+  Button,
+  Text,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+  cn,
+} from "@fin-ai/ui";
 import { usePrivacyMode, useIsClient } from "@/hooks";
 import { UI_COPY } from "@/lib/ui-copy";
 
@@ -39,7 +47,7 @@ export function PrivacyToggle({ className, variant = "ghost", size = "icon" }: P
           </Button>
         </TooltipTrigger>
         <TooltipContent side="bottom">
-          <p className="fn-privacy-toggle-tooltip">{toggleLabel}</p>
+          <Text className="fn-privacy-toggle-tooltip">{toggleLabel}</Text>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

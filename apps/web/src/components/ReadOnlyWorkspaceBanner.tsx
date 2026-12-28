@@ -1,6 +1,6 @@
 import React from "react";
 import { Eye } from "lucide-react";
-import { Badge, cn } from "@fin-ai/ui";
+import { Badge, Text, cn } from "@fin-ai/ui";
 import { UI_COPY } from "@/lib/ui-copy";
 
 export interface ReadOnlyWorkspaceBannerProps {
@@ -14,7 +14,7 @@ export function ReadOnlyWorkspaceBanner({ className }: ReadOnlyWorkspaceBannerPr
         <div className="fn-readonly-banner-icon">
           <Eye size={14} aria-hidden="true" />
         </div>
-        <p className="fn-readonly-banner-text">{UI_COPY.WORKSPACES.READ_ONLY_BANNER}</p>
+        <Text className="fn-readonly-banner-text">{UI_COPY.WORKSPACES.READ_ONLY_BANNER}</Text>
       </div>
       <Badge variant="secondary" className="fn-readonly-banner-badge">
         {UI_COPY.WORKSPACES.READ_ONLY_BADGE}

@@ -1,5 +1,5 @@
 import React from "react";
-import { Badge } from "@fin-ai/ui";
+import { Badge, Heading, Text } from "@fin-ai/ui";
 import { UI_COPY } from "@/lib/ui-copy";
 
 export function HowItWorksSection(): React.JSX.Element {
@@ -10,10 +10,10 @@ export function HowItWorksSection(): React.JSX.Element {
       <div className="fn-mkt-container">
         <div className="fn-mkt-section-header">
           <Badge className="fn-mkt-badge">{copy.BADGE}</Badge>
-          <h2 id="workflow-heading" className="fn-mkt-section-title">
+          <Heading as="h2" id="workflow-heading" className="fn-mkt-section-title">
             {copy.TITLE}
-          </h2>
-          <p className="fn-mkt-section-sub">{copy.SUBTITLE}</p>
+          </Heading>
+          <Text className="fn-mkt-section-sub">{copy.SUBTITLE}</Text>
         </div>
 
         <ol className="fn-mkt-steps-grid" aria-label="FinAI wealth creation steps">
@@ -22,8 +22,10 @@ export function HowItWorksSection(): React.JSX.Element {
               <span className="fn-mkt-step-num" aria-hidden="true">
                 {step.number}
               </span>
-              <h3 className="fn-mkt-card-title">{step.title}</h3>
-              <p className="fn-mkt-card-desc">{step.description}</p>
+              <Heading as="h3" className="fn-mkt-card-title">
+                {step.title}
+              </Heading>
+              <Text className="fn-mkt-card-desc">{step.description}</Text>
             </li>
           ))}
         </ol>

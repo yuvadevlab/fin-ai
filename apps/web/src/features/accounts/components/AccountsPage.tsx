@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { Plus, Wallet } from "lucide-react";
-import { PageContainer, PageHeader, Button, ConfirmDialog } from "@fin-ai/ui";
+import { Button, ConfirmDialog, PageContainer, PageHeader, Text } from "@fin-ai/ui";
 import { formatINR } from "@fin-ai/finance-engine";
 import { TransactionKind, TransactionType } from "@fin-ai/shared-types";
 import { useIsClient, usePrivacyMode } from "@/hooks";
@@ -97,8 +97,8 @@ export function AccountsPage() {
           <div className="fn-account-empty-icon-wrap">
             <Wallet className="fn-account-empty-icon" />
           </div>
-          <p className="fn-account-empty-title">{UI_COPY.ACCOUNTS.EMPTY_TITLE}</p>
-          <p className="fn-account-empty-desc">{UI_COPY.ACCOUNTS.EMPTY_DESCRIPTION}</p>
+          <Text className="fn-account-empty-title">{UI_COPY.ACCOUNTS.EMPTY_TITLE}</Text>
+          <Text className="fn-account-empty-desc">{UI_COPY.ACCOUNTS.EMPTY_DESCRIPTION}</Text>
           {!isReadOnly && (
             <Button onClick={handleOpenAddAccount} className="fn-account-empty-btn">
               <Plus className="fn-icon-md mr-1.5" />

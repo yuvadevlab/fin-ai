@@ -7,7 +7,7 @@
  */
 
 import { ArrowRight, Sparkles } from "lucide-react";
-import { cn } from "@fin-ai/ui";
+import { Heading, Text, cn } from "@fin-ai/ui";
 import { UI_COPY } from "@/lib";
 import { QUICK_ACTIONS } from "@/features/ai-advisor";
 
@@ -31,8 +31,10 @@ export function EmptyState({ onSelect, className }: EmptyStateProps) {
         <div className="fn-empty-state-icon">
           <Sparkles className="fn-icon-2xl" aria-hidden="true" />
         </div>
-        <h2 className="fn-empty-state-title">{UI_COPY.ADVISOR.EMPTY_STATE.TITLE}</h2>
-        <p className="fn-empty-state-subtitle">{UI_COPY.ADVISOR.EMPTY_STATE.SUBTITLE}</p>
+        <Heading as="h2" className="fn-empty-state-title">
+          {UI_COPY.ADVISOR.EMPTY_STATE.TITLE}
+        </Heading>
+        <Text className="fn-empty-state-subtitle">{UI_COPY.ADVISOR.EMPTY_STATE.SUBTITLE}</Text>
       </div>
 
       {/* Action starter chips — first four quick actions */}
@@ -53,7 +55,7 @@ export function EmptyState({ onSelect, className }: EmptyStateProps) {
         ))}
       </div>
 
-      <p className="fn-empty-state-caption">{UI_COPY.ADVISOR.EMPTY_STATE.OR_ASK_BELOW}</p>
+      <Text className="fn-empty-state-caption">{UI_COPY.ADVISOR.EMPTY_STATE.OR_ASK_BELOW}</Text>
     </div>
   );
 }
