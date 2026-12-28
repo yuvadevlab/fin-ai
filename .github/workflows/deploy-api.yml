@@ -1,4 +1,4 @@
-name: 🚢 Deploy FinAI API to Google Cloud Run
+name: 🚢 Deploy FinAI API
 run-name: "🚢 Deploy FinAI API [Staging] — ${{ github.sha }}"
 
 on:
