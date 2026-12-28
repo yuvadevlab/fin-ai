@@ -10,7 +10,7 @@
 
 /* ── 1. Canonical Design Tokens & Themes ──────────────────────────────────── */
 @import "@yuva-devlab/ui/preset.css";
-@import "@yuva-devlab/ui/themes/finai.css";
+@import "@yuva-devlab/ui/themes/fin-ai.css";
 
 /* ── 2. Structural Layout Tokens, Keyframes, Components & Platform Utilities ─────────── */
 @import "./styles/reset.css";
