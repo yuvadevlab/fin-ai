@@ -9,20 +9,22 @@
 
 import React, { useState } from "react";
 import {
+  Badge,
+  Button,
   Dialog,
   DialogContent,
-  DialogTitle,
   DialogDescription,
-  Button,
-  Badge,
+  DialogTitle,
+  Heading,
   Input,
   Label,
-  Textarea,
   Select,
-  SelectTrigger,
-  SelectValue,
   SelectContent,
   SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Text,
+  Textarea,
 } from "@fin-ai/ui";
 import { CheckCircle2, Sparkles, Loader2 } from "lucide-react";
 import { useEarlyAccess } from "../context/EarlyAccessContext";
@@ -110,8 +112,12 @@ export function EarlyAccessModal(): React.JSX.Element {
             <div className="fn-mkt-success-icon-wrap" aria-hidden="true">
               <CheckCircle2 className="fn-icon-lg" />
             </div>
-            <h2 className="fn-mkt-success-title">{copy.SUCCESS_TITLE}</h2>
-            <p className="fn-mkt-success-desc">{copy.SUCCESS_SUBTITLE.replace("{email}", email)}</p>
+            <Heading as="h2" className="fn-mkt-success-title">
+              {copy.SUCCESS_TITLE}
+            </Heading>
+            <Text className="fn-mkt-success-desc">
+              {copy.SUCCESS_SUBTITLE.replace("{email}", email)}
+            </Text>
             <Button onClick={() => handleOpenChange(false)} className="fn-mkt-btn-primary">
               {copy.SUCCESS_CLOSE}
             </Button>

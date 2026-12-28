@@ -1,6 +1,6 @@
 "use client";
 
-import { FormDialogField, FormField, Label, toast } from "@fin-ai/ui";
+import { FormDialogField, FormField, Label, Text, toast } from "@fin-ai/ui";
 import { EmojiPickerField } from "./EmojiPickerField";
 import { Button } from "@fin-ai/ui";
 import { Sparkles } from "lucide-react";
@@ -91,7 +91,7 @@ export function CategoryForm({
           </Button>
         </div>
         <EmojiPickerField value={values["icon"] ?? ""} onChange={(val) => onChange("icon", val)} />
-        {errors["icon"] && <p className="fn-form-banner-error">{errors["icon"]}</p>}
+        {errors["icon"] && <Text className="fn-form-banner-error">{errors["icon"]}</Text>}
       </div>
     </div>
   );

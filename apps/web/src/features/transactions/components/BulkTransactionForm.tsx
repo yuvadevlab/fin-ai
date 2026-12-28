@@ -3,7 +3,7 @@
 import React, { useRef } from "react";
 import { Plus, Sparkles, Upload, Download } from "lucide-react";
 import { formatINR } from "@fin-ai/finance-engine";
-import { Button } from "@fin-ai/ui";
+import { Button, Heading, Text } from "@fin-ai/ui";
 import { TransactionKind } from "@fin-ai/shared-types";
 import { BulkTransactionRow } from "./BulkTransactionRow";
 import { UI_COPY } from "@/lib/ui-copy";
@@ -74,10 +74,12 @@ export function BulkTransactionForm({
             <Sparkles className="fn-notifications-action-icon" />
           </div>
           <div>
-            <h4 className="fn-bulk-summary-title">{UI_COPY.TRANSACTIONS.IMPORT.QUEUE_TITLE}</h4>
-            <p className="fn-bulk-summary-count">
+            <Heading as="h4" className="fn-bulk-summary-title">
+              {UI_COPY.TRANSACTIONS.IMPORT.QUEUE_TITLE}
+            </Heading>
+            <Text className="fn-bulk-summary-count">
               {UI_COPY.TRANSACTIONS.IMPORT.READY_COUNT(rows.length)}
-            </p>
+            </Text>
           </div>
         </div>
 

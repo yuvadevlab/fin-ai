@@ -7,7 +7,7 @@
  */
 
 import { Bot, Loader2, ShieldCheck } from "lucide-react";
-import { cn } from "@fin-ai/ui";
+import { Heading, Text, cn } from "@fin-ai/ui";
 import { UI_COPY } from "@/lib";
 import {
   type AgentActivity,
@@ -91,9 +91,9 @@ export function ContextPanel({
           <div className="fn-advisor-context-card">
             <div className="fn-advisor-context-card-header">
               <ShieldCheck className="fn-advisor-context-card-icon" aria-hidden="true" />
-              <p className="fn-advisor-context-card-title">
+              <Text className="fn-advisor-context-card-title">
                 {pendingConfirmation.card.title ?? UI_COPY.ADVISOR.COMPOSER.PENDING_PREFIX}
-              </p>
+              </Text>
             </div>
             <span className="fn-advisor-context-card-status">
               <Bot className="fn-advisor-context-card-status-icon" aria-hidden="true" />
@@ -138,5 +138,9 @@ export function ContextPanel({
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="fn-advisor-context-title">{children}</h3>;
+  return (
+    <Heading as="h3" className="fn-advisor-context-title">
+      {children}
+    </Heading>
+  );
 }

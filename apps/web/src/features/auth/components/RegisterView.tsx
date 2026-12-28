@@ -11,6 +11,7 @@ import React, { useEffect } from "react";
 import { APP_ROUTES } from "@/lib/routes";
 import { UI_COPY } from "@/lib/ui-copy";
 import { EarlyAccessQueryParamKey } from "@/features/marketing/context/EarlyAccessContext";
+import { Heading, Text } from "@fin-ai/ui";
 
 export function RegisterView(): React.JSX.Element {
   useEffect(() => {
@@ -24,8 +25,10 @@ export function RegisterView(): React.JSX.Element {
   return (
     <div className="fn-auth-page">
       <div className="fn-auth-card">
-        <h1 className="fn-auth-title">{UI_COPY.AUTH.REGISTER.TITLE}</h1>
-        <p className="fn-auth-desc">{UI_COPY.AUTH.REGISTER.DESCRIPTION}</p>
+        <Heading as="h1" className="fn-auth-title">
+          {UI_COPY.AUTH.REGISTER.TITLE}
+        </Heading>
+        <Text className="fn-auth-desc">{UI_COPY.AUTH.REGISTER.DESCRIPTION}</Text>
       </div>
     </div>
   );

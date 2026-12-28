@@ -10,6 +10,7 @@ import {
   buildCanonicalUrl,
   generateSoftwareApplicationSchema,
 } from "@/lib/constants/seo.constants";
+import { Heading, Text } from "@fin-ai/ui";
 
 export const metadata: Metadata = {
   title: PUBLIC_PAGES_SEO.FEATURES.title,
@@ -39,11 +40,13 @@ export default function FeaturesPage() {
         <div className="fn-mkt-hero-glow" aria-hidden="true" />
         <div className="fn-mkt-container fn-mkt-hero-content">
           <div className="fn-mkt-badge">Platform Overview</div>
-          <h1 className="fn-mkt-hero-headline">The FinAI Intelligence Architecture</h1>
-          <p className="fn-mkt-hero-sub">
+          <Heading as="h1" className="fn-mkt-hero-headline">
+            The FinAI Intelligence Architecture
+          </Heading>
+          <Text className="fn-mkt-hero-sub">
             A comprehensive suite of personal wealth primitives engineered to replace fragmented
             banking apps, static spreadsheets, and expensive advisory retainers.
-          </p>
+          </Text>
         </div>
       </section>
 

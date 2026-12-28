@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { APP_ROUTES } from "@/lib";
-import { Button, Input, Label, Switch, Badge, toast } from "@fin-ai/ui";
+import { Badge, Button, Input, Label, Switch, Text, toast } from "@fin-ai/ui";
 import { type Category } from "@/features/categories";
 import { UI_COPY } from "@/lib/ui-copy";
 
@@ -55,15 +55,15 @@ export function SecuritySettings() {
     <div className="fn-settings-form-stack">
       <div className="fn-settings-item-row">
         <div>
-          <p className="fn-settings-row-title">{UI_COPY.SETTINGS.TWO_FACTOR_TITLE}</p>
-          <p className="fn-settings-row-desc">{UI_COPY.SETTINGS.TWO_FACTOR_DESCRIPTION}</p>
+          <Text className="fn-settings-row-title">{UI_COPY.SETTINGS.TWO_FACTOR_TITLE}</Text>
+          <Text className="fn-settings-row-desc">{UI_COPY.SETTINGS.TWO_FACTOR_DESCRIPTION}</Text>
         </div>
         <Switch defaultChecked />
       </div>
       <div className="fn-settings-item-row">
         <div>
-          <p className="fn-settings-row-title">{UI_COPY.SETTINGS.BIOMETRIC_TITLE}</p>
-          <p className="fn-settings-row-desc">{UI_COPY.SETTINGS.BIOMETRIC_DESCRIPTION}</p>
+          <Text className="fn-settings-row-title">{UI_COPY.SETTINGS.BIOMETRIC_TITLE}</Text>
+          <Text className="fn-settings-row-desc">{UI_COPY.SETTINGS.BIOMETRIC_DESCRIPTION}</Text>
         </div>
         <Switch />
       </div>

@@ -8,7 +8,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Button, Badge } from "@fin-ai/ui";
+import { Badge, Button, Heading, Text } from "@fin-ai/ui";
 import { ShieldCheck, ArrowRight, Sparkles } from "lucide-react";
 import { UI_COPY } from "@/lib/ui-copy";
 import { APP_ROUTES } from "@/lib/routes";
@@ -27,12 +27,12 @@ export function HeroSection(): React.JSX.Element {
           <span>{copy.BADGE}</span>
         </Badge>
 
-        <h1 id="hero-headline" className="fn-mkt-hero-headline">
+        <Heading as="h1" id="hero-headline" className="fn-mkt-hero-headline">
           {copy.HEADLINE_PRE}{" "}
           <span className="fn-mkt-hero-headline-accent">{copy.HEADLINE_ACCENT}</span>
-        </h1>
+        </Heading>
 
-        <p className="fn-mkt-hero-sub">{copy.SUBTITLE}</p>
+        <Text className="fn-mkt-hero-sub">{copy.SUBTITLE}</Text>
 
         <div className="fn-mkt-hero-actions">
           <Button size="lg" onClick={openModal}>

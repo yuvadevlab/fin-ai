@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Users, Check, X, Mail } from "lucide-react";
-import { Button, Badge, cn } from "@fin-ai/ui";
+import { Badge, Button, Text, cn } from "@fin-ai/ui";
 import { UI_COPY } from "@/lib";
 import { useMyInvitations, useRespondInvitation } from "../api";
 import { WorkspaceRole, InvitationAction } from "@fin-ai/shared-types";
@@ -31,9 +31,9 @@ export function WorkspaceInvitationCard({
         <div className="fn-workspace-invitations-empty-icon">
           <Mail className="fn-notifications-action-icon" />
         </div>
-        <p className="fn-workspace-invitations-empty-text">
+        <Text className="fn-workspace-invitations-empty-text">
           {UI_COPY.WORKSPACES.NO_PENDING_INVITATIONS}
-        </p>
+        </Text>
       </div>
     );
   }
@@ -56,18 +56,18 @@ export function WorkspaceInvitationCard({
               </div>
               <div className="fn-workspace-invitation-content">
                 <div className="fn-workspace-invitation-header">
-                  <p className="fn-workspace-invitation-title">
+                  <Text className="fn-workspace-invitation-title">
                     {invite.workspace?.name ?? UI_COPY.WORKSPACES.SHARED_TITLE}
-                  </p>
+                  </Text>
                   <Badge variant="outline" className="fn-notifications-role-badge">
                     {roleLabel}
                   </Badge>
                 </div>
-                <p className="fn-workspace-invitation-desc">
+                <Text className="fn-workspace-invitation-desc">
                   {invite.inviter?.name
                     ? UI_COPY.WORKSPACES.INVITED_BY_LABEL(invite.inviter.name)
                     : UI_COPY.WORKSPACES.INVITATION_CARD_DESC}
-                </p>
+                </Text>
               </div>
             </div>
 

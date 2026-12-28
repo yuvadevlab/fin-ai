@@ -1,7 +1,7 @@
 "use client";
 
 import { Calendar, Check, CreditCard, FileText, Tag, X } from "lucide-react";
-import { cn } from "@fin-ai/ui";
+import { Text, cn } from "@fin-ai/ui";
 import { usePrivacyMode } from "@/hooks";
 import { UI_COPY } from "@/lib/ui-copy";
 import { AgentConfirmationStatus, TransactionType } from "@fin-ai/shared-types";
@@ -67,7 +67,7 @@ export function BulkConfirmationCardItem({
       </div>
 
       <div className="fn-bulk-review-row-amount-wrap">
-        <p className="fn-bulk-review-row-amount">{maskAmount(item.amount)}</p>
+        <Text className="fn-bulk-review-row-amount">{maskAmount(item.amount)}</Text>
       </div>
 
       <div className="fn-bulk-review-row-meta-list">

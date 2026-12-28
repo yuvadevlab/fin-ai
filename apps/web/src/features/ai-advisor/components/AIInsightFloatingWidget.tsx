@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Sparkles, X, RefreshCw, ExternalLink, ChevronDown } from "lucide-react";
-import { cn, MarkdownContent } from "@fin-ai/ui";
+import { MarkdownContent, Text, cn } from "@fin-ai/ui";
 import { useAiInsight, type InsightPage } from "@/features/ai-advisor";
 import { FEATURE_FLAGS, APP_ROUTES } from "@/lib";
 import { UI_COPY } from "@/lib/ui-copy";
@@ -83,7 +83,7 @@ export function AIInsightFloatingWidget() {
             <Sparkles className="fn-insight-header-sparkle" aria-hidden="true" />
             <div>
               <span className="fn-insight-title">{pageTitle}</span>
-              <p className="fn-insight-live-text">{UI_COPY.ADVISOR.WIDGET.LIVE_ANALYSIS}</p>
+              <Text className="fn-insight-live-text">{UI_COPY.ADVISOR.WIDGET.LIVE_ANALYSIS}</Text>
             </div>
             {isStreaming && (
               <span className="fn-insight-live-badge">{UI_COPY.ADVISOR.WIDGET.LIVE_BADGE}</span>
@@ -112,7 +112,7 @@ export function AIInsightFloatingWidget() {
         {/* Panel body */}
         <div className="fn-insight-body">
           {isError ? (
-            <p className="fn-insight-error">{UI_COPY.ADVISOR.WIDGET.ERROR}</p>
+            <Text className="fn-insight-error">{UI_COPY.ADVISOR.WIDGET.ERROR}</Text>
           ) : isStreaming && !text ? (
             <div className="fn-insight-loading">
               <RefreshCw className="fn-insight-loading-spinner" />
@@ -124,9 +124,9 @@ export function AIInsightFloatingWidget() {
             </MarkdownContent>
           ) : (
             <div className="fn-insight-empty">
-              <p className="fn-insight-empty-desc">
+              <Text className="fn-insight-empty-desc">
                 {UI_COPY.ADVISOR.WIDGET.READY_DESCRIPTION(pageTitle)}
-              </p>
+              </Text>
               <button onClick={handleGenerate} className="fn-insight-generate-btn">
                 <Sparkles className="fn-insight-btn-icon" />
                 {UI_COPY.ADVISOR.WIDGET.GENERATE}

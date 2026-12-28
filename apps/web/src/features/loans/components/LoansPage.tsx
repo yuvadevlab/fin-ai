@@ -11,6 +11,7 @@ import {
   PageHeader,
   SectionHeader,
   Show,
+  Text,
 } from "@fin-ai/ui";
 import { LoanType } from "@fin-ai/shared-types";
 import { createLoanSchema } from "@fin-ai/validation";
@@ -148,11 +149,11 @@ export function LoansPage() {
       <SectionHeader title={UI_COPY.LOANS.LOAN_LIST_TITLE} />
       {isPending ? (
         <div className="fn-entity-loading-state" role="status" aria-live="polite" aria-busy="true">
-          <p className="fn-entity-loading-text">{UI_COPY.LOANS.LOADING}</p>
+          <Text className="fn-entity-loading-text">{UI_COPY.LOANS.LOADING}</Text>
         </div>
       ) : isError ? (
         <ContentCard className="fn-loans-load-error" role="alert">
-          <p>{UI_COPY.LOANS.LOAD_FAILED}</p>
+          <Text>{UI_COPY.LOANS.LOAD_FAILED}</Text>
           <Button
             variant="outline"
             size="sm"

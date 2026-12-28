@@ -7,7 +7,7 @@
  */
 
 import React from "react";
-import { Button } from "@fin-ai/ui";
+import { Button, Heading, Text } from "@fin-ai/ui";
 import { ArrowRight } from "lucide-react";
 import { UI_COPY } from "@/lib/ui-copy";
 import { DEVLAB_PORTAL_ROUTES } from "@/lib/routes";
@@ -22,10 +22,10 @@ export function CtaBannerSection(): React.JSX.Element {
     <section className="fn-mkt-cta-wrap" aria-labelledby="cta-banner-title">
       <div className="fn-mkt-container">
         <div className="fn-mkt-cta-card">
-          <h2 id="cta-banner-title" className="fn-mkt-cta-title">
+          <Heading as="h2" id="cta-banner-title" className="fn-mkt-cta-title">
             {copy.TITLE}
-          </h2>
-          <p className="fn-mkt-cta-sub">{copy.SUBTITLE}</p>
+          </Heading>
+          <Text className="fn-mkt-cta-sub">{copy.SUBTITLE}</Text>
           <div className="fn-mkt-cta-actions">
             <Button size="lg" onClick={openModal}>
               {copy.PRIMARY_BTN}

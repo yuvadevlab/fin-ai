@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { cn } from "@fin-ai/ui";
+import { Text, cn } from "@fin-ai/ui";
 import { extractFinancialInsight } from "../utils/financialInsight";
 
 interface FinancialInsightProps {
@@ -22,9 +22,9 @@ export function FinancialInsight({ text, className }: FinancialInsightProps) {
   return (
     <div className={cn("fn-financial-insight", className)}>
       <div className="fn-financial-insight-card">
-        <p className="fn-financial-insight-label">{insight.label}</p>
-        <p className="fn-financial-insight-value">{insight.value}</p>
-        {insight.context && <p className="fn-financial-insight-context">{insight.context}</p>}
+        <Text className="fn-financial-insight-label">{insight.label}</Text>
+        <Text className="fn-financial-insight-value">{insight.value}</Text>
+        {insight.context && <Text className="fn-financial-insight-context">{insight.context}</Text>}
       </div>
     </div>
   );

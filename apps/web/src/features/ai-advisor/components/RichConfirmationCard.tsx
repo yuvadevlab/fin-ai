@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check, Loader2, ShieldAlert, X } from "lucide-react";
-import { Button, cn } from "@fin-ai/ui";
+import { Button, Text, cn } from "@fin-ai/ui";
 import { usePrivacyMode } from "@/hooks";
 import { useWorkspace } from "@/providers";
 import type { AgentConfirmation } from "../api/agentTypes";
@@ -93,7 +93,7 @@ export function RichConfirmationCard({
           className={cn("fn-confirm-card-icon", typeAccent?.icon)}
           aria-hidden="true"
         />
-        <p className="fn-confirm-card-title">{card.title}</p>
+        <Text className="fn-confirm-card-title">{card.title}</Text>
         <span className={cn("fn-confirm-card-status-badge", meta.className)}>
           {isExecuting ? (
             <Loader2 className="fn-confirm-loader" />
@@ -139,15 +139,17 @@ export function RichConfirmationCard({
       {pending && (
         <div className="fn-confirm-card-actions">
           {isReadOnly ? (
-            <p className="fn-confirm-card-notice fn-confirm-card-notice--error">
+            <Text className="fn-confirm-card-notice fn-confirm-card-notice--error">
               {UI_COPY.WORKSPACES.READ_ONLY_BANNER}
-            </p>
+            </Text>
           ) : disabled ? (
-            <p className="fn-confirm-card-notice">
+            <Text className="fn-confirm-card-notice">
               {UI_COPY.ADVISOR.CONFIRMATION.DEPENDENCY_NOTICE}
-            </p>
+            </Text>
           ) : (
-            <p className="fn-confirm-card-notice">{UI_COPY.ADVISOR.CONFIRMATION.PENDING_NOTICE}</p>
+            <Text className="fn-confirm-card-notice">
+              {UI_COPY.ADVISOR.CONFIRMATION.PENDING_NOTICE}
+            </Text>
           )}
           <div className="fn-confirm-card-btn-group">
             <Button

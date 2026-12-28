@@ -2,6 +2,7 @@ import React from "react";
 import { CheckCircle2 } from "lucide-react";
 import type { FeatureCapability } from "../../data/features-registry.types";
 import { UI_COPY } from "@/lib/ui-copy";
+import { Heading, Text } from "@fin-ai/ui";
 
 export interface FeatureCapabilitiesGridProps {
   capabilities: readonly FeatureCapability[];
@@ -23,9 +24,11 @@ export function FeatureCapabilitiesGrid({
                   {prefix}
                   {idx + 1}
                 </span>
-                <h2 className="fn-mkt-card-title">{cap.title}</h2>
+                <Heading as="h2" className="fn-mkt-card-title">
+                  {cap.title}
+                </Heading>
               </div>
-              <p className="fn-mkt-card-desc">{cap.description}</p>
+              <Text className="fn-mkt-card-desc">{cap.description}</Text>
               <div className="fn-mkt-benefits-list">
                 {cap.benefits.map((b) => (
                   <div key={b} className="fn-mkt-benefit-item">

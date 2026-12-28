@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { FormDialogField, FormField } from "@fin-ai/ui";
+import { FormDialogField, FormField, Text } from "@fin-ai/ui";
 import { UI_COPY } from "@/lib/ui-copy";
 
 export interface UpdateInvestmentValueFormProps {
@@ -33,12 +33,12 @@ export function UpdateInvestmentValueForm({
     <div className="fn-investment-form-stack">
       {investmentName && (
         <div className="fn-investment-summary-box">
-          <p className="fn-investment-summary-name">{investmentName}</p>
+          <Text className="fn-investment-summary-name">{investmentName}</Text>
           {investedAmount !== undefined && (
-            <p className="fn-investment-summary-principal">
+            <Text className="fn-investment-summary-principal">
               {UI_COPY.INVESTMENTS.FORM.INVESTED_PRINCIPAL} ₹
               {investedAmount.toLocaleString("en-IN")}
-            </p>
+            </Text>
           )}
         </div>
       )}
