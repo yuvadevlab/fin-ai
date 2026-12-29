@@ -47,7 +47,7 @@ Covers `/ai-advisor/[[...id]]`, `AiController`, `AgentController`, and `McpContr
 sequenceDiagram
   autonumber
   participant User as User (/ai-advisor)
-  participant API as FinAI API (:4001)
+  participant API as FinAI API (:4003)
   participant GW as AI Studio Gateway (:8002)
   participant DB as Neon Postgres (FinAI)
 

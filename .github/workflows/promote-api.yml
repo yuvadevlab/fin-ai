@@ -24,7 +24,7 @@ jobs:
     with:
       service-name: fin-ai-api
       image-tag: ${{ inputs.image_tag || 'latest' }}
-      port: 4001
+      port: 4003
       max-instances: 5
       infisical-project-slug: fin-ai-b-hwl
       infisical-secret-path: /api

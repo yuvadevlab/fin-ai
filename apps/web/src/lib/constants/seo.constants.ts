@@ -9,7 +9,7 @@ export const SITE_CONFIG = {
   BASE_URL:
     process.env.NEXT_PUBLIC_APP_URL ||
     (process.env.NODE_ENV === "development"
-      ? "http://localhost:3001"
+      ? "http://localhost:3003"
       : "https://fin-ai-yuvadevlab.vercel.app"),
   AUTHOR_NAME: "Yuva DevLab",
   AUTHOR_URL: process.env.NEXT_PUBLIC_DEVLAB_PORTAL_URL || "https://portal-yuvadevlab.vercel.app",

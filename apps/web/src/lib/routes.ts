@@ -57,8 +57,8 @@ export interface DevLabPortalLoginOptions {
 /**
  * Resolves the fully-qualified base URL of the FinAI web application.
  * In browser environments, dynamically derives the current window origin so
- * authentication handoffs stay pinned to the exact host and port (e.g. localhost:3001).
- * On the server, falls back to NEXT_PUBLIC_APP_URL, defaulting to localhost:3001 in development.
+ * authentication handoffs stay pinned to the exact host and port (e.g. localhost:3003).
+ * On the server, falls back to NEXT_PUBLIC_APP_URL, defaulting to localhost:3003 in development.
  */
 export function getAppBaseUrl(): string {
   if (typeof window !== "undefined" && window.location?.origin) {
@@ -68,7 +68,7 @@ export function getAppBaseUrl(): string {
     return process.env.NEXT_PUBLIC_APP_URL;
   }
   return process.env.NODE_ENV === "development"
-    ? "http://localhost:3001"
+    ? "http://localhost:3003"
     : "https://fin-ai-yuvadevlab.vercel.app";
 }
 

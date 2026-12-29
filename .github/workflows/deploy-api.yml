@@ -47,7 +47,7 @@ jobs:
       service-name: fin-ai-api-staging
       image-name: fin-ai-api
       dockerfile: Dockerfile.api
-      port: 4001
+      port: 4003
       infisical-project-slug: fin-ai-b-hwl
       infisical-env-slug: staging
       infisical-secret-path: /api

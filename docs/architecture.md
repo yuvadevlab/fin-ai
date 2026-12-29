@@ -42,10 +42,10 @@ In FinAI:
 ┌────────────────────────────────────────────────────────────────────────────────────────────────────────┐
 │                                       FINAI SYSTEM ARCHITECTURE                                        │
 └────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-                    [Next.js 15 Web Dashboard (:3001)]
+                    [Next.js 15 Web Dashboard (:3003)]
                                      │  (React Query / REST / SSE)
                                      ▼
-                    [NestJS 11 Backend API (:4001)]
+                    [NestJS 11 Backend API (:4003)]
                                      │  (JWT Auth, Rate Limiter, Fastify Engine)
      ┌───────────────────────────────┼───────────────────────────────┐
      ▼                               ▼                               ▼
@@ -103,22 +103,22 @@ In FinAI:
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Client as FinAI Web (:3001)
-    participant API as FinAI API (:4001)
-    participant DP as DevLab Portal (:4000)
+    participant Client as FinAI Web (:3003)
+    participant API as FinAI API (:4003)
+    participant DP as DevLab Portal (:4001)
     participant Engine as @fin-ai/finance-engine
-    participant DL as DevLab Logs (:4003)
+    participant DL as DevLab Logs (:4004)
     participant IA as IncidentAI (:8001)
 
     Client->>API: POST /api/v1/advisory/chat (Prompt: "Can I afford a $1,200/mo car?")
-    API->>DP: 1. Verify User Tier & Feature Access (:4000)
+    API->>DP: 1. Verify User Tier & Feature Access (:4001)
     DP-->>API: Active Subscription (Tier: PRO)
     API->>API: 2. Fetch User Financial Snapshot from PostgreSQL
     API->>Engine: 3. Compute Runway & Cash Flow Impact (Pure Math)
     Engine-->>API: Result: Debt-to-Income jumps from 18% to 34%, Runway drops 1.8 mos
     API->>API: 4. Synthesize AI Guidance with Verified Math
     API-->>Client: Stream AI Recommendation + Action Preview Card
-    API->>DL: 5. Stream Audit Log & Token Telemetry (:4003)
+    API->>DL: 5. Stream Audit Log & Token Telemetry (:4004)
 
     alt Ingestion Failure or Math Invariant Violation
         API->>IA: 6. Dispatch Webhook Alert to IncidentAI (:8001)
@@ -130,7 +130,7 @@ sequenceDiagram
 
 | Ecosystem Member       | Direction | Protocol & Transport | Exact Contract & Endpoint                                                | Purpose & Operational Behavior                                                                                                                 |
 | :--------------------- | :-------: | :------------------- | :----------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`devlab-portal`**    |  Inbound  | HTTP & OIDC JWKS     | `GET /.well-known/jwks.json` (`:4000` locally)                           | Validates user session tokens (`apps` includes `fin-ai`) and verifies OIDC keypair; redirects unauthenticated users to Portal Web (`:3000`).   |
+| **`devlab-portal`**    |  Inbound  | HTTP & OIDC JWKS     | `GET /.well-known/jwks.json` (`:4001` locally)                           | Validates user session tokens (`apps` includes `fin-ai`) and verifies OIDC keypair; redirects unauthenticated users to Portal Web (`:3001`).   |
 | **`devlab-ai-studio`** | Outbound  | HTTP SSE & REST      | `POST :8002/api/v1/chat/stream`, `GET :4002/api/v1/apps/fin-ai/profiles` | Streams AI Financial Advisor chat completions and loads versioned starter prompts/profiles.                                                    |
 | **`devlab-shared`**    |  Static   | npm Package Imports  | `@yuva-devlab/*`                                                         | Imports `@yuva-devlab/auth-client`, `@yuva-devlab/auth-server`, `@yuva-devlab/agent-ui`, `@yuva-devlab/agent-protocol`, `@yuva-devlab/tokens`. |
 
@@ -177,7 +177,7 @@ pnpm install
 pnpm db:generate
 pnpm db:migrate
 
-# 4. Start Web (:3001) and API (:4001) in development mode
+# 4. Start Web (:3003) and API (:4003) in development mode
 pnpm dev
 
 # 5. Run full typechecks
@@ -190,11 +190,11 @@ pnpm typecheck
 | :---------------------------------- | :----: | :---------------------: | :------: | :------------------------------------------------------------------ |
 | `PORT`                              | Number |         `4001`          |   Yes    | NestJS API listening port (`4001` locally, Cloud Run `8080`).       |
 | `DATABASE_URL`                      | String |            —            |   Yes    | PostgreSQL connection string (`fin-ai` database on Neon).           |
-| `DEVLAB_PORTAL_API_URL`             | String | `http://localhost:4000` |   Yes    | DevLab Portal API URL for OIDC and JWKS verification.               |
-| `NEXT_PUBLIC_DEVLAB_PORTAL_WEB_URL` | String | `http://localhost:3000` |   Yes    | DevLab Portal Web UI URL for browser SSO login and redirects.       |
-| `NEXT_PUBLIC_DEVLAB_PORTAL_API_URL` | String | `http://localhost:4000` |   Yes    | DevLab Portal API URL for app status checks.                        |
+| `DEVLAB_PORTAL_API_URL`             | String | `http://localhost:4001` |   Yes    | DevLab Portal API URL for OIDC and JWKS verification.               |
+| `NEXT_PUBLIC_DEVLAB_PORTAL_WEB_URL` | String | `http://localhost:3001` |   Yes    | DevLab Portal Web UI URL for browser SSO login and redirects.       |
+| `NEXT_PUBLIC_DEVLAB_PORTAL_API_URL` | String | `http://localhost:4001` |   Yes    | DevLab Portal API URL for app status checks.                        |
 | `NEXT_PUBLIC_STUDIO_GATEWAY_URL`    | String | `http://localhost:8002` |   Yes    | DevLab AI Studio Gateway URL for advisor streaming.                 |
-| `NEXT_PUBLIC_APP_URL`               | String | `http://localhost:3001` |   Yes    | Canonical FinAI Web origin used for SSR redirects and SEO metadata. |
+| `NEXT_PUBLIC_APP_URL`               | String | `http://localhost:3003` |   Yes    | Canonical FinAI Web origin used for SSR redirects and SEO metadata. |
 
 ### 5.4 Testing Financial Math in the Pure Engine
 

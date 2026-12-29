@@ -3,7 +3,7 @@
 This catalog documents **100% of FinAI's authenticated workspace screens, auth flows, public SEO/marketing pages, and 20 NestJS API controllers** through two complementary lenses:
 
 1. **User Perspective (Product & UX):** Route URL, target persona, step-by-step user flow, interactive controls, and UI states (loading, empty, validation, `403 AccessDeniedScreen`, and Portal maintenance kill-switch).
-2. **Technical Perspective (End-to-End Trace):** Next.js App Router page → `apps/web/src/features/*` components & hooks → NestJS API controllers (`:4001`) → `PortalAuthGuard` + Workspace RBAC → Neon PostgreSQL (`Prisma`) + **DevLab AI Studio** Gateway (`:8002`) + MCP Server, plus Mermaid sequence diagrams.
+2. **Technical Perspective (End-to-End Trace):** Next.js App Router page → `apps/web/src/features/*` components & hooks → NestJS API controllers (`:4003`) → `PortalAuthGuard` + Workspace RBAC → Neon PostgreSQL (`Prisma`) + **DevLab AI Studio** Gateway (`:8002`) + MCP Server, plus Mermaid sequence diagrams.
 
 > **Author & Contact:** [Yuva DevLab](mailto:yuva.devlab@gmail.com) (`yuva.devlab@gmail.com`)  
 > **Related Docs:** [Root README](../../README.md) · [Architecture](../architecture.md) · [Deployment](../deployment.md) · [SSO & SEO Guide](../guides/sso-and-seo.md) · [Design System](../guides/design-system.md) · [Testing Standards](../guides/testing-standards.md)

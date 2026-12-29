@@ -103,7 +103,7 @@ gcloud run deploy fin-ai-api \
   --platform managed \
   --region us-central1 \
   --allow-unauthenticated \
-  --port 4001 \
+  --port 4003 \
   --memory 512Mi \
   --cpu 1 \
   --set-env-vars "\
@@ -142,7 +142,7 @@ Build and run using [Dockerfile.web](../Dockerfile.web):
 
 ```bash
 docker build -t fin-ai-web -f Dockerfile.web .
-docker run -p 3001:3001 -e NEXT_PUBLIC_API_URL=https://api.yourdomain.com fin-ai-web
+docker run -p 3003:3001 -e NEXT_PUBLIC_API_URL=https://api.yourdomain.com fin-ai-web
 ```
 
 ---

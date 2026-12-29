@@ -18,12 +18,12 @@ graph TD
     Client["User Browser (Desktop / Mobile)"]
 
     subgraph Presentation Layer
-        Portal["DevLab Portal (SSO Authority :3000)"]
-        Web["FinAI Web (Next.js 15 :3001)"]
+        Portal["DevLab Portal (SSO Authority :3001)"]
+        Web["FinAI Web (Next.js 15 :3003)"]
     end
 
     subgraph Service & API Layer
-        API["FinAI API (NestJS 11 :4001)"]
+        API["FinAI API (NestJS 11 :4003)"]
         AuthService["Auth & Session Guards (RS256 JWKS)"]
     end
 
@@ -179,8 +179,8 @@ infisical login
 pnpm db:generate
 
 # 4. Start services with live dev secrets from Infisical
-pnpm dev:api  # FinAI API (:4001)
-pnpm dev:web  # FinAI Web (:3001)
+pnpm dev:api  # FinAI API (:4003)
+pnpm dev:web  # FinAI Web (:3003)
 
 # Or run with local .env files copied from .env.example:
 pnpm dev

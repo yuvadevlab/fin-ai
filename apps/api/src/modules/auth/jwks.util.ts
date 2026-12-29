@@ -45,7 +45,7 @@ export function invalidateJwksCache(): void {
  * Resolves the RSA public key in PEM format for a given key ID (kid) from the
  * DevLab Portal API JWKS endpoint (`/.well-known/jwks.json`). Caches results in-memory.
  *
- * @param portalApiUrl - Base URL of the DevLab Portal API (defaults to DEVLAB_PORTAL_API_URL or http://localhost:4000)
+ * @param portalApiUrl - Base URL of the DevLab Portal API (defaults to DEVLAB_PORTAL_API_URL or http://localhost:4001)
  * @param kid - Optional key ID matching the JWT protected header
  * @returns RSA public key formatted as an SPKI PEM string
  */
