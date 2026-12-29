@@ -38,11 +38,11 @@ services:
       - "4001:4001"
     environment:
       NODE_ENV: production
-      PORT: 4001
+      PORT: 4003
       DATABASE_URL: postgresql://fin-ai_admin:FinAiSecurePass2026!@postgres:5432/fin-ai?schema=public
       JWT_SECRET: SuperSecretProductionJwtKey2026FinAi!
       JWT_EXPIRY: 7d
-      WEB_URL: http://localhost:3001
+      WEB_URL: http://localhost:3003
       AI_PROVIDER: ${AI_PROVIDER:-google-ai-studio}
       GOOGLE_AI_STUDIO_BASE_URL: https://generativelanguage.googleapis.com
       GOOGLE_AI_STUDIO_API_PATH: /v1beta/openai/chat/completions
@@ -64,10 +64,10 @@ services:
       - "3001:3001"
     environment:
       NODE_ENV: production
-      PORT: 3001
-      NEXT_PUBLIC_API_URL: http://localhost:4001
-      NEXT_PUBLIC_DEVLAB_PORTAL_WEB_URL: http://localhost:3000
-      NEXT_PUBLIC_DEVLAB_PORTAL_API_URL: http://localhost:4000
+      PORT: 3003
+      NEXT_PUBLIC_API_URL: http://localhost:4003
+      NEXT_PUBLIC_DEVLAB_PORTAL_WEB_URL: http://localhost:3001
+      NEXT_PUBLIC_DEVLAB_PORTAL_API_URL: http://localhost:4001
 
 volumes:
   fin-ai_prod_pgdata:

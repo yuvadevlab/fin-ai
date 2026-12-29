@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-FinAI operates within a federated micro-frontend ecosystem centered around the DevLab Portal (`localhost:3000`). When users navigate between services or when sessions expire:
+FinAI operates within a federated micro-frontend ecosystem centered around the DevLab Portal (`localhost:3001`). When users navigate between services or when sessions expire:
 
 1. Applications must securely authenticate cross-domain without exposing long-lived credentials.
 2. If an access token expires or signature verification fails, uncoordinated redirects between the consumer app middleware and the central portal can trigger infinite browser redirection loops (ping-pong effect), exhausting network resources and locking out users.

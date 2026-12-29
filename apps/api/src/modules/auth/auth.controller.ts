@@ -16,7 +16,7 @@ export class AuthController {
   @Get("sso-url")
   @ApiOperation({ summary: "Get centralized DevLab Portal SSO login URL" })
   getSsoUrl() {
-    const portalWebUrl = process.env.NEXT_PUBLIC_DEVLAB_PORTAL_WEB_URL || "http://localhost:3000";
+    const portalWebUrl = process.env.NEXT_PUBLIC_DEVLAB_PORTAL_WEB_URL || "http://localhost:3001";
     const params = new URLSearchParams({ app: DEVLAB_CONFIG.APP_ID });
     return {
       ssoUrl: `${portalWebUrl}/login?${params.toString()}`,

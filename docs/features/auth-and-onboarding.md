@@ -13,7 +13,7 @@ Covers `/login`, `/register`, `/forgot-password`, `/reset-password`, `AuthContro
 - **Route:** `/login`
 - **User Journey:**
   1. Unauthenticated visitors clicking **Sign In** or navigating to `/dashboard` are routed through FinAI's Portal OIDC SSO flow (`GET /auth/sso-url`).
-  2. Users sign in on **DevLab Portal** (`:3000` / `portal-yuvadevlab.vercel.app`) and return via OAuth2 Authorization Code + PKCE callback with an RS256 token.
+  2. Users sign in on **DevLab Portal** (`:3001` / `portal-yuvadevlab.vercel.app`) and return via OAuth2 Authorization Code + PKCE callback with an RS256 token.
   3. **Account Switch:** Clicking **Switch Account** in FinAI clears local session state and appends `prompt=login` when redirecting to Portal.
 - **UI States:**
   - **Loading:** Auth guard spinner while exchanging PKCE code / validating RS256 JWT.
