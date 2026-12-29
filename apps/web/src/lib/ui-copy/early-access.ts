@@ -6,10 +6,10 @@
  */
 
 export const EARLY_ACCESS_COPY = {
-  MODAL_TITLE: "Request Early Access",
+  MODAL_TITLE: "Request Access",
   MODAL_SUBTITLE:
-    "FinAI is currently in invitation-only Private Beta to maintain dedicated server performance. Apply below to join our next onboarding cohort.",
-  BADGE: "Private Beta • Selective Onboarding",
+    "FinAI does not use open self-signup. Submit your details below to request access or a live demo and we will follow up by email.",
+  BADGE: "Invite-Only Access",
   FIELD_NAME: "Full Name",
   FIELD_NAME_PLACEHOLDER: "Jane Doe",
   FIELD_EMAIL: "Email Address",
