@@ -5,7 +5,7 @@
  * @module @fin-ai/web/styles/marketing/hero
  */
 
-@layer dl-components {
+@layer dl-app {
   .fn-mkt-hero {
     position: relative;
     padding-block: clamp(3rem, 8vw, 6rem) clamp(2rem, 5vw, 4rem);
@@ -52,14 +52,26 @@
   }
 
   .fn-mkt-hero-headline-accent {
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
     background: linear-gradient(
       135deg,
       var(--primary) 0%,
       color-mix(in srgb, var(--primary) 70%, #10b981) 100%
     );
+    background-clip: text;
     -webkit-background-clip: text;
+    color: transparent;
     -webkit-text-fill-color: transparent;
     display: inline-block;
+  }
+
+  .fn-mkt-badge .dl-text,
+  .fn-mkt-trust-item .dl-text {
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
   }
 
   .fn-mkt-hero-sub {

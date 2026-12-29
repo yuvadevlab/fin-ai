@@ -27,12 +27,14 @@ export function CtaBannerSection(): React.JSX.Element {
           </Heading>
           <Text className="fn-mkt-cta-sub">{copy.SUBTITLE}</Text>
           <div className="fn-mkt-cta-actions">
-            <Button size="lg" onClick={openModal}>
-              {copy.PRIMARY_BTN}
-              <ArrowRight className="fn-mkt-btn-arrow" aria-hidden="true" />
+            <Button size="lg" asChild>
+              <a href={loginUrl}>
+                {copy.SECONDARY_BTN}
+                <ArrowRight className="fn-mkt-btn-arrow" aria-hidden="true" />
+              </a>
             </Button>
-            <Button variant="outline" size="lg" asChild>
-              <a href={loginUrl}>{copy.SECONDARY_BTN}</a>
+            <Button variant="outline" size="lg" onClick={openModal}>
+              {copy.PRIMARY_BTN}
             </Button>
           </div>
         </div>

@@ -2,6 +2,7 @@ import React from "react";
 import { Badge, Heading } from "@fin-ai/ui";
 import { UI_COPY } from "@/lib/ui-copy";
 import { generateFaqSchema } from "@/lib/constants/seo.constants";
+import { JsonLdScript } from "./JsonLdScript";
 
 export function FaqSection(): React.JSX.Element {
   const copy = UI_COPY.MARKETING.FAQ;
@@ -13,10 +14,7 @@ export function FaqSection(): React.JSX.Element {
       id="faq"
       aria-labelledby="faq-heading"
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
+      <JsonLdScript data={faqSchema} />
       <div className="fn-mkt-container">
         <div className="fn-mkt-section-header">
           <Badge className="fn-mkt-badge">{copy.BADGE}</Badge>

@@ -45,7 +45,7 @@
   }
 }
 
-@media (max-width: 48rem) {
+@media (max-width: 767px) {
   .fn-loans-load-error {
     align-items: flex-start;
     flex-direction: column;

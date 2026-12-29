@@ -5,7 +5,7 @@
  * @module @fin-ai/web/styles/marketing/faq-cta
  */
 
-@layer dl-components {
+@layer dl-app {
   /* ── FAQ Accordion ─────────────────────────────────────────────────────── */
   .fn-mkt-faq-list {
     max-width: 48rem;

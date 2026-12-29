@@ -7,6 +7,7 @@ import { HowItWorksSection } from "@/features/marketing/components/HowItWorksSec
 import { SecuritySection } from "@/features/marketing/components/SecuritySection";
 import { FaqSection } from "@/features/marketing/components/FaqSection";
 import { CtaBannerSection } from "@/features/marketing/components/CtaBannerSection";
+import { JsonLdScript } from "@/features/marketing/components/JsonLdScript";
 import {
   PUBLIC_PAGES_SEO,
   FINAI_METADATA,
@@ -54,22 +55,7 @@ export default function MarketingHomePage(): React.JSX.Element {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteSchema) }}
-      />
+      <JsonLdScript data={[softwareSchema, faqSchema, orgSchema, webSiteSchema]} />
       <HeroSection />
       <DashboardPreviewSection />
       <CorePillarsSection />

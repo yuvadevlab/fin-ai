@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useState, useMemo } from "react";
+import React, { useCallback, useEffect, useState, useMemo } from "react";
 import { DevLabAuthProvider } from "@yuva-devlab/auth-client";
 import { StorageKey, AuthPrompt } from "@fin-ai/shared-types";
 import { APP_ID, DEVLAB_PORTAL_WEB_URL, DEVLAB_PORTAL_API_URL, DEVLAB_PORTAL_ROUTES } from "@/lib";
@@ -19,10 +19,17 @@ function parseJwtPayload(jwt: string): Record<string, unknown> | null {
   try {
     const parts = jwt.split(".");
     if (parts.length !== 3) return null;
-    return JSON.parse(atob(parts[1]));
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(base64));
   } catch {
     return null;
   }
+}
+
+function isJwtExpired(jwt: string): boolean {
+  const payload = parseJwtPayload(jwt);
+  if (!payload || typeof payload.exp !== "number") return false;
+  return payload.exp * 1000 <= Date.now();
 }
 
 function readCookieToken(): string | null {
@@ -34,65 +41,79 @@ function readCookieToken(): string | null {
   return match?.[1] ? decodeURIComponent(match[1]) : null;
 }
 
+function extractUserFromToken(activeToken: string): AuthUser | null {
+  const payload = parseJwtPayload(activeToken);
+  if (!payload || typeof payload.email !== "string") return null;
+  return {
+    id: String(payload.sub || payload.id || ""),
+    email: payload.email,
+    name: typeof payload.name === "string" ? payload.name : payload.email.split("@")[0],
+  };
+}
+
 export function AuthProvider({ initialToken = null, children }: AuthProviderProps) {
-  const [token] = useState<string | null>(() => {
-    if (initialToken) {
-      if (typeof window !== "undefined") {
-        localStorage.setItem(StorageKey.TOKEN, initialToken);
-        localStorage.setItem(StorageKey.DEVLAB_ACCESS_TOKEN, initialToken);
+  // Always match SSR initial state so hydration never flickers between Sign In and Open Dashboard
+  const validInitialToken = initialToken && !isJwtExpired(initialToken) ? initialToken : null;
+  const [token, setToken] = useState<string | null>(validInitialToken);
+  const [user, setUser] = useState<AuthUser | null>(
+    validInitialToken ? extractUserFromToken(validInitialToken) : null,
+  );
+
+  useEffect(() => {
+    if (validInitialToken) {
+      localStorage.setItem(StorageKey.TOKEN, validInitialToken);
+      localStorage.setItem(StorageKey.DEVLAB_ACCESS_TOKEN, validInitialToken);
+      const parsedUser = extractUserFromToken(validInitialToken);
+      if (parsedUser) {
+        localStorage.setItem(StorageKey.USER, JSON.stringify(parsedUser));
       }
-      return initialToken;
+      return;
     }
-    if (typeof window !== "undefined") {
-      const stored =
+
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const storedToken =
         localStorage.getItem(StorageKey.TOKEN) ||
         localStorage.getItem(StorageKey.DEVLAB_ACCESS_TOKEN) ||
-        localStorage.getItem(StorageKey.DEVLAB_AUTH_TOKEN);
-      if (stored) return stored;
+        localStorage.getItem(StorageKey.DEVLAB_AUTH_TOKEN) ||
+        readCookieToken();
 
-      const cookieToken = readCookieToken();
-      if (cookieToken) {
-        localStorage.setItem(StorageKey.TOKEN, cookieToken);
-        localStorage.setItem(StorageKey.DEVLAB_ACCESS_TOKEN, cookieToken);
-        return cookieToken;
+      if (!storedToken || isJwtExpired(storedToken)) {
+        localStorage.removeItem(StorageKey.TOKEN);
+        localStorage.removeItem(StorageKey.DEVLAB_ACCESS_TOKEN);
+        localStorage.removeItem(StorageKey.DEVLAB_AUTH_TOKEN);
+        setToken(null);
+        setUser(null);
+        return;
       }
-    }
-    return null;
-  });
 
-  const [user] = useState<AuthUser | null>(() => {
-    if (typeof window !== "undefined") {
+      localStorage.setItem(StorageKey.TOKEN, storedToken);
+      localStorage.setItem(StorageKey.DEVLAB_ACCESS_TOKEN, storedToken);
+      setToken(storedToken);
+
       const storedUser =
         localStorage.getItem(StorageKey.USER) || localStorage.getItem(StorageKey.DEVLAB_AUTH_USER);
       if (storedUser) {
         try {
-          return JSON.parse(storedUser);
+          setUser(JSON.parse(storedUser));
+          return;
         } catch {
           // Fall through to JWT extraction
         }
       }
 
-      const activeToken =
-        initialToken ||
-        localStorage.getItem(StorageKey.TOKEN) ||
-        localStorage.getItem(StorageKey.DEVLAB_ACCESS_TOKEN) ||
-        readCookieToken();
-
-      if (activeToken) {
-        const payload = parseJwtPayload(activeToken);
-        if (payload && typeof payload.email === "string") {
-          const authUser: AuthUser = {
-            id: String(payload.sub || payload.id || ""),
-            email: payload.email,
-            name: typeof payload.name === "string" ? payload.name : payload.email.split("@")[0],
-          };
-          localStorage.setItem(StorageKey.USER, JSON.stringify(authUser));
-          return authUser;
-        }
+      const extracted = extractUserFromToken(storedToken);
+      if (extracted) {
+        localStorage.setItem(StorageKey.USER, JSON.stringify(extracted));
+        setUser(extracted);
       }
-    }
-    return null;
-  });
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [validInitialToken]);
 
   const logout = useCallback(() => {
     if (typeof window !== "undefined") {
@@ -105,6 +126,8 @@ export function AuthProvider({ initialToken = null, children }: AuthProviderProp
       document.cookie = `${StorageKey.TOKEN}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
       document.cookie = `${StorageKey.DEVLAB_ACCESS_TOKEN}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
       document.cookie = `${StorageKey.WORKSPACE_ID}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+      setToken(null);
+      setUser(null);
       window.location.href = DEVLAB_PORTAL_ROUTES.LOGIN({
         redirectUrl: `${window.location.origin}/dashboard`,
         prompt: AuthPrompt.LOGIN,

@@ -87,11 +87,11 @@ export function PublicHeader(): React.JSX.Element {
             </Button>
           ) : (
             <>
-              <Button variant="ghost" size="sm" asChild className="fn-mkt-sign-in-btn">
-                <a href={portalLoginUrl}>{copy.SIGN_IN}</a>
-              </Button>
-              <Button size="sm" onClick={openModal}>
+              <Button variant="ghost" size="sm" onClick={openModal} className="fn-mkt-sign-in-btn">
                 {copy.GET_STARTED}
+              </Button>
+              <Button size="sm" asChild>
+                <a href={portalLoginUrl}>{copy.SIGN_IN}</a>
               </Button>
             </>
           )}
@@ -152,16 +152,17 @@ export function PublicHeader(): React.JSX.Element {
                 </Button>
               ) : (
                 <>
+                  <Button asChild onClick={() => setMobileOpen(false)}>
+                    <a href={portalLoginUrl}>{copy.SIGN_IN}</a>
+                  </Button>
                   <Button
+                    variant="outline"
                     onClick={() => {
                       setMobileOpen(false);
                       openModal();
                     }}
                   >
                     {copy.GET_STARTED}
-                  </Button>
-                  <Button variant="outline" asChild onClick={() => setMobileOpen(false)}>
-                    <a href={portalLoginUrl}>{copy.SIGN_IN}</a>
                   </Button>
                 </>
               )}
