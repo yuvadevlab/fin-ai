@@ -7,7 +7,7 @@ import {
   type LlmChatRequest,
   type LlmMessage,
 } from "@fin-ai/ai-engine";
-import { buildAgentSystemPrompt } from "@fin-ai/prompts";
+import { buildAgentDynamicContext, buildAgentSystemPrompt } from "@fin-ai/prompts";
 import { ContextBuilderService } from "@/modules/ai/context-builder.service";
 import { ConversationService } from "@/modules/ai/conversation.service";
 import { ToolRegistry } from "../tool-registry";
@@ -17,11 +17,14 @@ import { serverTodayISO } from "../date.utils";
 import { buildPendingActionSection, SHARED_WORKSPACE_AGENT_NOTICE } from "../utils";
 import { AiProvider, AiProviderRole, LlmRole, MessageRole } from "@fin-ai/shared-types";
 import type { AgentWorkspaceContext } from "../agent.types";
+import { selectToolsForTurn } from "./tool-intent-filter";
 
 interface ProviderContextLimits {
   historyWindow: number;
   maxRecentTxns: number;
 }
+
+const LIGHTWEIGHT_TX_RECENT_LIMIT = 5;
 
 /**
  * Dynamically resolves context sizing limits based on active LLM provider limits.
@@ -57,7 +60,8 @@ export interface ChatRequestAssembly {
 
 /**
  * Encapsulates the multi-turn context assembly for agent interactions.
- * Gathers conversation history, financial snapshot, entity memories, and system prompts.
+ * Keeps the system prompt static for provider prefix caching while placing
+ * volatile financial context in a trailing context block and filtering tools by intent.
  */
 @Injectable()
 export class AgentRequestBuilderService {
@@ -94,33 +98,64 @@ export class AgentRequestBuilderService {
       // Drop corrupted empty/tag-only assistant messages so they cannot poison future turns
       .filter((m) => m.role !== "assistant" || m.content.length > 0);
 
+    const allTools = this.registry.list({ readOnly: wsContext?.isReadOnly });
+    const { allowedToolNames, isLightweightTxTurn } = selectToolsForTurn(
+      allTools,
+      history,
+      pendingAction?.tool,
+    );
+
+    const maxRecentTxns = isLightweightTxTurn
+      ? Math.min(limits.maxRecentTxns, LIGHTWEIGHT_TX_RECENT_LIMIT)
+      : limits.maxRecentTxns;
+
     const snapshot = await this.contextBuilder.buildFinanceContext(
       userId,
       wsContext?.workspaceId,
       wsContext?.memberUserIds,
-      { maxRecentTxns: limits.maxRecentTxns },
+      { maxRecentTxns },
     );
     const entityMemoryData = await this.entityMemory.load(conversationId);
+
+    const activeTools = this.registry.list({
+      readOnly: wsContext?.isReadOnly,
+      allowedToolNames,
+    });
+
     let systemPrompt = buildAgentSystemPrompt({
-      portfolioSnapshot: snapshot,
-      toolPlanInstructions: buildToolPlanInstructions(
-        this.registry.list({ readOnly: wsContext?.isReadOnly }).map((t) => t.name),
-      ),
+      toolPlanInstructions: buildToolPlanInstructions(activeTools.map((t) => t.name)),
       currentDate: serverTodayISO(),
-      entityMemory: this.entityMemory.buildPromptSection(entityMemoryData),
-      pendingAction: pendingAction
-        ? buildPendingActionSection(pendingAction.id, pendingAction.tool, pendingAction.input)
-        : "",
     });
 
     if (wsContext?.isReadOnly) {
       systemPrompt += `\n\n${SHARED_WORKSPACE_AGENT_NOTICE}`;
     }
 
+    const dynamicContext = buildAgentDynamicContext({
+      portfolioSnapshot: snapshot,
+      entityMemory: this.entityMemory.buildPromptSection(entityMemoryData),
+      pendingAction: pendingAction
+        ? buildPendingActionSection(pendingAction.id, pendingAction.tool, pendingAction.input)
+        : "",
+    });
+
+    const contextMessage: LlmMessage = {
+      role: LlmRole.USER,
+      content: dynamicContext,
+    };
+
+    const messagesWithContext =
+      history.length > 0
+        ? [...history.slice(0, -1), contextMessage, history[history.length - 1]!]
+        : [contextMessage];
+
     return {
       request: {
-        messages: [{ role: LlmRole.SYSTEM, content: systemPrompt }, ...history],
-        tools: this.registry.toLlmDefinitions({ readOnly: wsContext?.isReadOnly }),
+        messages: [{ role: LlmRole.SYSTEM, content: systemPrompt }, ...messagesWithContext],
+        tools: this.registry.toLlmDefinitions({
+          readOnly: wsContext?.isReadOnly,
+          allowedToolNames,
+        }),
       },
       pendingAction,
       needsTools: true,

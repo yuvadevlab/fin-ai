@@ -34,13 +34,16 @@ export class ToolRegistry {
     return this.tools.get(name);
   }
 
-  /** Snapshot of registered tools, with optional read-only filtering for view-only workspaces. */
-  list(options?: { readOnly?: boolean }): AgentTool[] {
-    const all = [...this.tools.values()];
+  /** Snapshot of registered tools, with optional read-only and intent allowlist filtering. */
+  list(options?: { readOnly?: boolean; allowedToolNames?: ReadonlySet<string> }): AgentTool[] {
+    let tools = [...this.tools.values()];
     if (options?.readOnly) {
-      return all.filter((t) => t.access === ToolAccessLevel.READ);
+      tools = tools.filter((t) => t.access === ToolAccessLevel.READ);
     }
-    return all;
+    if (options?.allowedToolNames) {
+      tools = tools.filter((t) => options.allowedToolNames!.has(t.name));
+    }
+    return tools;
   }
 
   /**
@@ -53,7 +56,10 @@ export class ToolRegistry {
    * pointers — local models routinely fail to resolve `$ref`s, and inline
    * schemas keep the manifest self-contained.
    */
-  toLlmDefinitions(options?: { readOnly?: boolean }): LlmToolDefinition[] {
+  toLlmDefinitions(options?: {
+    readOnly?: boolean;
+    allowedToolNames?: ReadonlySet<string>;
+  }): LlmToolDefinition[] {
     return this.list(options).map((tool) => ({
       name: tool.name,
       description: tool.description,
