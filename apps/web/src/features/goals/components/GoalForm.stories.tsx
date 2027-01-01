@@ -9,7 +9,6 @@ import { GoalForm } from "./GoalForm";
 const meta: Meta<typeof GoalForm> = {
   title: "Goals / GoalForm",
   component: GoalForm,
-  tags: ["autodocs"],
   args: {
     values: {
       name: "Emergency Fund",

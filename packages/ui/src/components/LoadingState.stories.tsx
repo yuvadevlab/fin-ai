@@ -7,7 +7,6 @@ import { LoadingState } from "./LoadingState";
 const meta: Meta<typeof LoadingState> = {
   title: "Components / LoadingState",
   component: LoadingState,
-  tags: ["autodocs"],
   args: {
     rows: 3,
   },

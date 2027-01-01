@@ -8,7 +8,6 @@ import { ActivityStep } from "./ActivityStep";
 const meta: Meta<typeof ActivityStep> = {
   title: "Components / ActivityStep",
   component: ActivityStep,
-  tags: ["autodocs"],
   args: {
     step: {
       id: "step-1",

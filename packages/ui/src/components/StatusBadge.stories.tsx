@@ -12,7 +12,6 @@ import { StatusBadge } from "./StatusBadge";
 const meta: Meta<typeof StatusBadge> = {
   title: "Components / StatusBadge",
   component: StatusBadge,
-  tags: ["autodocs"],
   args: { status: "ON_TRACK" },
   argTypes: {
     status: {

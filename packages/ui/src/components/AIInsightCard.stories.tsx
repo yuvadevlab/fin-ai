@@ -9,7 +9,6 @@ import { AIInsightCard } from "./AIInsightCard";
 const meta: Meta<typeof AIInsightCard> = {
   title: "Components / AIInsightCard",
   component: AIInsightCard,
-  tags: ["autodocs"],
   args: {
     title: "OPPORTUNITY",
     body: "You spent 24% less on dining out this month compared to your 3-month average. Reallocating ₹4,200 to your Emergency Fund would hit your target 2 weeks early.",

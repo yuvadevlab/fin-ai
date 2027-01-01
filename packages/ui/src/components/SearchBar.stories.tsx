@@ -8,7 +8,6 @@ import { SearchBar } from "./SearchBar";
 const meta: Meta<typeof SearchBar> = {
   title: "Components / SearchBar",
   component: SearchBar,
-  tags: ["autodocs"],
   args: {
     placeholder: "Search transactions, categories, merchants...",
     onChange: fn(),

@@ -15,7 +15,6 @@ import { MoneyDisplay } from "./MoneyDisplay";
 const meta: Meta<typeof MoneyDisplay> = {
   title: "Components / MoneyDisplay",
   component: MoneyDisplay,
-  tags: ["autodocs"],
   args: { value: 10000 },
   argTypes: {
     currency: { control: "text" },

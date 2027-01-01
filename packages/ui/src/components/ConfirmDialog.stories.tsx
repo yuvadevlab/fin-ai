@@ -8,7 +8,6 @@ import { ConfirmDialog } from "./ConfirmDialog";
 const meta: Meta<typeof ConfirmDialog> = {
   title: "Components / ConfirmDialog",
   component: ConfirmDialog,
-  tags: ["autodocs"],
   args: {
     open: true,
     title: "Delete Transaction",

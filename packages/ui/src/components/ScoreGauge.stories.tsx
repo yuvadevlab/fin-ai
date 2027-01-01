@@ -17,7 +17,6 @@ import { ScoreGauge } from "./ScoreGauge";
 const meta: Meta<typeof ScoreGauge> = {
   title: "Components / ScoreGauge",
   component: ScoreGauge,
-  tags: ["autodocs"],
   args: { score: 75 },
   argTypes: {
     score: { control: { type: "range", min: 0, max: 100 } },

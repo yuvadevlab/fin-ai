@@ -15,22 +15,111 @@ accessibility compliance built-in.
 All colours, spacing, radius and typography values are defined as CSS custom properties
 in `src/styles.css` and structured across design tokens and utilities.
 
-| Token           | Light                                 | Dark                                 |
-| --------------- | ------------------------------------- | ------------------------------------ |
-| `--background`  | `oklch(0.985 0.001 247)` — near-white | `oklch(0.16 0.015 260)` — deep slate |
-| `--primary`     | `oklch(0.63 0.14 156)` — Emerald 600  | `oklch(0.7 0.15 156)` — Emerald 500  |
-| `--destructive` | `oklch(0.6 0.22 25)` — Coral red      | `oklch(0.65 0.2 25)`                 |
-| `--card`        | `oklch(1 0 0)` — white                | `oklch(0.2 0.015 260)`               |
-| `--border`      | `oklch(0.92 0.005 260)`               | `oklch(1 0 0 / 8%)`                  |
+<table>
+  <thead>
+    <tr>
+      <th>Token</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>--background</code>
+      </td>
+      <td>
+        <code>oklch(0.985 0.001 247)</code> — near-white
+      </td>
+      <td>
+        <code>oklch(0.16 0.015 260)</code> — deep slate
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>--primary</code>
+      </td>
+      <td>
+        <code>oklch(0.63 0.14 156)</code> — Emerald 600
+      </td>
+      <td>
+        <code>oklch(0.7 0.15 156)</code> — Emerald 500
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>--destructive</code>
+      </td>
+      <td>
+        <code>oklch(0.6 0.22 25)</code> — Coral red
+      </td>
+      <td>
+        <code>oklch(0.65 0.2 25)</code>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>--card</code>
+      </td>
+      <td>
+        <code>oklch(1 0 0)</code> — white
+      </td>
+      <td>
+        <code>oklch(0.2 0.015 260)</code>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>--border</code>
+      </td>
+      <td>
+        <code>oklch(0.92 0.005 260)</code>
+      </td>
+      <td>
+        <code>oklch(1 0 0 / 8%)</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
 
 ## Component Layers
 
-| Layer                              | Purpose                                                    |
-| ---------------------------------- | ---------------------------------------------------------- |
-| **Primitives** (`src/primitives/`) | Radix UI wrappers: Button, Input, Badge, Select, Dialog…   |
-| **Components** (`src/components/`) | Composed FinAI-specific display and interaction components |
-| **Charts** (`src/charts/`)         | Recharts-based chart components using `CHART_COLORS`       |
-| **Layouts** (`src/layouts/`)       | App shell, sidebar, topbar, dashboard tabs                 |
+<table>
+  <thead>
+    <tr>
+      <th>Layer</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <strong>Primitives</strong> (<code>src/primitives/</code>)
+      </td>
+      <td>Radix UI wrappers: Button, Input, Badge, Select, Dialog…</td>
+    </tr>
+    <tr>
+      <td>
+        <strong>Components</strong> (<code>src/components/</code>)
+      </td>
+      <td>Composed FinAI-specific display and interaction components</td>
+    </tr>
+    <tr>
+      <td>
+        <strong>Charts</strong> (<code>src/charts/</code>)
+      </td>
+      <td>
+        Recharts-based chart components using <code>CHART_COLORS</code>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <strong>Layouts</strong> (<code>src/layouts/</code>)
+      </td>
+      <td>App shell, sidebar, topbar, dashboard tabs</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Accessibility
 
