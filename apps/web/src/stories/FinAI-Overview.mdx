@@ -1,0 +1,64 @@
+import { Meta } from "@storybook/blocks";
+
+<Meta title="FinAI / Overview" />
+
+# FinAI Unified Component & Feature Storybook
+
+Run **`pnpm --dir fin-ai storybook`** to preview both `@fin-ai/ui` design primitives and `@fin-ai/web` domain features in one workspace (`http://localhost:6001`).
+
+---
+
+## Toolbar Controls
+
+- **Theme Switcher:** Toggle **Light** (`fin-ai-light`) and **Dark** (`fin-ai-dark`) across all stories.
+- **Responsive Device Switcher (Viewport):** Switch between **Mobile (375px / 430px)**, **Tablet (768px)**, **Desktop (1280px / 1440px)**, and standard Storybook device presets.
+
+---
+
+## Sections
+
+<table>
+  <thead>
+    <tr>
+      <th>Section</th>
+      <th>Scope</th>
+      <th>Examples</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <strong>FinAI UI / Charts / Components</strong>
+      </td>
+      <td>
+        <code>@fin-ai/ui</code> primitives, charts &amp; layouts
+      </td>
+      <td>StatCard, DataTable, CashFlowChart, TrendLine, ProgressCard</td>
+    </tr>
+    <tr>
+      <td>
+        <strong>AI Advisor</strong>
+      </td>
+      <td>
+        <code>apps/web/src/features/ai-advisor</code>
+      </td>
+      <td>
+        RichConfirmationCard, BulkConfirmationCarousel, AgentRun, FinancialInsight, ActivityTimeline
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <strong>Accounts / Budgets / Categories / Loans</strong>
+      </td>
+      <td>Domain cards &amp; interactive forms</td>
+      <td>AccountCard, BudgetForm, CategoryForm, LoanSummaryCards</td>
+    </tr>
+    <tr>
+      <td>
+        <strong>Dashboard / Goals / Health</strong>
+      </td>
+      <td>KPI grids, goal forms &amp; health metrics</td>
+      <td>DashboardKpiCards, GoalForm, HealthMetricCard</td>
+    </tr>
+  </tbody>
+</table>

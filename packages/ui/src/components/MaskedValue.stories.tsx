@@ -8,7 +8,6 @@ import { MaskedValue } from "./MaskedValue";
 const meta: Meta<typeof MaskedValue> = {
   title: "Components / MaskedValue",
   component: MaskedValue,
-  tags: ["autodocs"],
   args: {
     value: "₹1,24,500.00",
     masked: false,

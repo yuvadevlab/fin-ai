@@ -9,7 +9,6 @@ import { EmptyState } from "./EmptyState";
 const meta: Meta<typeof EmptyState> = {
   title: "AI Advisor / EmptyState",
   component: EmptyState,
-  tags: ["autodocs"],
   args: {
     onSelect: fn(),
   },

@@ -9,7 +9,6 @@ import { QuickActions } from "./QuickActions";
 const meta: Meta<typeof QuickActions> = {
   title: "AI Advisor / QuickActions",
   component: QuickActions,
-  tags: ["autodocs"],
   args: {
     onSelect: fn(),
     disabled: false,

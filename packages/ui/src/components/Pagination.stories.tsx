@@ -9,7 +9,6 @@ import { Pagination } from "./Pagination";
 const meta: Meta<typeof Pagination> = {
   title: "Components / Pagination",
   component: Pagination,
-  tags: ["autodocs"],
   args: {
     currentPage: 1,
     totalPages: 10,

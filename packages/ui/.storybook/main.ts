@@ -13,7 +13,7 @@ import type { StorybookConfig } from "@storybook/react-vite";
  */
 const config: StorybookConfig = {
   // Glob patterns to discover story files and MDX docs
-  stories: ["../src/stories/**/*.mdx", "../src/**/*.stories.@(ts|tsx)"],
+  stories: ["../src/**/*.mdx", "../src/**/*.stories.@(ts|tsx)"],
 
   addons: [
     // Core UX: Controls, Actions, Viewport, Backgrounds, Toolbars

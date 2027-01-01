@@ -16,7 +16,6 @@ const sampleTrendData = [
 const meta: Meta<typeof TrendLine> = {
   title: "Charts / TrendLine",
   component: TrendLine,
-  tags: ["autodocs"],
   args: {
     data: sampleTrendData,
   },

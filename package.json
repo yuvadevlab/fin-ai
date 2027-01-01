@@ -17,6 +17,8 @@
     "dev:infisical": "turbo dev:infisical",
     "dev:api": "infisical run --env=dev --path=/api -- pnpm --filter @fin-ai/api dev",
     "dev:web": "infisical run --env=dev --path=/web -- pnpm --filter @fin-ai/web dev",
+    "storybook": "pnpm --filter @fin-ai/web storybook",
+    "build-storybook": "pnpm --filter @fin-ai/web build-storybook",
     "build": "turbo build",
     "start": "turbo start",
     "clean": "turbo clean",

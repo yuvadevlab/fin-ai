@@ -14,7 +14,6 @@ import { StatusBadge } from "./StatusBadge";
 const meta: Meta<typeof ProgressCard> = {
   title: "Components / ProgressCard",
   component: ProgressCard,
-  tags: ["autodocs"],
   args: {
     title: "Groceries",
     value: 6500,

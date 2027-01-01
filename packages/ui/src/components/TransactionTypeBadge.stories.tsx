@@ -16,7 +16,6 @@ import { TransactionTypeBadge } from "./TransactionTypeBadge";
 const meta: Meta<typeof TransactionTypeBadge> = {
   title: "Components / TransactionTypeBadge",
   component: TransactionTypeBadge,
-  tags: ["autodocs"],
   args: { type: "INCOME" },
   argTypes: {
     type: {
