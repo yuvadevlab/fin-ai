@@ -13,11 +13,11 @@ FinAI operates on a modular, decoupled three-tier architecture:
 ```mermaid
 flowchart TD
     Client["User Browser / Client"]
-    Web["Frontend: FinAI Web (Next.js 15)<br/>dev: fin-ai-dev-yuvadevlab.vercel.app<br/>prod: fin-ai-yuvadevlab.vercel.app"]
-    API["Backend: FinAI API (Cloud Run asia-southeast1)<br/>dev: fin-ai-api-dev-3vk6wlo5vq-as.a.run.app<br/>prod: fin-ai-api-3vk6wlo5vq-as.a.run.app"]
-    DB["Database: Neon PostgreSQL (devlab-ecosystem)<br/>dev: development / fin-ai · prod: production / fin-ai"]
-    AI["AI Gateway: DevLab AI Studio Gateway<br/>dev: devlab-ai-studio-gateway-dev · prod: devlab-ai-studio-gateway"]
-    Portal["IAM Authority: DevLab Portal<br/>dev: devlab-portal-api-dev · prod: devlab-portal-api"]
+    Web["Frontend: FinAI Web (Next.js 15)<br/>staging: fin-ai-staging-yuvadevlab.vercel.app<br/>prod: fin-ai-yuvadevlab.vercel.app"]
+    API["Backend: FinAI API (Cloud Run us-east1)<br/>staging: fin-ai-api-staging-293436328335.us-east1.run.app<br/>prod: fin-ai-api-293436328335.us-east1.run.app"]
+    DB["Database: Neon PostgreSQL (devlab-us-east)<br/>staging: staging / finai · prod: production / finai"]
+    AI["AI Gateway: DevLab AI Studio Gateway<br/>staging: devlab-ai-studio-gateway-staging · prod: devlab-ai-studio-gateway"]
+    Portal["IAM Authority: DevLab Portal<br/>staging: devlab-portal-api-staging · prod: devlab-portal-api"]
 
     Client -->|HTTPS| Web
     Web -->|REST / CORS| API
