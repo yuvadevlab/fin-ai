@@ -4,8 +4,23 @@ import type { Preview } from "@storybook/react";
 import { INITIAL_VIEWPORTS } from "@storybook/addon-viewport";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider, Toaster } from "@fin-ai/ui";
+import { WorkspaceRole } from "@fin-ai/shared-types";
+import {
+  WorkspaceContext,
+  type WorkspaceContextValue,
+} from "../src/providers/workspace/workspace-context";
 import "@fin-ai/ui/styles.css";
 import "../src/app/globals.css";
+
+const STORYBOOK_WORKSPACE: WorkspaceContextValue = {
+  activeWorkspaceId: "ws-storybook",
+  activeWorkspace: null,
+  workspaces: [],
+  isLoading: false,
+  userRole: WorkspaceRole.OWNER,
+  isReadOnly: false,
+  switchWorkspace: () => {},
+};
 
 function StorybookWrapper({ children, theme }: { children: React.ReactNode; theme: string }) {
   const [queryClient] = useState(
@@ -21,16 +36,25 @@ function StorybookWrapper({ children, theme }: { children: React.ReactNode; them
   );
 
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-    return () => document.documentElement.classList.remove("dark");
+    const isDark = theme === "dark";
+    document.documentElement.classList.toggle("dark", isDark);
+    document.documentElement.setAttribute("data-brand", "fin-ai");
+    document.documentElement.setAttribute("data-theme", isDark ? "fin-ai-dark" : "fin-ai-light");
+    return () => {
+      document.documentElement.classList.remove("dark");
+      document.documentElement.removeAttribute("data-brand");
+      document.documentElement.removeAttribute("data-theme");
+    };
   }, [theme]);
 
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <div className="fn-app-body">{children}</div>
-        <Toaster />
-      </TooltipProvider>
+      <WorkspaceContext.Provider value={STORYBOOK_WORKSPACE}>
+        <TooltipProvider>
+          <div className="fn-app-body">{children}</div>
+          <Toaster />
+        </TooltipProvider>
+      </WorkspaceContext.Provider>
     </QueryClientProvider>
   );
 }
@@ -69,6 +93,31 @@ const preview: Preview = {
 
     viewport: {
       viewports: {
+        mobile375: {
+          name: "Mobile — iPhone SE/14 (375px)",
+          styles: { width: "375px", height: "812px" },
+          type: "mobile",
+        },
+        mobile430: {
+          name: "Mobile — Large (430px)",
+          styles: { width: "430px", height: "932px" },
+          type: "mobile",
+        },
+        tablet768: {
+          name: "Tablet — iPad (768px)",
+          styles: { width: "768px", height: "1024px" },
+          type: "tablet",
+        },
+        desktop1280: {
+          name: "Desktop (1280px)",
+          styles: { width: "1280px", height: "800px" },
+          type: "desktop",
+        },
+        desktop1440: {
+          name: "Desktop Wide (1440px)",
+          styles: { width: "1440px", height: "900px" },
+          type: "desktop",
+        },
         ...INITIAL_VIEWPORTS,
         viewportSm: {
           name: "Breakpoint sm (640px)",

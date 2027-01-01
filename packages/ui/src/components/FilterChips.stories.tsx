@@ -8,7 +8,6 @@ import { FilterChips } from "./FilterChips";
 const meta: Meta<typeof FilterChips> = {
   title: "Components / FilterChips",
   component: FilterChips,
-  tags: ["autodocs"],
   args: {
     options: ["All", "Income", "Expense", "Transfer", "Investment"],
     selected: "All",

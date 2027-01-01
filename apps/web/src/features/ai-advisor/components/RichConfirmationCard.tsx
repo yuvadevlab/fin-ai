@@ -1,15 +1,32 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Loader2, ShieldAlert, X } from "lucide-react";
-import { Button, Text, cn } from "@fin-ai/ui";
+import { ArrowLeftRight, ShieldAlert, TrendingDown, TrendingUp } from "lucide-react";
+import {
+  ActionCardFooter,
+  ActionCardMetaGrid,
+  ActionCardFlow,
+  ActionCardShell,
+  ActionCardStatus,
+  ActionCardTone,
+} from "@fin-ai/ui";
 import { usePrivacyMode } from "@/hooks";
 import { useWorkspace } from "@/providers";
 import type { AgentConfirmation } from "../api/agentTypes";
-import { AgentCardType, AgentConfirmationStatus, AgentToolName } from "@fin-ai/shared-types";
+import {
+  AgentCardType,
+  AgentConfirmationStatus,
+  AgentToolName,
+  ConfirmationRowLabel,
+  TransactionType,
+} from "@fin-ai/shared-types";
 import { partitionRows } from "../utils/partitionRows";
 import { formatConfirmationLabel } from "../utils/confirmationDisplay";
-import { getTransactionTypeAccent, STATUS_META } from "../utils/confirmationCardStyles";
+import {
+  CONFIRMATION_MASK_PATTERNS,
+  CONFIRMATION_ROW_KEY,
+  STATUS_META,
+} from "../utils/confirmationCardStyles";
 import { BulkConfirmationCarousel } from "./BulkConfirmationCarousel";
 import { ConfirmationEffectPreview } from "./ConfirmationEffectPreview";
 import { UI_COPY } from "@/lib/ui-copy";
@@ -27,9 +44,34 @@ interface RichConfirmationCardProps {
   isExecuting?: boolean;
 }
 
+const TX_TONE_MAP: Record<string, ActionCardTone> = {
+  [TransactionType.INCOME]: ActionCardTone.POSITIVE,
+  [TransactionType.EXPENSE]: ActionCardTone.DESTRUCTIVE,
+  [TransactionType.TRANSFER]: ActionCardTone.WARNING,
+};
+
+function resolveCardStatus(
+  status: AgentConfirmationStatus,
+  isExecuting: boolean,
+): ActionCardStatus {
+  if (isExecuting) return ActionCardStatus.EXECUTING;
+  if (status === AgentConfirmationStatus.EXECUTED) return ActionCardStatus.EXECUTED;
+  if (status === AgentConfirmationStatus.REJECTED || status === AgentConfirmationStatus.FAILED) {
+    return ActionCardStatus.REJECTED;
+  }
+  return ActionCardStatus.PENDING;
+}
+
+function resolveCardIcon(txType?: string) {
+  if (txType === TransactionType.INCOME) return <TrendingUp className="h-4 w-4" />;
+  if (txType === TransactionType.EXPENSE) return <TrendingDown className="h-4 w-4" />;
+  if (txType === TransactionType.TRANSFER) return <ArrowLeftRight className="h-4 w-4" />;
+  return <ShieldAlert className="h-4 w-4" />;
+}
+
 /**
  * Rich confirmation card for single agent-proposed write action.
- * Supports transaction-type accents (destructive for expense, primary for income, etc.).
+ * Dynamically routes to receipt, transfer-flow, or generic key-value layouts.
  */
 export function RichConfirmationCard({
   confirmation,
@@ -64,47 +106,111 @@ export function RichConfirmationCard({
 
   const { card, status } = confirmation;
   const pending = status === AgentConfirmationStatus.PENDING;
-  const meta = isExecuting
-    ? {
-        label: UI_COPY.ADVISOR.CONFIRMATION_STATUS.EXECUTING,
-        className: "fn-confirm-card-status-badge--executing",
-      }
-    : STATUS_META[status];
+  const statusLabel = isExecuting
+    ? UI_COPY.ADVISOR.CONFIRMATION_STATUS.EXECUTING
+    : STATUS_META[status].label;
 
   const { effectRows, detailRows } = partitionRows(card.rows ?? []);
-  const typeAccent = getTransactionTypeAccent(card.rows);
+  const typeRow = detailRows.find(([k]) => k.toLowerCase() === CONFIRMATION_ROW_KEY.TYPE);
+  const amountRow = detailRows.find(([k]) => k.toLowerCase() === CONFIRMATION_ROW_KEY.AMOUNT);
+  const txType = typeRow?.[1];
+  const isTransfer = txType === TransactionType.TRANSFER;
 
-  const SENSITIVE_KEYS =
-    /account|balance|amount|limit|salary|income|net\s*worth|total|value|price/i;
-  const MONEY_PATTERN = /^[\u20b9$\u20ac\u00a3]|\d[,.]\d/;
+  const fromAccountRow = detailRows.find(
+    ([k]) => k.toLowerCase() === ConfirmationRowLabel.ACCOUNT.toLowerCase(),
+  );
+  const toAccountRow = detailRows.find(
+    ([k]) => k.toLowerCase() === ConfirmationRowLabel.TO_ACCOUNT.toLowerCase(),
+  );
+  const showTransferFlow = isTransfer && Boolean(fromAccountRow && toAccountRow);
+
   const maskValue = (key: string, value: string): string => {
     if (!isPrivacyMode) return value;
-    if (SENSITIVE_KEYS.test(key) || MONEY_PATTERN.test(value))
-      return "\u2022\u2022\u2022\u2022\u2022\u2022";
+    if (
+      CONFIRMATION_MASK_PATTERNS.SENSITIVE_KEYS.test(key) ||
+      CONFIRMATION_MASK_PATTERNS.MONEY_VALUE.test(value)
+    ) {
+      return CONFIRMATION_MASK_PATTERNS.PLACEHOLDER;
+    }
     return value;
   };
 
-  return (
-    <div className={cn("fn-confirm-card", typeAccent?.border)}>
-      {/* Header */}
-      <div className="fn-confirm-card-header">
-        <ShieldAlert
-          size={16}
-          className={cn("fn-confirm-card-icon", typeAccent?.icon)}
-          aria-hidden="true"
-        />
-        <Text className="fn-confirm-card-title">{card.title}</Text>
-        <span className={cn("fn-confirm-card-status-badge", meta.className)}>
-          {isExecuting ? (
-            <Loader2 className="fn-confirm-loader" />
-          ) : pending ? (
-            <span className="fn-confirm-pulse-dot" />
-          ) : null}
-          {meta.label}
-        </span>
-      </div>
+  const metaItems = detailRows
+    .filter(([k]) => {
+      const normalized = k.toLowerCase();
+      if (normalized === CONFIRMATION_ROW_KEY.TYPE || normalized === CONFIRMATION_ROW_KEY.AMOUNT) {
+        return false;
+      }
+      if (
+        showTransferFlow &&
+        (normalized === ConfirmationRowLabel.ACCOUNT.toLowerCase() ||
+          normalized === ConfirmationRowLabel.TO_ACCOUNT.toLowerCase())
+      ) {
+        return false;
+      }
+      return true;
+    })
+    .map(([key, value]) => ({
+      key,
+      label: formatConfirmationLabel(key),
+      value: maskValue(key, value),
+      fullWidth: key.toLowerCase() === CONFIRMATION_ROW_KEY.NOTES || value.length > 28,
+    }));
 
+  const noticeText = isReadOnly
+    ? UI_COPY.WORKSPACES.READ_ONLY_BANNER
+    : disabled
+      ? UI_COPY.ADVISOR.CONFIRMATION.DEPENDENCY_NOTICE
+      : statusLabel;
+
+  const confirmLabel = isExecuting
+    ? UI_COPY.ADVISOR.CONFIRMATION.CONFIRMING_ACTION
+    : confirmation.editableParams?.length
+      ? UI_COPY.ADVISOR.CONFIRMATION.CONFIRM_EDITED_ACTION
+      : UI_COPY.ADVISOR.CONFIRMATION.CONFIRM_ACTION;
+
+  return (
+    <ActionCardShell
+      title={card.title}
+      icon={resolveCardIcon(txType)}
+      tone={txType ? (TX_TONE_MAP[txType] ?? ActionCardTone.INFO) : ActionCardTone.NEUTRAL}
+      status={resolveCardStatus(status, isExecuting)}
+      statusLabel={!pending || isExecuting ? statusLabel : undefined}
+      typeLabel={txType}
+      heroValue={amountRow ? maskValue(amountRow[0], amountRow[1]) : undefined}
+      footer={
+        pending ? (
+          <ActionCardFooter
+            noticeText={noticeText}
+            isErrorNotice={isReadOnly}
+            confirmLabel={confirmLabel}
+            cancelLabel={UI_COPY.ADVISOR.CONFIRMATION.CANCEL_ACTION}
+            onConfirm={() =>
+              onConfirm(
+                confirmation.actionId,
+                confirmation.tool,
+                confirmation.editableParams?.length ? editedParams : undefined,
+              )
+            }
+            onCancel={() => onReject(confirmation.actionId)}
+            confirmDisabled={disabled || isReadOnly}
+            cancelDisabled={disabled}
+            isExecuting={isExecuting}
+          />
+        ) : undefined
+      }
+    >
       <ConfirmationEffectPreview effectRows={effectRows} maskValue={maskValue} />
+
+      {showTransferFlow && fromAccountRow && toAccountRow && (
+        <ActionCardFlow
+          fromRoleLabel={ConfirmationRowLabel.ACCOUNT}
+          fromValue={maskValue(fromAccountRow[0], fromAccountRow[1])}
+          toRoleLabel={ConfirmationRowLabel.TO_ACCOUNT}
+          toValue={maskValue(toAccountRow[0], toAccountRow[1])}
+          centerLabel={amountRow ? maskValue(amountRow[0], amountRow[1]) : undefined}
+        />
+      )}
 
       {pending && confirmation.editableParams && confirmation.editableParams.length > 0 && (
         <EditableConfirmationParams
@@ -114,84 +220,8 @@ export function RichConfirmationCard({
         />
       )}
 
-      {/* Detail rows */}
-      {detailRows.length > 0 && (
-        <div className="fn-confirm-card-details">
-          {detailRows.map(([key, value]) => {
-            const isTypeKey = key.toLowerCase() === "type";
-            return (
-              <div key={key} className="fn-confirm-card-row">
-                <span className="fn-confirm-card-key">{formatConfirmationLabel(key)}</span>
-                {isTypeKey && typeAccent ? (
-                  <span className={cn("fn-confirm-card-type-badge", typeAccent.badge)}>
-                    {value}
-                  </span>
-                ) : (
-                  <span className="fn-confirm-card-val">{maskValue(key, value)}</span>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Actions — only while pending */}
-      {pending && (
-        <div className="fn-confirm-card-actions">
-          {isReadOnly ? (
-            <Text className="fn-confirm-card-notice fn-confirm-card-notice--error">
-              {UI_COPY.WORKSPACES.READ_ONLY_BANNER}
-            </Text>
-          ) : disabled ? (
-            <Text className="fn-confirm-card-notice">
-              {UI_COPY.ADVISOR.CONFIRMATION.DEPENDENCY_NOTICE}
-            </Text>
-          ) : (
-            <Text className="fn-confirm-card-notice">
-              {UI_COPY.ADVISOR.CONFIRMATION.PENDING_NOTICE}
-            </Text>
-          )}
-          <div className="fn-confirm-card-btn-group">
-            <Button
-              size="sm"
-              className="fn-confirm-btn"
-              disabled={disabled || isExecuting || isReadOnly}
-              onClick={() =>
-                onConfirm(
-                  confirmation.actionId,
-                  confirmation.tool,
-                  confirmation.editableParams?.length ? editedParams : undefined,
-                )
-              }
-            >
-              {isExecuting ? (
-                <>
-                  <Loader2 className="fn-icon-sm fn-icon-spin" />
-                  {UI_COPY.ADVISOR.CONFIRMATION.CONFIRMING_ACTION}
-                </>
-              ) : (
-                <>
-                  <Check className="fn-icon-sm" />
-                  {confirmation.editableParams?.length
-                    ? UI_COPY.ADVISOR.CONFIRMATION.CONFIRM_EDITED_ACTION
-                    : UI_COPY.ADVISOR.CONFIRMATION.CONFIRM_ACTION}
-                </>
-              )}
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              className="fn-confirm-btn"
-              disabled={disabled || isExecuting}
-              onClick={() => onReject(confirmation.actionId)}
-            >
-              <X className="fn-icon-sm" />
-              {UI_COPY.ADVISOR.CONFIRMATION.CANCEL_ACTION}
-            </Button>
-          </div>
-        </div>
-      )}
-    </div>
+      <ActionCardMetaGrid items={metaItems} />
+    </ActionCardShell>
   );
 }
 

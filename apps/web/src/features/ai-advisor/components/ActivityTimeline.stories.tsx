@@ -36,7 +36,6 @@ const sampleActivities: AgentActivity[] = [
 const meta: Meta<typeof ActivityTimeline> = {
   title: "AI Advisor / ActivityTimeline",
   component: ActivityTimeline,
-  tags: ["autodocs"],
   args: {
     activities: sampleActivities,
     isStreaming: true,

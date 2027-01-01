@@ -4,6 +4,18 @@ import {
   TransactionType,
 } from "@fin-ai/shared-types";
 
+export const CONFIRMATION_MASK_PATTERNS = {
+  SENSITIVE_KEYS: /account|balance|amount|limit|salary|income|net\s*worth|total|value|price/i,
+  MONEY_VALUE: /^[\u20b9$\u20ac\u00a3]|\d[,.]\d/,
+  PLACEHOLDER: "\u2022\u2022\u2022\u2022\u2022\u2022",
+} as const;
+
+export const CONFIRMATION_ROW_KEY = {
+  TYPE: ConfirmationRowLabel.TYPE.toLowerCase(),
+  AMOUNT: ConfirmationRowLabel.AMOUNT.toLowerCase(),
+  NOTES: ConfirmationRowLabel.NOTES.toLowerCase(),
+} as const;
+
 export const STATUS_META: Record<AgentConfirmationStatus, { label: string; className: string }> = {
   [AgentConfirmationStatus.PENDING]: {
     label: "Awaiting your approval",
@@ -64,7 +76,7 @@ export const TRANSACTION_TYPE_ACCENTS: Record<
  * a transaction with a recognized "Type" field.
  */
 export function getTransactionTypeAccent(rows?: [string, string][]) {
-  const typeRow = rows?.find(([k]) => k.toLowerCase() === ConfirmationRowLabel.TYPE.toLowerCase());
+  const typeRow = rows?.find(([k]) => k.toLowerCase() === CONFIRMATION_ROW_KEY.TYPE);
   const txType = typeRow?.[1]?.toUpperCase();
   return txType ? TRANSACTION_TYPE_ACCENTS[txType] : undefined;
 }

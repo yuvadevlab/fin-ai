@@ -380,7 +380,7 @@ importers:
         version: 0.4.1
       '@yuva-devlab/agent-ui':
         specifier: ^7.0.0
-        version: 7.0.0(@types/react@19.2.17)(@yuva-devlab/agent-protocol@0.4.1)(@yuva-devlab/ui@9.0.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@3.1.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(supports-color@8.1.1))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(supports-color@8.1.1)
+        version: 7.0.0(@types/react@19.2.17)(@yuva-devlab/agent-protocol@0.4.1)(@yuva-devlab/ui@9.1.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@3.1.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(supports-color@8.1.1))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(supports-color@8.1.1)
       '@yuva-devlab/auth-client':
         specifier: ^1.8.0
         version: 1.8.0(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -442,6 +442,9 @@ importers:
       '@storybook/react':
         specifier: ^8.6.18
         version: 8.6.18(@storybook/test@8.6.15(storybook@8.6.19(prettier@3.9.5)(supports-color@8.1.1)))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(storybook@8.6.19(prettier@3.9.5)(supports-color@8.1.1))(typescript@5.9.3)
+      '@storybook/react-vite':
+        specifier: ^8.6.18
+        version: 8.6.18(@storybook/test@8.6.15(storybook@8.6.19(prettier@3.9.5)(supports-color@8.1.1)))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rollup@4.62.2)(storybook@8.6.19(prettier@3.9.5)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)(vite@8.1.6(@types/node@22.20.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))
       '@storybook/test':
         specifier: ^8.6.15
         version: 8.6.15(storybook@8.6.19(prettier@3.9.5)(supports-color@8.1.1))
@@ -465,7 +468,7 @@ importers:
         version: 19.2.3(@types/react@19.2.17)
       '@vitejs/plugin-react':
         specifier: ^6.0.3
-        version: 6.0.3(vite@8.1.6(@types/node@22.20.1)(esbuild@0.25.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))
+        version: 6.0.3(vite@8.1.6(@types/node@22.20.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))
       eslint:
         specifier: ^9.0.0
         version: 9.39.5(jiti@2.7.0)(supports-color@8.1.1)
@@ -483,7 +486,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.11
-        version: 4.1.11(@types/node@22.20.1)(jsdom@26.1.0(supports-color@8.1.1))(vite@8.1.6(@types/node@22.20.1)(esbuild@0.25.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))
+        version: 4.1.11(@types/node@22.20.1)(jsdom@26.1.0(supports-color@8.1.1))(vite@8.1.6(@types/node@22.20.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))
 
   packages/ai-engine:
     dependencies:
@@ -600,8 +603,8 @@ importers:
         specifier: ^3.1.0
         version: 3.1.0
       '@yuva-devlab/ui':
-        specifier: ^9.0.0
-        version: 9.0.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@3.1.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(supports-color@8.1.1)
+        specifier: ^9.1.0
+        version: 9.1.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@3.1.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(supports-color@8.1.1)
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -4850,8 +4853,8 @@ packages:
   '@yuva-devlab/tokens@3.1.0':
     resolution: {integrity: sha512-W9tawV92zFUNBdCWUtqBe/vIR0YC7TC++6Z39ierwOazLSoQ5sXZVGz4vPbHswnWPSd1nc0WpeQ0q88f2SHjdw==}
 
-  '@yuva-devlab/ui@9.0.0':
-    resolution: {integrity: sha512-rECkaKEG6KX1qu9n8ZKuPtTtQ28Q98v85l3A/MdLCNdAVzX0XJdgDRV1KyOvFtR80aWgGU17nHhUV+2vDWb/GQ==}
+  '@yuva-devlab/ui@9.1.0':
+    resolution: {integrity: sha512-InUnbzB/GNzLBjpivXtfiYo7Zx+TwqmGk94+phhdCY2VhkL5w4JRO0ZaOkp3KXqCFsBv61xUnlqx2caTO9Fmrg==}
     peerDependencies:
       '@yuva-devlab/tokens': '>=3.1.0'
       react: ^19.0.0
@@ -13318,24 +13321,24 @@ snapshots:
 
   '@types/babel__core@7.20.5':
     dependencies:
-      '@babel/parser': 7.29.7
-      '@babel/types': 7.29.7
+      '@babel/parser': 7.29.8
+      '@babel/types': 7.29.8
       '@types/babel__generator': 7.27.0
       '@types/babel__template': 7.4.4
       '@types/babel__traverse': 7.28.0
 
   '@types/babel__generator@7.27.0':
     dependencies:
-      '@babel/types': 7.29.7
+      '@babel/types': 7.29.8
 
   '@types/babel__template@7.4.4':
     dependencies:
-      '@babel/parser': 7.29.7
-      '@babel/types': 7.29.7
+      '@babel/parser': 7.29.8
+      '@babel/types': 7.29.8
 
   '@types/babel__traverse@7.28.0':
     dependencies:
-      '@babel/types': 7.29.7
+      '@babel/types': 7.29.8
 
   '@types/body-parser@1.19.6':
     dependencies:
@@ -13669,11 +13672,6 @@ snapshots:
   '@unrs/resolver-binding-win32-x64-msvc@1.12.2':
     optional: true
 
-  '@vitejs/plugin-react@6.0.3(vite@8.1.6(@types/node@22.20.1)(esbuild@0.25.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))':
-    dependencies:
-      '@rolldown/pluginutils': 1.0.1
-      vite: 8.1.6(@types/node@22.20.1)(esbuild@0.25.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
-
   '@vitejs/plugin-react@6.0.3(vite@8.1.6(@types/node@22.20.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))':
     dependencies:
       '@rolldown/pluginutils': 1.0.1
@@ -13694,14 +13692,6 @@ snapshots:
       '@vitest/utils': 4.1.11
       chai: 6.2.2
       tinyrainbow: 3.1.1
-
-  '@vitest/mocker@4.1.11(vite@8.1.6(@types/node@22.20.1)(esbuild@0.25.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))':
-    dependencies:
-      '@vitest/spy': 4.1.11
-      estree-walker: 3.0.3
-      magic-string: 0.30.21
-    optionalDependencies:
-      vite: 8.1.6(@types/node@22.20.1)(esbuild@0.25.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
 
   '@vitest/mocker@4.1.11(vite@8.1.6(@types/node@22.20.1)(esbuild@0.27.7)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))':
     dependencies:
@@ -13871,10 +13861,10 @@ snapshots:
 
   '@yuva-devlab/agent-protocol@0.4.1': {}
 
-  '@yuva-devlab/agent-ui@7.0.0(@types/react@19.2.17)(@yuva-devlab/agent-protocol@0.4.1)(@yuva-devlab/ui@9.0.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@3.1.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(supports-color@8.1.1))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(supports-color@8.1.1)':
+  '@yuva-devlab/agent-ui@7.0.0(@types/react@19.2.17)(@yuva-devlab/agent-protocol@0.4.1)(@yuva-devlab/ui@9.1.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@3.1.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(supports-color@8.1.1))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(supports-color@8.1.1)':
     dependencies:
       '@yuva-devlab/agent-protocol': 0.4.1
-      '@yuva-devlab/ui': 9.0.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@3.1.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(supports-color@8.1.1)
+      '@yuva-devlab/ui': 9.1.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@3.1.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(supports-color@8.1.1)
       lucide-react: 0.575.0(react@19.2.7)
       react: 19.2.7
       react-dom: 19.2.7(react@19.2.7)
@@ -13915,7 +13905,7 @@ snapshots:
 
   '@yuva-devlab/tokens@3.1.0': {}
 
-  '@yuva-devlab/ui@9.0.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@3.1.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(supports-color@8.1.1)':
+  '@yuva-devlab/ui@9.1.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@yuva-devlab/tokens@3.1.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sonner@2.0.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(supports-color@8.1.1)':
     dependencies:
       '@radix-ui/react-accordion': 1.3.1(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       '@radix-ui/react-alert-dialog': 1.2.1(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -17835,8 +17825,8 @@ snapshots:
   react-docgen@7.1.1(supports-color@8.1.1):
     dependencies:
       '@babel/core': 7.29.7(supports-color@8.1.1)
-      '@babel/traverse': 7.29.7(supports-color@8.1.1)
-      '@babel/types': 7.29.7
+      '@babel/traverse': 7.29.8(supports-color@8.1.1)
+      '@babel/types': 7.29.8
       '@types/babel__core': 7.20.5
       '@types/babel__traverse': 7.28.0
       '@types/doctrine': 0.0.9
@@ -19307,21 +19297,6 @@ snapshots:
       - typescript
       - webpack
 
-  vite@8.1.6(@types/node@22.20.1)(esbuild@0.25.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0):
-    dependencies:
-      lightningcss: 1.32.0
-      picomatch: 4.0.5
-      postcss: 8.5.19
-      rolldown: 1.1.5
-      tinyglobby: 0.2.17
-    optionalDependencies:
-      '@types/node': 22.20.1
-      esbuild: 0.25.12
-      fsevents: 2.3.3
-      jiti: 2.7.0
-      terser: 5.51.4
-      yaml: 2.9.0
-
   vite@8.1.6(@types/node@22.20.1)(esbuild@0.27.7)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0):
     dependencies:
       lightningcss: 1.32.0
@@ -19361,34 +19336,6 @@ snapshots:
       lodash-es: 4.18.1
       redent: 3.0.0
       vitest: 4.1.11(@types/node@22.20.1)(jsdom@26.1.0(supports-color@8.1.1))(vite@8.1.6(@types/node@22.20.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))
-
-  vitest@4.1.11(@types/node@22.20.1)(jsdom@26.1.0(supports-color@8.1.1))(vite@8.1.6(@types/node@22.20.1)(esbuild@0.25.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)):
-    dependencies:
-      '@vitest/expect': 4.1.11
-      '@vitest/mocker': 4.1.11(vite@8.1.6(@types/node@22.20.1)(esbuild@0.25.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))
-      '@vitest/pretty-format': 4.1.11
-      '@vitest/runner': 4.1.11
-      '@vitest/snapshot': 4.1.11
-      '@vitest/spy': 4.1.11
-      '@vitest/utils': 4.1.11
-      es-module-lexer: 2.3.2
-      expect-type: 1.4.0
-      magic-string: 0.30.21
-      obug: 2.1.4
-      pathe: 2.0.3
-      picomatch: 4.0.5
-      std-env: 4.2.0
-      tinybench: 2.9.0
-      tinyexec: 1.2.4
-      tinyglobby: 0.2.17
-      tinyrainbow: 3.1.1
-      vite: 8.1.6(@types/node@22.20.1)(esbuild@0.25.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
-      why-is-node-running: 2.3.0
-    optionalDependencies:
-      '@types/node': 22.20.1
-      jsdom: 26.1.0(supports-color@8.1.1)
-    transitivePeerDependencies:
-      - msw
 
   vitest@4.1.11(@types/node@22.20.1)(jsdom@26.1.0(supports-color@8.1.1))(vite@8.1.6(@types/node@22.20.1)(esbuild@0.27.7)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)):
     dependencies:

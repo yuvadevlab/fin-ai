@@ -28,6 +28,38 @@ import { dateLabel } from "./transactions.date-label";
 import { TOOL_MESSAGES } from "../tool-messages.constants";
 import { findPossibleTransactionDuplicate } from "./transactions.duplicate.helper";
 
+export function dedupeBulkTransactions<
+  T extends {
+    type?: string;
+    amount?: number;
+    account?: string;
+    accountId?: string;
+    category?: string;
+    categoryId?: string;
+    toAccount?: string;
+    toAccountId?: string;
+    date?: string;
+    dateExpression?: string;
+    notes?: string;
+  },
+>(transactions: readonly T[]): T[] {
+  const seen = new Set<string>();
+  return transactions.filter((tx) => {
+    const key = JSON.stringify([
+      (tx.type ?? "EXPENSE").toUpperCase(),
+      Number(tx.amount ?? 0),
+      (tx.accountId ?? tx.account ?? "").trim().toLowerCase(),
+      (tx.categoryId ?? tx.category ?? "").trim().toLowerCase(),
+      (tx.toAccountId ?? tx.toAccount ?? "").trim().toLowerCase(),
+      (tx.dateExpression ?? tx.date ?? "").trim().toLowerCase(),
+      (tx.notes ?? "").trim().toLowerCase(),
+    ]);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 export function createTransactionBulkCreateTool(
   transactionsService: TransactionsService,
   accountsService: AccountsService,
@@ -48,7 +80,10 @@ export function createTransactionBulkCreateTool(
     schema: z.object({
       transactions: z
         .array(agentCreateTransactionSchema)
-        .min(1, "At least one transaction is required")
+        .min(
+          2,
+          "Use transactions.create for a single transaction; bulkCreate requires at least 2 distinct transactions",
+        )
         .max(25, "Bulk create is limited to 25 transactions at a time"),
     }),
     validate: async (input, ctx) => {
@@ -82,13 +117,13 @@ export function createTransactionBulkCreateTool(
       return allWarnings;
     },
     resolveInput: async (input, ctx) => {
+      const uniqueTransactions = dedupeBulkTransactions(input.transactions);
       const accounts = await accountsService.findAll(ctx.userId);
       const defaultAccount = resolveDefaultAccount(accounts);
-      if (!defaultAccount) return input;
       return {
         ...input,
-        transactions: input.transactions.map((tx) =>
-          !tx.account && !tx.accountId
+        transactions: uniqueTransactions.map((tx) =>
+          defaultAccount && !tx.account && !tx.accountId
             ? { ...tx, accountId: defaultAccount.id, account: defaultAccount.name }
             : tx,
         ),

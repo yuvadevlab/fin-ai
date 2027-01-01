@@ -9,7 +9,6 @@ import { MiniStat } from "./MiniStat";
 const meta: Meta<typeof MiniStat> = {
   title: "Components / MiniStat",
   component: MiniStat,
-  tags: ["autodocs"],
   args: {
     label: "Total Balance",
     value: "₹4,25,000",

@@ -16,7 +16,6 @@ const sampleCategoryData = [
 const meta: Meta<typeof CategoryPie> = {
   title: "Charts / CategoryPie",
   component: CategoryPie,
-  tags: ["autodocs"],
   args: {
     data: sampleCategoryData,
   },

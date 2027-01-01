@@ -11,7 +11,6 @@ import { StatCard } from "./StatCard";
 const meta: Meta<typeof StatCard> = {
   title: "Components / StatCard",
   component: StatCard,
-  tags: ["autodocs"],
   args: {
     label: "Net Worth",
     value: "₹12,45,000",

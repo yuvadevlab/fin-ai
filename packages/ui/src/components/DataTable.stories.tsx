@@ -73,7 +73,6 @@ const columns = [
 const meta: Meta<typeof DataTable<SampleTransaction>> = {
   title: "Components / DataTable",
   component: DataTable,
-  tags: ["autodocs"],
   args: {
     data: sampleData,
     columns,

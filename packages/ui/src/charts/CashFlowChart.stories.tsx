@@ -16,7 +16,6 @@ const sampleCashFlowData = [
 const meta: Meta<typeof CashFlowChart> = {
   title: "Charts / CashFlowChart",
   component: CashFlowChart,
-  tags: ["autodocs"],
   args: {
     data: sampleCashFlowData,
   },
