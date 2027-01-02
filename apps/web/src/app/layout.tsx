@@ -28,10 +28,6 @@ export const metadata: Metadata = {
   publisher: COMMON_COPY.METADATA.AUTHOR,
   keywords: [...COMMON_COPY.METADATA.KEYWORDS],
   manifest: "/manifest.webmanifest",
-  icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-    apple: [{ url: "/apple-icon", type: "image/png" }],
-  },
   openGraph: {
     type: "website",
     locale: "en_US",
