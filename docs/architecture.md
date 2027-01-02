@@ -106,9 +106,8 @@ sequenceDiagram
     participant Client as FinAI Web (:3003)
     participant API as FinAI API (:4003)
     participant DP as DevLab Portal (:4001)
+    participant AIS as DevLab AI Studio (:8002)
     participant Engine as @fin-ai/finance-engine
-    participant DL as DevLab Logs (:4004)
-    participant IA as IncidentAI (:8001)
 
     Client->>API: POST /api/v1/advisory/chat (Prompt: "Can I afford a $1,200/mo car?")
     API->>DP: 1. Verify User Tier & Feature Access (:4001)
@@ -116,14 +115,9 @@ sequenceDiagram
     API->>API: 2. Fetch User Financial Snapshot from PostgreSQL
     API->>Engine: 3. Compute Runway & Cash Flow Impact (Pure Math)
     Engine-->>API: Result: Debt-to-Income jumps from 18% to 34%, Runway drops 1.8 mos
-    API->>API: 4. Synthesize AI Guidance with Verified Math
+    API->>AIS: 4. Stream AI Guidance via AI Studio Gateway (:8002)
+    AIS-->>API: Synthesized Guidance with Verified Math
     API-->>Client: Stream AI Recommendation + Action Preview Card
-    API->>DL: 5. Stream Audit Log & Token Telemetry (:4004)
-
-    alt Ingestion Failure or Math Invariant Violation
-        API->>IA: 6. Dispatch Webhook Alert to IncidentAI (:8001)
-        IA->>API: 7. Run Automated Sandbox Diagnosis & Alert SRE
-    end
 ```
 
 ### 3.1 Inter-Repository Integration Matrix
